@@ -90,6 +90,7 @@ def test_accept_a_fixed_offer(client):
     body = response.json()
     assert body["status"] == "assigned"
     assert (body["agreed_price"], body["visit_price"]) == (180, None)
+    assert body["parts_included"] is True
     assert body["maalem"]["name"] == "Said"
     assert body["maalem"]["phone"] == "+212661234567"  # visible after accepting (rule 2)
     arrives = datetime.fromisoformat(body["arrives_at"])

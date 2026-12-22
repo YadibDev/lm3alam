@@ -10,7 +10,16 @@ from .events import last_event
 from .jobs import SEND_EVENTS, cancel_rule, is_late, late_minutes, utcnow
 from .media import media_json
 from .models import Job, JobMedia, ProblemType, Trade
-from .others import count_sent_offers, get_user, maalem_cards, maalem_position, pending_price, recent_reviews, sent_offers
+from .others import (
+    agreed_parts,
+    count_sent_offers,
+    get_user,
+    maalem_cards,
+    maalem_position,
+    pending_price,
+    recent_reviews,
+    sent_offers,
+)
 from .settings import settings
 from .geo import AREAS
 
@@ -66,6 +75,14 @@ def _notice(db: Session, job: Job) -> dict | None:
     if event is None or event.kind == "sent":
         return None
     return {"kind": event.kind, "maalem_name": event.data.get("maalem_name", "")}
+
+
+def _cancelled_by_maalem(db: Session, job: Job) -> bool:
+    """A cancelled job that the maalem cancelled (the user had another open job, so it could not reopen)."""
+    if job.status != "cancelled":
+        return False
+    event = last_event(db, job.id, ("cancelled",))
+    return bool(event and event.data.get("reason") == "maalem_cancelled")
 
 
 def job_json(db: Session, job: Job, viewer_id: int) -> dict:
@@ -130,6 +147,8 @@ def job_json(db: Session, job: Job, viewer_id: int) -> dict:
         "closed_at": _iso(closed_at(db, job)) if job.status == "closed" else None,
         "visit_price": job.visit_price,
         "agreed_price": job.agreed_price,
+        # with the parts or not, for the price the user accepted (null while open or for a visit)
+        "parts_included": agreed_parts(db, job.id) if job.status in WITH_MAALEM and job.agreed_price else None,
         "amount_paid": job.amount_paid,
         "result": job.result,
         "maalem": maalem,
@@ -155,6 +174,7 @@ def job_json(db: Session, job: Job, viewer_id: int) -> dict:
         "can_cancel": rule != "no",
         "cancel_needs_reason": rule == "with_reason",
         "notice": _notice(db, job),
+        "cancelled_by_maalem": _cancelled_by_maalem(db, job),
         "my_rating": {"stars": rating.stars, "comment": rating.comment} if rating else None,
         "can_rate": rating is None and job.maalem_id is not None and rating_window_open(db, job),
         "server_time": _iso(now),
@@ -197,6 +217,8 @@ def job_list_json(db: Session, job: Job) -> dict:
         "area_name": job.area_name,
         "customer_price": job.customer_price,
         "agreed_price": job.agreed_price,
+        # with the parts or not, for the price the user accepted (null while open or for a visit)
+        "parts_included": agreed_parts(db, job.id) if job.status in WITH_MAALEM and job.agreed_price else None,
         "visit_price": job.visit_price,
         "amount_paid": job.amount_paid,
         "offers_count": count_sent_offers(db, job.id) if job.status == "open" else 0,

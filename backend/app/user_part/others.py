@@ -229,3 +229,23 @@ def get_price_change(db: Session, price_change_id: int):
         text("SELECT id, job_id, amount, parts_included, reason, status FROM price_changes WHERE id = :id"),
         {"id": price_change_id},
     ).first()
+
+
+def agreed_parts(db: Session, job_id: int) -> bool | None:
+    """With the parts or not, for the price the user accepted last: a final price, else the offer."""
+    row = db.execute(
+        text(
+            "SELECT parts_included FROM price_changes WHERE job_id = :job AND status = 'accepted'"
+            " ORDER BY id DESC LIMIT 1"
+        ),
+        {"job": job_id},
+    ).first()
+    if row is None:
+        row = db.execute(
+            text(
+                "SELECT parts_included FROM offers WHERE job_id = :job AND status = 'accepted'"
+                " ORDER BY id DESC LIMIT 1"
+            ),
+            {"job": job_id},
+        ).first()
+    return row.parts_included if row else None

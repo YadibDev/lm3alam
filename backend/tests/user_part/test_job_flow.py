@@ -78,6 +78,7 @@ def test_rule_11_accepting_the_final_price_replaces_the_visit_price(client):
     set_status(job_id, "arrived")
     change = make_price_change(job_id, 250)
     seen = get_job(client, customer, job_id)
+    assert seen["parts_included"] is None  # only the visit is agreed
     assert seen["pending_price"] == {
         "id": change,
         "amount": 250,
@@ -89,6 +90,7 @@ def test_rule_11_accepting_the_final_price_replaces_the_visit_price(client):
     assert response.status_code == 200
     body = response.json()
     assert (body["agreed_price"], body["visit_price"], body["pending_price"]) == (250, 50, None)
+    assert body["parts_included"] is True  # from the accepted final price
     # the same press twice changes nothing (rule 18)
     assert answer(client, customer, change, 250).status_code == 200
     assert events(job_id).count("price_accepted") == 1

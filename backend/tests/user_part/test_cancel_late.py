@@ -57,6 +57,7 @@ def test_rule_14_after_accepting_a_reason_is_needed(client):
 
     response = cancel(client, customer, job_id, "J’ai trouvé quelqu’un d’autre")
     assert (response.status_code, response.json()["status"]) == (200, "cancelled")
+    assert response.json()["cancelled_by_maalem"] is False
     assert offer_status(offer) == "cancelled"
     data = one("SELECT data FROM job_events WHERE job_id = :j AND kind = 'cancelled'", j=job_id)["data"]
     assert data["reason"] == "J’ai trouvé quelqu’un d’autre"
@@ -166,6 +167,7 @@ def test_maalem_cancels_while_the_user_has_another_open_job(client):
         maalem_cancels(db, job_id, said)
     assert job_row(job_id)["status"] == "cancelled"
     assert offer_status(offer) == "cancelled"
+    assert get_job(client, customer, job_id)["cancelled_by_maalem"] is True
 
 
 def test_only_the_chosen_maalem_can_cancel(client):
