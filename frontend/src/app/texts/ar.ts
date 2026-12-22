@@ -58,11 +58,41 @@ function wordFor(n: number, word: Counted): string {
 const keep = (name: string) => `\u2068${name}\u2069`;
 
 const OFFERS: Counted = { one: 'عرض واحد', two: 'عرضان', few: 'عروض', many: 'عرضًا', other: 'عرض' };
-const AVAILABLE: Counted = { one: 'متاح واحد', two: 'متاحان', few: 'متاحين', many: 'متاحًا', other: 'متاح' };
-const MINUTES: Counted = { one: 'دقيقة واحدة', two: 'دقيقتين', few: 'دقائق', many: 'دقيقة', other: 'دقيقة' };
-const PHOTOS: Counted = { one: 'صورة واحدة', two: 'صورتان', few: 'صور', many: 'صورة', other: 'صورة' };
-const REVIEWS: Counted = { one: 'تقييم واحد', two: 'تقييمين', few: 'تقييمات', many: 'تقييمًا', other: 'تقييم' };
-const STARS: Counted = { one: 'نجمة واحدة', two: 'نجمتان', few: 'نجمات', many: 'نجمة', other: 'نجمة' };
+const AVAILABLE: Counted = {
+  one: 'متاح واحد',
+  two: 'متاحان',
+  few: 'متاحين',
+  many: 'متاحًا',
+  other: 'متاح',
+};
+const MINUTES: Counted = {
+  one: 'دقيقة واحدة',
+  two: 'دقيقتين',
+  few: 'دقائق',
+  many: 'دقيقة',
+  other: 'دقيقة',
+};
+const PHOTOS: Counted = {
+  one: 'صورة واحدة',
+  two: 'صورتان',
+  few: 'صور',
+  many: 'صورة',
+  other: 'صورة',
+};
+const REVIEWS: Counted = {
+  one: 'تقييم واحد',
+  two: 'تقييمين',
+  few: 'تقييمات',
+  many: 'تقييمًا',
+  other: 'تقييم',
+};
+const STARS: Counted = {
+  one: 'نجمة واحدة',
+  two: 'نجمتان',
+  few: 'نجمات',
+  many: 'نجمة',
+  other: 'نجمة',
+};
 const TIMES: Counted = { one: 'مرّة واحدة', two: 'مرّتين', few: 'مرّات', many: 'مرّة', other: 'مرّة' };
 
 interface Worker {
@@ -83,7 +113,13 @@ const WORKERS: Record<string, Worker> = {
   electrician: {
     a: 'كهربائي',
     the: 'الكهربائيون',
-    counted: { one: 'كهربائي واحد', two: 'كهربائيَّين', few: 'كهربائيين', many: 'كهربائيًّا', other: 'كهربائي' },
+    counted: {
+      one: 'كهربائي واحد',
+      two: 'كهربائيَّين',
+      few: 'كهربائيين',
+      many: 'كهربائيًّا',
+      other: 'كهربائي',
+    },
   },
   carpenter: {
     a: 'نجّار',
@@ -93,7 +129,13 @@ const WORKERS: Record<string, Worker> = {
   mechanic: {
     a: 'ميكانيكي',
     the: 'الميكانيكيون',
-    counted: { one: 'ميكانيكي واحد', two: 'ميكانيكيَّين', few: 'ميكانيكيين', many: 'ميكانيكيًّا', other: 'ميكانيكي' },
+    counted: {
+      one: 'ميكانيكي واحد',
+      two: 'ميكانيكيَّين',
+      few: 'ميكانيكيين',
+      many: 'ميكانيكيًّا',
+      other: 'ميكانيكي',
+    },
   },
 };
 
@@ -212,7 +254,8 @@ export const ar: Texts = {
     sendTo: (tradeId, n) => `إرسال إلى ${count(n, worker(tradeId).counted)}`,
     sendPlain: 'إرسال طلبي',
     sending: 'جارٍ الإرسال…',
-    nobodyNow: (tradeId) => `لا يوجد ${worker(tradeId).a} متاح قربك حاليًا. سيبقى طلبك مفتوحًا 30 دقيقة.`,
+    nobodyNow: (tradeId) =>
+      `لا يوجد ${worker(tradeId).a} متاح قربك حاليًا. سيبقى طلبك مفتوحًا 30 دقيقة.`,
     tradeUnknown: 'هذه الحرفة غير موجودة.',
     draftKept: 'طلبك محفوظ. سجّل الدخول لإرساله.',
   },
@@ -223,13 +266,16 @@ export const ar: Texts = {
     label: 'ثمنك بالدرهم',
     valueText: (n) => `${n} درهم`,
     usual: (phrase, low, high) =>
-      phrase ? `الثمن المعتاد ${phrase}: من ${low} إلى ${high} درهم` : `الثمن المعتاد: من ${low} إلى ${high} درهم`,
+      phrase
+        ? `الثمن المعتاد ${phrase}: من ${low} إلى ${high} درهم`
+        : `الثمن المعتاد: من ${low} إلى ${high} درهم`,
     dh: 'درهم',
   },
 
   sent: {
     title: 'تم إرسال طلبك',
-    told: (tradeId, n) => `وصل طلبك إلى ${count(n, worker(tradeId).counted)} قربك. ستظهر العروض هنا تلقائيًا.`,
+    told: (tradeId, n) =>
+      `وصل طلبك إلى ${count(n, worker(tradeId).counted)} قربك. ستظهر العروض هنا تلقائيًا.`,
     toldNobody: 'لا يوجد معلّم متاح قربك حاليًا. يبقى طلبك مفتوحًا: سيراه أول معلّم يتفرّغ.',
     yourPrice: 'ثمنك',
     noPrice: 'ثمن مفتوح',
@@ -312,14 +358,16 @@ export const ar: Texts = {
     steps: ['في الطريق', 'وصل', 'العمل', 'انتهى'],
     stepsLabel: 'مراحل العمل',
     visitAccepted: (n) => `الزيارة مقبولة: ${n} درهم`,
-    visitExplain: (name) => `يعاين ${keep(name)} المشكلة، ثم يرسل الثمن النهائي. أنت تقبله أو ترفضه.`,
+    visitExplain: (name) =>
+      `يعاين ${keep(name)} المشكلة، ثم يرسل الثمن النهائي. أنت تقبله أو ترفضه.`,
     fixedAccepted: (n) => `الثمن مقبول: ${n} درهم`,
     fixedExplain: (name, parts) =>
       parts
         ? `يُحضر ${keep(name)} قطع الغيار. لا يتغيّر الثمن دون موافقتك.`
         : 'قطع الغيار غير محتسبة. لا يتغيّر الثمن دون موافقتك.',
     share: 'مشاركة',
-    shareText: (name, trade, time) => `${name}، ${trade}، يصل إلى منزلي حوالي الساعة ${time}. (maalem)`,
+    shareText: (name, trade, time) =>
+      `${name}، ${trade}، يصل إلى منزلي حوالي الساعة ${time}. (maalem)`,
     shared: 'تم نسخ الرابط.',
     problem: 'مشكلة',
     cancelWork: 'إلغاء هذا العمل',
@@ -332,7 +380,8 @@ export const ar: Texts = {
     lateText: (time, trade) =>
       `كان عليه أن يصل على الساعة ${time}. يمكنك الانتظار أو البحث عن ${trade} آخر. لا يلزمك دفع أي شيء.`,
     searchOther: (trade) => `البحث عن ${trade} آخر`,
-    searchOtherNote: (name) => `سيُعاد إرسال طلبك بنفس الصورة ونفس الثمن. لن يستطيع ${keep(name)} الردّ عليه.`,
+    searchOtherNote: (name) =>
+      `سيُعاد إرسال طلبك بنفس الصورة ونفس الثمن. لن يستطيع ${keep(name)} الردّ عليه.`,
     mapLabel: 'الخريطة: منزلك والمعلّم',
   },
 

@@ -6,7 +6,11 @@
  * while the page is visible, and once more when the page comes back. Pages only
  * use this function, so the real live updates can replace it without touching them.
  */
-export function onJobChanged(jobId: number, changed: (jobId: number) => void, everyMs = 3000): () => void {
+export function onJobChanged(
+  jobId: number,
+  changed: (jobId: number) => void,
+  everyMs = 3000,
+): () => void {
   let timer: ReturnType<typeof setInterval> | null = null;
 
   const start = () => {

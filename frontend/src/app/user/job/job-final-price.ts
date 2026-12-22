@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { Api, ApiError } from '../../base/api';
@@ -25,7 +33,10 @@ import { errorText, texts } from '../../texts/texts';
         @if (layout.desktop()) {
           <section class="price-block giant" [attr.aria-label]="t.price.label">
             <span class="ruler-marks" aria-hidden="true"></span>
-            <span class="big-price"><span class="num amount">{{ price.amount }}</span><span class="num dh">{{ t.price.dh }}</span></span>
+            <span class="big-price"
+              ><span class="num amount">{{ price.amount }}</span
+              ><span class="num dh">{{ t.price.dh }}</span></span
+            >
           </section>
         }
         <main class="panel">
@@ -33,18 +44,27 @@ import { errorText, texts } from '../../texts/texts';
             @if (layout.desktop()) {
               <app-avatar [url]="job.maalem?.photo_url ?? null" [name]="name()" [size]="56" />
             } @else {
-              <a routerLink="/" class="back" [attr.aria-label]="t.header.back"><app-icon name="chevron-left" [size]="28" /></a>
+              <a routerLink="/" class="back" [attr.aria-label]="t.header.back"
+                ><app-icon name="chevron-left" [size]="28"
+              /></a>
             }
             <span class="grow step-title">{{ t.job.hereTitle(name()) }}</span>
             @if (job.maalem?.phone; as phone) {
-              <a class="round" [href]="'tel:' + phone" [attr.aria-label]="t.job.call(name())"><app-icon name="phone" [size]="24" /></a>
+              <a class="round" [href]="'tel:' + phone" [attr.aria-label]="t.job.call(name())"
+                ><app-icon name="phone" [size]="24"
+              /></a>
             }
           </header>
-          <h1 class="page-title title">{{ visit() ? t.finalPrice.title : t.finalPrice.changeTitle }}</h1>
+          <h1 class="page-title title">
+            {{ visit() ? t.finalPrice.title : t.finalPrice.changeTitle }}
+          </h1>
           @if (!layout.desktop()) {
             <div class="price-block yellow">
               <span class="ruler-marks" aria-hidden="true"></span>
-              <span class="big-price"><span class="num amount">{{ price.amount }}</span><span class="num dh">{{ t.price.dh }}</span></span>
+              <span class="big-price"
+                ><span class="num amount">{{ price.amount }}</span
+                ><span class="num dh">{{ t.price.dh }}</span></span
+              >
             </div>
           }
           <ul class="checks">
@@ -53,9 +73,15 @@ import { errorText, texts } from '../../texts/texts';
               {{ price.parts_included ? t.finalPrice.withParts : t.finalPrice.withoutParts }}
             </li>
             @if (visit()) {
-              <li><app-icon name="check" [size]="24" [stroke]="2.5" class="green" />{{ t.finalPrice.visitIncluded(job.visit_price!) }}</li>
+              <li>
+                <app-icon name="check" [size]="24" [stroke]="2.5" class="green" />{{
+                  t.finalPrice.visitIncluded(job.visit_price!)
+                }}
+              </li>
             } @else if (job.agreed_price !== null) {
-              <li class="muted"><app-icon name="info" [size]="24" />{{ t.finalPrice.oldPrice(job.agreed_price) }}</li>
+              <li class="muted">
+                <app-icon name="info" [size]="24" />{{ t.finalPrice.oldPrice(job.agreed_price) }}
+              </li>
             }
           </ul>
           @if (price.reason) {
@@ -72,9 +98,20 @@ import { errorText, texts } from '../../texts/texts';
             <p class="error-box" role="alert">{{ error() }}</p>
           }
           <div class="buttons">
-            <button type="button" class="btn btn-main" [disabled]="busy()" (click)="answer(true)">{{ t.finalPrice.accept(price.amount) }}</button>
-            <button type="button" class="btn btn-ink-outline big" [disabled]="busy()" (click)="answer(false)">
-              {{ visit() ? t.finalPrice.refuseVisit(job.visit_price!) : t.finalPrice.refuseKeep(job.agreed_price ?? 0) }}
+            <button type="button" class="btn btn-main" [disabled]="busy()" (click)="answer(true)">
+              {{ t.finalPrice.accept(price.amount) }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-ink-outline big"
+              [disabled]="busy()"
+              (click)="answer(false)"
+            >
+              {{
+                visit()
+                  ? t.finalPrice.refuseVisit(job.visit_price!)
+                  : t.finalPrice.refuseKeep(job.agreed_price ?? 0)
+              }}
             </button>
           </div>
         </main>
@@ -181,8 +218,10 @@ import { errorText, texts } from '../../texts/texts';
     .giant .ruler-marks {
       height: 76px;
       background:
-        repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 180px) 0 0 / 100% 76px no-repeat,
-        repeating-linear-gradient(90deg, var(--ink) 0 4px, transparent 4px 36px) 0 0 / 100% 38px no-repeat;
+        repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 180px) 0 0 / 100% 76px
+          no-repeat,
+        repeating-linear-gradient(90deg, var(--ink) 0 4px, transparent 4px 36px) 0 0 / 100% 38px
+          no-repeat;
     }
     .giant .amount {
       font-size: clamp(160px, 26vw, 400px);
@@ -246,7 +285,9 @@ export class JobFinalPrice {
 
   protected readonly name = computed(() => this.job().maalem?.name ?? '');
   /** The first price after a visit; otherwise a change of an accepted price. */
-  protected readonly visit = computed(() => this.job().visit_price !== null && this.job().agreed_price === null);
+  protected readonly visit = computed(
+    () => this.job().visit_price !== null && this.job().agreed_price === null,
+  );
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
 

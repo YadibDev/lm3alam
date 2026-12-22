@@ -29,15 +29,31 @@ const VOICE_TYPES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
       @for (url of photoUrls(); track url; let i = $index) {
         <div class="tile photo">
           <img [src]="url" [alt]="t.newJob.photoAlt(i + 1)" />
-          <button type="button" class="remove" [attr.aria-label]="t.newJob.removePhoto(i + 1)" (click)="removePhoto(i)">
+          <button
+            type="button"
+            class="remove"
+            [attr.aria-label]="t.newJob.removePhoto(i + 1)"
+            (click)="removePhoto(i)"
+          >
             <app-icon name="x" [size]="20" [stroke]="2.5" />
           </button>
         </div>
       }
       @if (photos().length < maxPhotos()) {
         <label class="tile add" [class.busy]="preparing()">
-          <input #photoInput type="file" accept="image/*" multiple class="visually-hidden" (change)="addPhotos($event)" />
-          <app-icon [name]="preparing() ? 'loader' : 'camera'" [size]="26" [class.spin]="preparing()" />
+          <input
+            #photoInput
+            type="file"
+            accept="image/*"
+            multiple
+            class="visually-hidden"
+            (change)="addPhotos($event)"
+          />
+          <app-icon
+            [name]="preparing() ? 'loader' : 'camera'"
+            [size]="26"
+            [class.spin]="preparing()"
+          />
           <span>{{ t.newJob.photo }}</span>
         </label>
       }
@@ -52,17 +68,32 @@ const VOICE_TYPES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
         }
         @case ('ready') {
           <div class="tile voice">
-            <button type="button" class="play" [attr.aria-label]="playing() ? t.newJob.pause : t.newJob.listen" (click)="togglePlay()">
+            <button
+              type="button"
+              class="play"
+              [attr.aria-label]="playing() ? t.newJob.pause : t.newJob.listen"
+              (click)="togglePlay()"
+            >
               <app-icon [name]="playing() ? 'pause' : 'play'" [size]="24" />
             </button>
             <span class="voice-text">{{ t.newJob.voice }}</span>
-            <button type="button" class="remove" [attr.aria-label]="t.newJob.deleteVoice" (click)="deleteVoice()">
+            <button
+              type="button"
+              class="remove"
+              [attr.aria-label]="t.newJob.deleteVoice"
+              (click)="deleteVoice()"
+            >
               <app-icon name="trash" [size]="20" />
             </button>
           </div>
         }
         @default {
-          <button type="button" class="tile add" [attr.aria-label]="t.newJob.record" (click)="startRecording()">
+          <button
+            type="button"
+            class="tile add"
+            [attr.aria-label]="t.newJob.record"
+            (click)="startRecording()"
+          >
             <app-icon name="mic" [size]="26" />
             <span>{{ t.newJob.voice }}</span>
           </button>
@@ -179,7 +210,9 @@ export class MediaPicker {
   protected readonly recording = signal(false);
   protected readonly elapsed = signal(0);
   protected readonly playing = signal(false);
-  protected readonly voiceState = computed(() => (this.recording() ? 'recording' : this.voice() ? 'ready' : 'empty'));
+  protected readonly voiceState = computed(() =>
+    this.recording() ? 'recording' : this.voice() ? 'ready' : 'empty',
+  );
 
   private readonly photoInput = viewChild<ElementRef<HTMLInputElement>>('photoInput');
   protected readonly photoUrls = signal<string[]>([]);
@@ -259,7 +292,9 @@ export class MediaPicker {
     };
     recorder.onstop = () => {
       const mp4 = (recorder.mimeType || type || '').includes('mp4');
-      const file = new File(chunks, mp4 ? 'voice.m4a' : 'voice.webm', { type: mp4 ? 'audio/mp4' : 'audio/webm' });
+      const file = new File(chunks, mp4 ? 'voice.m4a' : 'voice.webm', {
+        type: mp4 ? 'audio/mp4' : 'audio/webm',
+      });
       if (file.size) this.voiceChange.emit(file);
     };
     this.recorder = recorder;

@@ -6,7 +6,9 @@
   <main class="page-main main">
     @if (job.status === 'finished') {
       <header class="step-head top">
-        <a routerLink="/" class="back" [attr.aria-label]="t.header.back"><app-icon name="chevron-left" [size]="28" /></a>
+        <a routerLink="/" class="back" [attr.aria-label]="t.header.back"
+          ><app-icon name="chevron-left" [size]="28"
+        /></a>
         <span class="step-title">{{ t.finish.header }}</span>
       </header>
       <div class="cols">
@@ -25,8 +27,17 @@
             <span class="num dh" aria-hidden="true">{{ t.price.dh }}</span>
           </div>
           @if (amountNote(); as note) {
-            <p class="note" [class.green]="note.kind === 'same'" [class.red]="note.kind === 'more'" [class.muted]="note.kind === 'less'">
-              <app-icon [name]="note.kind === 'same' ? 'check' : 'info'" [size]="24" [stroke]="2.5" />{{ note.text }}
+            <p
+              class="note"
+              [class.green]="note.kind === 'same'"
+              [class.red]="note.kind === 'more'"
+              [class.muted]="note.kind === 'less'"
+            >
+              <app-icon
+                [name]="note.kind === 'same' ? 'check' : 'info'"
+                [size]="24"
+                [stroke]="2.5"
+              />{{ note.text }}
             </p>
           }
         </div>
@@ -38,19 +49,25 @@
             <p class="error-box" role="alert">{{ error() }}</p>
           }
           @if (layout.desktop()) {
-            <button type="button" class="btn btn-main" [disabled]="busy()" (click)="confirm()">{{ t.finish.confirm }}</button>
+            <button type="button" class="btn btn-main" [disabled]="busy()" (click)="confirm()">
+              {{ t.finish.confirm }}
+            </button>
           }
         </section>
       </div>
       @if (!layout.desktop()) {
         <div class="grow"></div>
         <div class="bottom-bar">
-          <button type="button" class="btn btn-main" [disabled]="busy()" (click)="confirm()">{{ t.finish.confirm }}</button>
+          <button type="button" class="btn btn-main" [disabled]="busy()" (click)="confirm()">
+            {{ t.finish.confirm }}
+          </button>
         </div>
       }
     } @else {
       <div class="closed">
-        <h1 class="page-title">{{ job.result === 'visit_only' ? t.closed.titleVisit : t.closed.title }}</h1>
+        <h1 class="page-title">
+          {{ job.result === 'visit_only' ? t.closed.titleVisit : t.closed.title }}
+        </h1>
         <div class="card summary">
           <app-avatar [url]="job.maalem?.photo_url ?? null" [name]="name()" [size]="56" />
           <span class="grow">
@@ -59,7 +76,9 @@
           </span>
           @if (job.amount_paid !== null) {
             <span class="paid-amount">
-              <span class="small muted block">{{ job.result === 'visit_only' ? t.closed.visitOnly : t.closed.paid }}</span>
+              <span class="small muted block">{{
+                job.result === 'visit_only' ? t.closed.visitOnly : t.closed.paid
+              }}</span>
               <span class="num big-num">{{ job.amount_paid }} {{ t.price.dh }}</span>
             </span>
           }
@@ -83,7 +102,9 @@
             @if (error()) {
               <p class="error-box" role="alert">{{ error() }}</p>
             }
-            <button type="button" class="btn btn-main" [disabled]="busy()" (click)="rate()">{{ t.finish.rate }}</button>
+            <button type="button" class="btn btn-main" [disabled]="busy()" (click)="rate()">
+              {{ t.finish.rate }}
+            </button>
           </section>
         }
         <a class="btn btn-outline" [routerLink]="['/new', job.trade.id]">{{ t.closed.newJob }}</a>
@@ -94,12 +115,22 @@
 
 <ng-template #rateBlock>
   <div class="who">
-    <app-avatar [url]="job.maalem?.photo_url ?? null" [name]="name()" [size]="layout.desktop() ? 72 : 56" />
+    <app-avatar
+      [url]="job.maalem?.photo_url ?? null"
+      [name]="name()"
+      [size]="layout.desktop() ? 72 : 56"
+    />
     <h2 class="how">{{ t.finish.how(name()) }}</h2>
   </div>
   <app-stars class="stars" [(value)]="stars" [label]="t.finish.starsLabel" />
   <div class="field">
     <label for="comment" class="field-label">{{ t.finish.comment }}</label>
-    <textarea id="comment" class="input comment" maxlength="500" [value]="comment()" (input)="typedComment($event)"></textarea>
+    <textarea
+      id="comment"
+      class="input comment"
+      maxlength="500"
+      [value]="comment()"
+      (input)="typedComment($event)"
+    ></textarea>
   </div>
 </ng-template>

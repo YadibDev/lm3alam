@@ -40,7 +40,8 @@ export function watchJob(jobId: Signal<number>): JobWatch {
     job.set(fresh);
     error.set(null);
     // The header badge (number of offers) and "Mes travaux".
-    if (old && (old.status !== fresh.status || old.offers_count !== fresh.offers_count)) void session.refreshJobs();
+    if (old && (old.status !== fresh.status || old.offers_count !== fresh.offers_count))
+      void session.refreshJobs();
   };
 
   const reload = async () => {
@@ -53,7 +54,8 @@ export function watchJob(jobId: Signal<number>): JobWatch {
     } catch (problem) {
       // A lost connection keeps the last job on screen (the red bar says it); anything else is shown.
       const code = problem instanceof ApiError ? problem.code : 'generic';
-      if (code !== 'network' || !job()) error.set(errorText(code === 'not_found' ? 'not_found' : code) || texts.page.error);
+      if (code !== 'network' || !job())
+        error.set(errorText(code === 'not_found' ? 'not_found' : code) || texts.page.error);
     } finally {
       busy = false;
     }

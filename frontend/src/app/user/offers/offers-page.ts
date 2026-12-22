@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { Router } from '@angular/router';
 
 import { Api, ApiError } from '../../base/api';
@@ -23,7 +32,17 @@ import { keepOrder, SortKey, sortOffers } from './order';
 @Component({
   selector: 'app-offers-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Header, Icon, Avatar, MediaImg, PageState, OfferCard, MaalemPanel, CancelSheet, PriceSheet],
+  imports: [
+    Header,
+    Icon,
+    Avatar,
+    MediaImg,
+    PageState,
+    OfferCard,
+    MaalemPanel,
+    CancelSheet,
+    PriceSheet,
+  ],
   templateUrl: './offers-page.html',
   styleUrl: './offers-page.css',
 })
@@ -52,7 +71,9 @@ export class OffersPage {
   });
   /** Computer: the offer whose maalem is shown on the right. */
   private readonly pickedId = signal<number | null>(null);
-  protected readonly picked = computed(() => this.shown().find((offer) => offer.id === this.pickedId()) ?? this.shown()[0] ?? null);
+  protected readonly picked = computed(
+    () => this.shown().find((offer) => offer.id === this.pickedId()) ?? this.shown()[0] ?? null,
+  );
 
   /** Problem table: "Said vient de prendre un autre travail." */
   protected readonly taken = signal<{ name: string; photo: string | null } | null>(null);
@@ -67,9 +88,13 @@ export class OffersPage {
     const job = this.watch.job();
     const n = this.shown().length;
     if (!job) return '';
-    return this.layout.desktop() ? texts.offers.title(n, problemYour(job.problem.id)) : texts.offers.count(n);
+    return this.layout.desktop()
+      ? texts.offers.title(n, problemYour(job.problem.id))
+      : texts.offers.count(n);
   });
-  protected readonly photo = computed(() => this.watch.job()?.media.find((item) => item.kind === 'photo') ?? null);
+  protected readonly photo = computed(
+    () => this.watch.job()?.media.find((item) => item.kind === 'photo') ?? null,
+  );
 
   constructor() {
     // Every fresh copy of the job (a few seconds) brings the offers again.
@@ -97,7 +122,8 @@ export class OffersPage {
       this.order.update((order) => keepOrder(order, fresh, this.sort()));
       this.offersError.set(null);
     } catch (problem) {
-      if (!this.offers()) this.offersError.set(errorText(problem instanceof ApiError ? problem.code : 'generic'));
+      if (!this.offers())
+        this.offersError.set(errorText(problem instanceof ApiError ? problem.code : 'generic'));
     }
   }
 
@@ -121,7 +147,8 @@ export class OffersPage {
       await this.router.navigate(['/jobs', job.id], { replaceUrl: true });
     } catch (problem) {
       const code = problem instanceof ApiError ? problem.code : 'generic';
-      if (code === 'offer_gone') this.taken.set({ name: offer.maalem.name, photo: offer.maalem.photo_url });
+      if (code === 'offer_gone')
+        this.taken.set({ name: offer.maalem.name, photo: offer.maalem.photo_url });
       else this.message.set(errorText(code));
       if (code === 'job_gone') await this.watch.reload();
       else await this.loadOffers(this.watch.job()!.id);

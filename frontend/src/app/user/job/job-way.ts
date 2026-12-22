@@ -1,5 +1,15 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { Api, ApiError, newKey } from '../../base/api';
@@ -41,26 +51,43 @@ export class JobWay {
   protected readonly maalemPoint = computed(
     () => {
       const maalem = this.job().maalem;
-      return this.job().status === 'assigned' && maalem?.lat != null && maalem.lng != null ? { lat: maalem.lat, lng: maalem.lng } : null;
+      return this.job().status === 'assigned' && maalem?.lat != null && maalem.lng != null
+        ? { lat: maalem.lat, lng: maalem.lng }
+        : null;
     },
     { equal: (a, b) => a?.lat === b?.lat && a?.lng === b?.lng },
   );
-  protected readonly minutes = computed(() => (this.job().arrives_at ? minutesUntil(this.job().arrives_at!, 0, this.now()) : 0));
+  protected readonly minutes = computed(() =>
+    this.job().arrives_at ? minutesUntil(this.job().arrives_at!, 0, this.now()) : 0,
+  );
   protected readonly lateBy = computed(() => {
     const job = this.job();
-    return job.arrives_at ? Math.max(job.late_minutes, minutesSince(job.arrives_at, 0, this.now())) : 0;
+    return job.arrives_at
+      ? Math.max(job.late_minutes, minutesSince(job.arrives_at, 0, this.now()))
+      : 0;
   });
-  protected readonly late = computed(() => this.job().status === 'assigned' && (this.job().is_late || this.lateBy() >= LATE_MINUTES));
+  protected readonly late = computed(
+    () => this.job().status === 'assigned' && (this.job().is_late || this.lateBy() >= LATE_MINUTES),
+  );
   protected readonly step = computed(() => STEPS[this.job().status] ?? 0);
   protected readonly trade = computed(() => workers(this.job().trade.id, 1));
-  protected readonly arrivesAt = computed(() => (this.job().arrives_at ? timeOfDay(this.job().arrives_at!) : ''));
+  protected readonly arrivesAt = computed(() =>
+    this.job().arrives_at ? timeOfDay(this.job().arrives_at!) : '',
+  );
   /** "Visite acceptée : 50 DH" or "Prix accepté : 180 DH", with its sentence. */
   protected readonly deal = computed(() => {
     const job = this.job();
     if (job.agreed_price !== null) {
-      return { title: texts.job.fixedAccepted(job.agreed_price), text: texts.job.fixedExplain(this.name(), job.parts_included ?? false) };
+      return {
+        title: texts.job.fixedAccepted(job.agreed_price),
+        text: texts.job.fixedExplain(this.name(), job.parts_included ?? false),
+      };
     }
-    if (job.visit_price !== null) return { title: texts.job.visitAccepted(job.visit_price), text: texts.job.visitExplain(this.name()) };
+    if (job.visit_price !== null)
+      return {
+        title: texts.job.visitAccepted(job.visit_price),
+        text: texts.job.visitExplain(this.name()),
+      };
     return null;
   });
 
@@ -102,7 +129,11 @@ export class JobWay {
   /** "Partager": the phone's share menu, or WhatsApp. */
   protected async share(): Promise<void> {
     const job = this.job();
-    const text = texts.job.shareText(this.name(), nameOf(job.trade).toLowerCase(), this.arrivesAt());
+    const text = texts.job.shareText(
+      this.name(),
+      nameOf(job.trade).toLowerCase(),
+      this.arrivesAt(),
+    );
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ text });

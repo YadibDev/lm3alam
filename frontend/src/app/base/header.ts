@@ -22,20 +22,33 @@ import { Icon } from './icon';
             <a [routerLink]="jobsLink()" class="nav" [class.on]="active() === 'jobs'">
               {{ t.header.myJobs }}
               @if (badge()) {
-                <span class="badge num" [attr.aria-label]="t.header.offersBadge(badge())">{{ badge() }}</span>
+                <span class="badge num" [attr.aria-label]="t.header.offersBadge(badge())">{{
+                  badge()
+                }}</span>
               }
             </a>
           }
         </nav>
         <span class="group right">
           @if (session.me(); as me) {
-            <a routerLink="/maalem" class="btn btn-tape"><app-icon name="hammer" [size]="22" />{{ t.header.maalemMode }}</a>
+            <a routerLink="/maalem" class="btn btn-tape"
+              ><app-icon name="hammer" [size]="22" />{{ t.header.maalemMode }}</a
+            >
             <a routerLink="/account" class="me">
-              <app-avatar [url]="me.photo_url" [name]="me.first_name" [size]="44" />{{ me.first_name }}
+              <app-avatar [url]="me.photo_url" [name]="me.first_name" [size]="44" />{{
+                me.first_name
+              }}
             </a>
           } @else {
-            <a routerLink="/maalem" class="btn btn-ink-outline wide-btn">{{ t.header.becomeMaalem }}</a>
-            <a routerLink="/login" [queryParams]="{ next: router.url }" class="btn btn-main sign-in">{{ t.header.signIn }}</a>
+            <a routerLink="/maalem" class="btn btn-ink-outline wide-btn">{{
+              t.header.becomeMaalem
+            }}</a>
+            <a
+              routerLink="/login"
+              [queryParams]="{ next: router.url }"
+              class="btn btn-main sign-in"
+              >{{ t.header.signIn }}</a
+            >
           }
         </span>
       </header>
@@ -47,7 +60,9 @@ import { Icon } from './icon';
             <a [routerLink]="jobsLink()" class="jobs">
               {{ t.header.myJobs }}
               @if (badge()) {
-                <span class="badge num" [attr.aria-label]="t.header.offersBadge(badge())">{{ badge() }}</span>
+                <span class="badge num" [attr.aria-label]="t.header.offersBadge(badge())">{{
+                  badge()
+                }}</span>
               }
             </a>
           }
@@ -56,7 +71,9 @@ import { Icon } from './icon';
               <app-avatar [url]="me.photo_url" [name]="me.first_name" [size]="40" />
             </a>
           } @else {
-            <a routerLink="/login" [queryParams]="{ next: router.url }" class="btn btn-ink">{{ t.header.signIn }}</a>
+            <a routerLink="/login" [queryParams]="{ next: router.url }" class="btn btn-ink">{{
+              t.header.signIn
+            }}</a>
           }
         </nav>
       </header>
@@ -176,7 +193,9 @@ export class Header implements OnInit {
   protected readonly jobsLink = computed(() => {
     const job = this.session.activeJob();
     if (!job) return '/account';
-    return job.status === 'open' && job.offers_count > 0 ? `/jobs/${job.id}/offers` : `/jobs/${job.id}`;
+    return job.status === 'open' && job.offers_count > 0
+      ? `/jobs/${job.id}/offers`
+      : `/jobs/${job.id}`;
   });
 
   protected readonly badge = computed(() => {

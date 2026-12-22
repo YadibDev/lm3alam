@@ -64,10 +64,19 @@ const WORDS: Record<Language, Record<string, string | RegExp>> = {
   },
 };
 
-async function check(page: Page, language: Language, device: Device, name: string, within = 'body'): Promise<void> {
+async function check(
+  page: Page,
+  language: Language,
+  device: Device,
+  name: string,
+  within = 'body',
+): Promise<void> {
   const folder = language === 'fr' ? device : `${language}-${device}`;
   await page.mouse.move(0, 0); // no button under the mouse in the picture
-  await page.screenshot({ path: path.join(SCREENS, folder, `${name}.png`), animations: 'disabled' });
+  await page.screenshot({
+    path: path.join(SCREENS, folder, `${name}.png`),
+    animations: 'disabled',
+  });
   await expectLabelledFields(page);
   await expectKeyboardReachesAll(page, within);
   if (language === 'ar') await expectNoFrench(page);
@@ -79,7 +88,13 @@ async function check(page: Page, language: Language, device: Device, name: strin
   }
 }
 
-async function walk(page: Page, request: APIRequestContext, user: DevUser, language: Language, device: Device): Promise<void> {
+async function walk(
+  page: Page,
+  request: APIRequestContext,
+  user: DevUser,
+  language: Language,
+  device: Device,
+): Promise<void> {
   const w = WORDS[language];
   const headers = { 'X-Dev-User': String(user.id) };
   const job = async (id: number) => (await request.get(`/api/v1/jobs/${id}`, { headers })).json();
@@ -123,10 +138,17 @@ async function walk(page: Page, request: APIRequestContext, user: DevUser, langu
   await expect(page.getByRole('article')).toHaveCount(3);
   await check(page, language, device, 'offers');
 
-  const said = ((await (await request.get(`/api/v1/jobs/${id}/offers`, { headers })).json()) as { id: number; amount: number; maalem: { name: string } }[]).find(
-    (offer) => offer.maalem.name === 'Said',
-  )!;
-  await request.post(`/api/v1/offers/${said.id}/accept`, { headers, data: { amount: said.amount } });
+  const said = (
+    (await (await request.get(`/api/v1/jobs/${id}/offers`, { headers })).json()) as {
+      id: number;
+      amount: number;
+      maalem: { name: string };
+    }[]
+  ).find((offer) => offer.maalem.name === 'Said')!;
+  await request.post(`/api/v1/offers/${said.id}/accept`, {
+    headers,
+    data: { amount: said.amount },
+  });
   await page.goto(`/jobs/${id}`);
   await expect(page.getByText(w['saidComing'])).toBeVisible();
   if (device === 'desktop') {
@@ -141,7 +163,10 @@ async function walk(page: Page, request: APIRequestContext, user: DevUser, langu
   await check(page, language, device, 'final-price');
 
   const pending = (await job(id)).pending_price;
-  await request.post(`/api/v1/price-changes/${pending.id}/accept`, { headers, data: { amount: pending.amount } });
+  await request.post(`/api/v1/price-changes/${pending.id}/accept`, {
+    headers,
+    data: { amount: pending.amount },
+  });
   fake('start', id);
   fake('finish', id);
   await expect(page.getByRole('heading', { name: w['paid'] })).toBeVisible({ timeout: 8000 });

@@ -1,4 +1,14 @@
-import { cancelOpenJobs, expect, expectNoFrench, fake, inArabic, jobIdFrom, sendJob, signIn, test } from './helpers';
+import {
+  cancelOpenJobs,
+  expect,
+  expectNoFrench,
+  fake,
+  inArabic,
+  jobIdFrom,
+  sendJob,
+  signIn,
+  test,
+} from './helpers';
 
 /**
  * The Arabic pages: the switch on the home page, right to left, the names from the server
@@ -86,13 +96,18 @@ test('a whole job in Arabic on a phone, with no French left', async ({ page, req
 
   // On the way: the name keeps its place in the sentence
   await expect(page.getByText(`يصل ${NAME('Said')} خلال`)).toBeVisible();
-  await expect(page.getByRole('link', { name: `اتصل بـ${NAME('Said')}` })).toHaveAttribute('href', /^tel:\+212/);
+  await expect(page.getByRole('link', { name: `اتصل بـ${NAME('Said')}` })).toHaveAttribute(
+    'href',
+    /^tel:\+212/,
+  );
   await expectNoFrench(page);
 
   // The final price (the maalem's own words stay as he wrote them)
   fake('arrive', id);
   fake('price', id, 250, '--reason', 'Le tuyau est cassé.');
-  await expect(page.getByRole('heading', { name: 'هل تقبل الثمن النهائي؟' })).toBeVisible({ timeout: 8000 });
+  await expect(page.getByRole('heading', { name: 'هل تقبل الثمن النهائي؟' })).toBeVisible({
+    timeout: 8000,
+  });
   await expect(page.getByText('Le tuyau est cassé.')).toHaveAttribute('dir', 'auto');
   await expectNoFrench(page);
   await page.getByRole('button', { name: 'قبول 250 درهم' }).click();
@@ -111,7 +126,9 @@ test('a whole job in Arabic on a phone, with no French left', async ({ page, req
   await expect(page.getByText('شكرًا على تقييمك.')).toBeVisible();
   await expectNoFrench(page);
 
-  const closed = await (await request.get(`/api/v1/jobs/${id}`, { headers: { 'X-Dev-User': String(fatima.id) } })).json();
+  const closed = await (
+    await request.get(`/api/v1/jobs/${id}`, { headers: { 'X-Dev-User': String(fatima.id) } })
+  ).json();
   expect(closed.status).toBe('closed');
   expect(closed.my_rating.stars).toBe(5);
   expect(closed.my_rating.comment).toBe('عمل نظيف وسريع');
@@ -124,8 +141,14 @@ test('a reason chosen in Arabic is sent to the server in French', async ({ page,
   const headers = { 'X-Dev-User': String(fatima.id) };
   const id = await sendJob(request, fatima, 150);
   fake('offers', id);
-  const offers = (await (await request.get(`/api/v1/jobs/${id}/offers`, { headers })).json()) as { id: number; amount: number }[];
-  await request.post(`/api/v1/offers/${offers[0].id}/accept`, { headers, data: { amount: offers[0].amount } });
+  const offers = (await (await request.get(`/api/v1/jobs/${id}/offers`, { headers })).json()) as {
+    id: number;
+    amount: number;
+  }[];
+  await request.post(`/api/v1/offers/${offers[0].id}/accept`, {
+    headers,
+    data: { amount: offers[0].amount },
+  });
 
   await page.goto(`/jobs/${id}`);
   await page.getByRole('button', { name: 'إلغاء هذا العمل' }).first().click();
@@ -133,7 +156,9 @@ test('a reason chosen in Arabic is sent to the server in French', async ({ page,
   await expect(sheet.getByRole('heading', { name: 'إلغاء هذا العمل؟' })).toBeVisible();
   await expectNoFrench(page);
   await sheet.getByText('المعلّم متأخّر').click();
-  const sent = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith(`/jobs/${id}/cancel`));
+  const sent = page.waitForRequest(
+    (r) => r.method() === 'POST' && r.url().endsWith(`/jobs/${id}/cancel`),
+  );
   await sheet.getByRole('button', { name: 'نعم، ألغِه' }).click();
   expect((await sent).postDataJSON().reason).toBe('Le maalem est en retard');
   await expect(page.getByText('لقد ألغيت هذا الطلب.')).toBeVisible();

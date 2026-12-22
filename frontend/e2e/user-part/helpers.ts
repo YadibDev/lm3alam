@@ -54,7 +54,8 @@ const LATIN_ALLOWED = new Set([
  */
 export async function expectNoFrench(page: Page): Promise<void> {
   const words = await page.evaluate(() => {
-    const skipped = (el: Element | null) => !!el?.closest('[lang=fr], [dir=auto], script, style, noscript');
+    const skipped = (el: Element | null) =>
+      !!el?.closest('[lang=fr], [dir=auto], script, style, noscript');
     const found = new Set<string>();
     const add = (text: string | null | undefined) => {
       for (const word of (text ?? '').match(/[A-Za-zÀ-ÿ]{2,}/g) ?? []) found.add(word);
@@ -63,18 +64,28 @@ export async function expectNoFrench(page: Page): Promise<void> {
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       if (!skipped(node.parentElement)) add(node.textContent);
     }
-    for (const el of document.querySelectorAll('[aria-label], [aria-valuetext], [placeholder], [title], [alt]')) {
+    for (const el of document.querySelectorAll(
+      '[aria-label], [aria-valuetext], [placeholder], [title], [alt]',
+    )) {
       if (skipped(el)) continue;
-      for (const name of ['aria-label', 'aria-valuetext', 'placeholder', 'title', 'alt']) add(el.getAttribute(name));
+      for (const name of ['aria-label', 'aria-valuetext', 'placeholder', 'title', 'alt'])
+        add(el.getAttribute(name));
     }
     add(document.title);
     return [...found];
   });
-  expect(words.filter((word) => !LATIN_ALLOWED.has(word)), `French words in ${page.url()}`).toEqual([]);
+  expect(
+    words.filter((word) => !LATIN_ALLOWED.has(word)),
+    `French words in ${page.url()}`,
+  ).toEqual([]);
 }
 
 /** A job sent straight to the server (faster than the pages when the test is about something else). */
-export async function sendJob(request: APIRequestContext, user: DevUser, price: number | null = 150): Promise<number> {
+export async function sendJob(
+  request: APIRequestContext,
+  user: DevUser,
+  price: number | null = 150,
+): Promise<number> {
   const response = await request.post('/api/v1/jobs', {
     headers: { 'X-Dev-User': String(user.id) },
     data: {
@@ -98,14 +109,19 @@ export async function cancelOpenJobs(request: APIRequestContext, user: DevUser):
   const response = await request.get('/api/v1/jobs?state=active', { headers });
   for (const job of (await response.json()) as { id: number; status: string }[]) {
     if (job.status === 'open' || job.status === 'assigned') {
-      await request.post(`/api/v1/jobs/${job.id}/cancel`, { headers, data: { reason: 'Test', send_again: false } });
+      await request.post(`/api/v1/jobs/${job.id}/cancel`, {
+        headers,
+        data: { reason: 'Test', send_again: false },
+      });
     }
   }
 }
 
 /** The maalem side (STAND-IN for person 2): `fake('offers', 12)`, `fake('price', 12, 250)`... */
 export function fake(...args: (string | number)[]): string {
-  return execFileSync('bash', [path.join(__dirname, 'fake.sh'), ...args.map(String)], { encoding: 'utf8' });
+  return execFileSync('bash', [path.join(__dirname, 'fake.sh'), ...args.map(String)], {
+    encoding: 'utf8',
+  });
 }
 
 export function jobIdFrom(page: Page): number {
@@ -116,15 +132,28 @@ export function jobIdFrom(page: Page): number {
 
 /** No sideways scrolling (a phone's window grows with the page, so the page is measured against its own box). */
 export async function expectNoSideScroll(page: Page): Promise<void> {
-  const sizes = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, width: document.documentElement.clientWidth }));
-  expect(sizes.scroll, `page is ${sizes.scroll}px wide in a ${sizes.width}px screen`).toBeLessThanOrEqual(sizes.width);
+  const sizes = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    width: document.documentElement.clientWidth,
+  }));
+  expect(
+    sizes.scroll,
+    `page is ${sizes.scroll}px wide in a ${sizes.width}px screen`,
+  ).toBeLessThanOrEqual(sizes.width);
 }
 
 /** Every field has a name a screen reader can say. */
 export async function expectLabelledFields(page: Page): Promise<void> {
   const unnamed = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLInputElement>('input:not([type=hidden]), textarea, select')]
-      .filter((field) => !(field.labels?.length || field.getAttribute('aria-label') || field.getAttribute('aria-labelledby')))
+      .filter(
+        (field) =>
+          !(
+            field.labels?.length ||
+            field.getAttribute('aria-label') ||
+            field.getAttribute('aria-labelledby')
+          ),
+      )
       .map((field) => field.outerHTML.slice(0, 120)),
   );
   expect(unnamed, 'fields without a label').toEqual([]);
@@ -139,7 +168,9 @@ export async function expectKeyboardReachesAll(page: Page, within = 'body'): Pro
     // marks of an earlier check on the same page would be counted too
     for (const el of document.querySelectorAll<HTMLElement>('[data-kb]')) delete el.dataset['kb'];
     let n = 0;
-    for (const el of document.querySelector(within)!.querySelectorAll<HTMLElement>('a[href], button, input, textarea, select, [tabindex]')) {
+    for (const el of document
+      .querySelector(within)!
+      .querySelectorAll<HTMLElement>('a[href], button, input, textarea, select, [tabindex]')) {
       el.dataset['kb'] = String(n++);
     }
     (document.activeElement as HTMLElement | null)?.blur();
@@ -149,7 +180,8 @@ export async function expectKeyboardReachesAll(page: Page, within = 'body'): Pro
     const ids: string[] = [];
     for (const el of document.querySelectorAll<HTMLElement>('[data-kb]')) {
       const field = el as HTMLInputElement;
-      if (el.tabIndex < 0 || field.disabled || !el.checkVisibility() || el.closest('[inert]')) continue;
+      if (el.tabIndex < 0 || field.disabled || !el.checkVisibility() || el.closest('[inert]'))
+        continue;
       if (field.type === 'radio') {
         if (groups.has(field.name)) continue;
         groups.add(field.name);
@@ -172,7 +204,8 @@ export async function expectKeyboardReachesAll(page: Page, within = 'body'): Pro
   }
   const missed = wanted.filter((id) => !reached.has(id));
   const names = await page.evaluate(
-    (ids) => ids.map((id) => document.querySelector(`[data-kb="${id}"]`)?.outerHTML.slice(0, 100) ?? id),
+    (ids) =>
+      ids.map((id) => document.querySelector(`[data-kb="${id}"]`)?.outerHTML.slice(0, 100) ?? id),
     missed,
   );
   expect(names, 'not reached with the Tab key').toEqual([]);

@@ -31,7 +31,9 @@
         [value]="draft().description"
         (input)="describe($event)"
       ></textarea>
-      <p id="description-hint" class="small muted">{{ t.newJob.describeHint(descriptionLeft()) }}</p>
+      <p id="description-hint" class="small muted">
+        {{ t.newJob.describeHint(descriptionLeft()) }}
+      </p>
     </div>
   }
   @if (formError()) {
@@ -58,7 +60,12 @@
 <ng-template #placePart>
   <div class="map-box">
     @if (draft().place; as place) {
-      <app-place-map class="map" [lat]="place.lat" [lng]="place.lng" [label]="t.newJob.mapLabel + ' : ' + placeName(place.areaName)" />
+      <app-place-map
+        class="map"
+        [lat]="place.lat"
+        [lng]="place.lng"
+        [label]="t.newJob.mapLabel + ' : ' + placeName(place.areaName)"
+      />
     } @else {
       <div class="map-wait muted">
         <span class="wait-text" role="status">
@@ -82,7 +89,9 @@
         <app-icon name="map-pin" [size]="24" class="blue" />
         {{ placeLabel() }}
       </span>
-      <button type="button" class="link change" (click)="changePlace()">{{ t.newJob.change }}</button>
+      <button type="button" class="link change" (click)="changePlace()">
+        {{ t.newJob.change }}
+      </button>
     </div>
   }
   @if (placeNote()) {
@@ -125,7 +134,12 @@
   @if (nearCount() === 0) {
     <p class="small muted">{{ t.newJob.nobodyNow(trade()) }}</p>
   }
-  <button type="button" class="btn btn-main" [disabled]="sending() || !draft().place" (click)="sendJob()">
+  <button
+    type="button"
+    class="btn btn-main"
+    [disabled]="sending() || !draft().place"
+    (click)="sendJob()"
+  >
     @if (sending()) {
       <app-icon name="loader" class="spin" [size]="22" />
     }
@@ -138,7 +152,9 @@
     <app-header />
     <main class="wide desk">
       <div class="back-row">
-        <a routerLink="/" class="back" [attr.aria-label]="t.header.back"><app-icon name="chevron-left" [size]="28" /></a>
+        <a routerLink="/" class="back" [attr.aria-label]="t.header.back"
+          ><app-icon name="chevron-left" [size]="28"
+        /></a>
         <span class="step-title">{{ tradeName() }}</span>
       </div>
       @if (!catalog() || loadError()) {
@@ -166,9 +182,16 @@
   <div class="page phone">
     <header class="step-head">
       @if (phoneStep() === 1) {
-        <a routerLink="/" class="back" [attr.aria-label]="t.header.back"><app-icon name="chevron-left" [size]="28" /></a>
+        <a routerLink="/" class="back" [attr.aria-label]="t.header.back"
+          ><app-icon name="chevron-left" [size]="28"
+        /></a>
       } @else {
-        <button type="button" class="back" [attr.aria-label]="t.header.back" (click)="backToStep1()">
+        <button
+          type="button"
+          class="back"
+          [attr.aria-label]="t.header.back"
+          (click)="backToStep1()"
+        >
           <app-icon name="chevron-left" [size]="28" />
         </button>
       }

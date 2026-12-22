@@ -16,9 +16,18 @@ import { texts } from '../../texts/texts';
   imports: [NgTemplateOutlet, RouterLink, Icon, Avatar],
   template: `
     @let offer = this.offer();
-    <article class="card offer" [class.desk]="layout.desktop()" [class.chosen]="chosen()" [attr.aria-label]="offer.maalem.name">
+    <article
+      class="card offer"
+      [class.desk]="layout.desktop()"
+      [class.chosen]="chosen()"
+      [attr.aria-label]="offer.maalem.name"
+    >
       <ng-template #who>
-        <app-avatar [url]="offer.maalem.photo_url" [name]="offer.maalem.name" [size]="layout.desktop() ? 60 : 52" />
+        <app-avatar
+          [url]="offer.maalem.photo_url"
+          [name]="offer.maalem.name"
+          [size]="layout.desktop() ? 60 : 52"
+        />
         <span class="who-text">
           <span class="name">{{ offer.maalem.name }}</span>
           @if (offer.maalem.ratings_count < 3) {
@@ -26,37 +35,60 @@ import { texts } from '../../texts/texts';
           } @else {
             <span class="stars small muted">
               <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" class="star">
-                <path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" />
+                <path
+                  d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"
+                />
               </svg>
-              <span class="strong ink">{{ note() }}</span>{{ t.offers.reviews(offer.maalem.ratings_count) }}
+              <span class="strong ink">{{ note() }}</span>{{
+                t.offers.reviews(offer.maalem.ratings_count)
+              }}
             </span>
           }
         </span>
       </ng-template>
 
       @if (layout.desktop()) {
-        <button type="button" class="who" [attr.aria-label]="t.offers.profileOf(offer.maalem.name)" [attr.aria-pressed]="chosen()" (click)="pick.emit()">
+        <button
+          type="button"
+          class="who"
+          [attr.aria-label]="t.offers.profileOf(offer.maalem.name)"
+          [attr.aria-pressed]="chosen()"
+          (click)="pick.emit()"
+        >
           <ng-container *ngTemplateOutlet="who" />
         </button>
       } @else {
-        <a class="who" [routerLink]="['/maalems', offer.maalem.id]" [attr.aria-label]="t.offers.profileOf(offer.maalem.name)">
+        <a
+          class="who"
+          [routerLink]="['/maalems', offer.maalem.id]"
+          [attr.aria-label]="t.offers.profileOf(offer.maalem.name)"
+        >
           <ng-container *ngTemplateOutlet="who" />
         </a>
       }
 
       <span class="when">
-        <span class="strong eta"><app-icon name="clock" [size]="18" [stroke]="2.4" />{{ t.offers.arrivesIn(offer.eta_minutes) }}</span>
+        <span class="strong eta"
+          ><app-icon name="clock" [size]="18" [stroke]="2.4" />{{
+            t.offers.arrivesIn(offer.eta_minutes)
+          }}</span
+        >
         <span class="small muted">{{ kindText() }}</span>
       </span>
 
       <span class="price">
-        <span class="big-price"><span class="num amount">{{ offer.amount }}</span><span class="num dh">{{ t.price.dh }}</span></span>
+        <span class="big-price"
+          ><span class="num amount">{{ offer.amount }}</span
+          ><span class="num dh">{{ t.price.dh }}</span></span
+        >
         @if (offer.kind === 'visit') {
           <span class="chip">{{ t.offers.visit }}</span>
         }
       </span>
 
-      <button type="button" class="btn btn-main accept" [disabled]="busy()" (click)="accept.emit()">{{ t.offers.accept }}</button>
+      <button type="button" class="btn btn-main accept" [disabled]="busy()" (click)="accept.emit()">
+        {{ t.offers.accept }}
+      </button>
     </article>
   `,
   styles: `

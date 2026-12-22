@@ -1,5 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { Api, ApiError } from '../../base/api';
@@ -30,7 +39,9 @@ export class JobFinish {
 
   protected readonly name = computed(() => this.job().maalem?.name ?? '');
   /** The price the user accepted: the final price, or the visit when the final price was refused. */
-  protected readonly agreed = computed(() => this.job().agreed_price ?? this.job().visit_price ?? this.job().customer_price);
+  protected readonly agreed = computed(
+    () => this.job().agreed_price ?? this.job().visit_price ?? this.job().customer_price,
+  );
   protected readonly amountText = signal('');
   protected readonly amount = computed(() => {
     const text = this.amountText().replace(/\s/g, '');
@@ -41,7 +52,9 @@ export class JobFinish {
     const agreed = this.agreed();
     if (amount === null || agreed === null) return null;
     if (amount === agreed) return { kind: 'same', text: texts.finish.same };
-    return amount > agreed ? { kind: 'more', text: texts.finish.more(agreed) } : { kind: 'less', text: texts.finish.less(agreed) };
+    return amount > agreed
+      ? { kind: 'more', text: texts.finish.more(agreed) }
+      : { kind: 'less', text: texts.finish.less(agreed) };
   });
 
   protected readonly stars = signal(0);
@@ -90,7 +103,10 @@ export class JobFinish {
     // The rating is sent right after (the server takes it once the job is closed).
     if (this.stars() > 0 && job.can_rate) {
       try {
-        await this.api.post(`/jobs/${id}/rating`, { stars: this.stars(), comment: this.comment().trim() });
+        await this.api.post(`/jobs/${id}/rating`, {
+          stars: this.stars(),
+          comment: this.comment().trim(),
+        });
         job = await this.api.get<Job>(`/jobs/${id}`);
       } catch (problem) {
         // The job is closed: the stars stay on the page, "Envoyer ma note" sends them again.
@@ -112,7 +128,10 @@ export class JobFinish {
     this.error.set(null);
     const id = this.job().id;
     try {
-      await this.api.post(`/jobs/${id}/rating`, { stars: this.stars(), comment: this.comment().trim() });
+      await this.api.post(`/jobs/${id}/rating`, {
+        stars: this.stars(),
+        comment: this.comment().trim(),
+      });
       this.changed.emit(await this.api.get<Job>(`/jobs/${id}`));
     } catch (problem) {
       this.error.set(errorText(problem instanceof ApiError ? problem.code : 'generic'));

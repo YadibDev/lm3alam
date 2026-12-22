@@ -6,10 +6,17 @@
       <app-header active="jobs" />
     }
     <header class="step-head" [class.wide]="layout.desktop()">
-      <a routerLink="/" class="back" [attr.aria-label]="t.header.back"><app-icon name="chevron-left" [size]="28" /></a>
+      <a routerLink="/" class="back" [attr.aria-label]="t.header.back"
+        ><app-icon name="chevron-left" [size]="28"
+      /></a>
       <span class="grow step-title">{{ nameOf(job.problem) }}</span>
-      <span class="timer" [attr.aria-label]="t.sent.timeLeft + ' : ' + t.sent.minutesLong(minutesLeft())">
-        <app-icon name="hourglass" [size]="20" /><span class="num">{{ t.sent.minutes(minutesLeft()) }}</span>
+      <span
+        class="timer"
+        [attr.aria-label]="t.sent.timeLeft + ' : ' + t.sent.minutesLong(minutesLeft())"
+      >
+        <app-icon name="hourglass" [size]="20" /><span class="num">{{
+          t.sent.minutes(minutesLeft())
+        }}</span>
       </span>
     </header>
     <main class="page-main no-offer" [class.narrow]="layout.desktop()">
@@ -18,9 +25,19 @@
         <p>{{ noOfferText() }}</p>
       </div>
       @if (job.price_changes_left > 0) {
-        <app-price-picker class="picker" [(value)]="newPrice" [usual]="job.usual_price" [legend]="legend()" />
+        <app-price-picker
+          class="picker"
+          [(value)]="newPrice"
+          [usual]="job.usual_price"
+          [legend]="legend()"
+        />
         <div class="side">
-          <button type="button" class="btn btn-main" [disabled]="busy() || newPrice() === job.customer_price" (click)="sendPrice()">
+          <button
+            type="button"
+            class="btn btn-main"
+            [disabled]="busy() || newPrice() === job.customer_price"
+            (click)="sendPrice()"
+          >
             {{ t.noOffer.sendPrice(newPrice()) }}
           </button>
         </div>
@@ -29,8 +46,18 @@
         <div class="side">
           <h2 class="also">{{ t.noOffer.alsoCan }}</h2>
           <label class="card add-photo">
-            <input type="file" accept="image/*" class="visually-hidden" (change)="addPhoto($event)" />
-            <app-icon [name]="busy() ? 'loader' : 'camera'" [size]="26" class="blue" [class.spin]="busy()" />
+            <input
+              type="file"
+              accept="image/*"
+              class="visually-hidden"
+              (change)="addPhoto($event)"
+            />
+            <app-icon
+              [name]="busy() ? 'loader' : 'camera'"
+              [size]="26"
+              class="blue"
+              [class.spin]="busy()"
+            />
             <span class="grow">
               <span class="strong block">{{ t.noOffer.addPhoto }}</span>
               <span class="muted block">{{ t.noOffer.addPhotoWhy }}</span>
@@ -40,10 +67,19 @@
         </div>
       }
       @if (message(); as message) {
-        <p class="side message" [class.ok-box]="message.ok" [class.error-box]="!message.ok" role="status">{{ message.text }}</p>
+        <p
+          class="side message"
+          [class.ok-box]="message.ok"
+          [class.error-box]="!message.ok"
+          role="status"
+        >
+          {{ message.text }}
+        </p>
       }
       <div class="grow"></div>
-      <button type="button" class="btn btn-red cancel" (click)="cancel.emit()">{{ t.sent.cancel }}</button>
+      <button type="button" class="btn btn-red cancel" (click)="cancel.emit()">
+        {{ t.sent.cancel }}
+      </button>
     </main>
   </div>
 } @else {
@@ -89,7 +125,9 @@
           }
         </div>
         <div class="grow"></div>
-        <button type="button" class="btn btn-red cancel" (click)="cancel.emit()">{{ t.sent.cancel }}</button>
+        <button type="button" class="btn btn-red cancel" (click)="cancel.emit()">
+          {{ t.sent.cancel }}
+        </button>
       </div>
 
       @if (layout.desktop()) {
@@ -120,7 +158,10 @@
     <span class="ruler-marks" aria-hidden="true"></span>
     <span class="strong">{{ t.sent.yourPrice }}</span>
     @if (job.customer_price !== null) {
-      <span class="big-price"><span class="num amount">{{ job.customer_price }}</span><span class="num dh">{{ t.price.dh }}</span></span>
+      <span class="big-price"
+        ><span class="num amount">{{ job.customer_price }}</span
+        ><span class="num dh">{{ t.price.dh }}</span></span
+      >
     } @else {
       <span class="free">{{ t.sent.noPrice }}</span>
     }
@@ -128,7 +169,12 @@
 </ng-template>
 
 <ng-template #timer>
-  <span class="timer" [attr.aria-label]="t.sent.timeLeft + ' : ' + t.sent.minutesLong(minutesLeft())">
-    <app-icon name="hourglass" [size]="20" /><span class="num">{{ t.sent.minutes(minutesLeft()) }}</span>
+  <span
+    class="timer"
+    [attr.aria-label]="t.sent.timeLeft + ' : ' + t.sent.minutesLong(minutesLeft())"
+  >
+    <app-icon name="hourglass" [size]="20" /><span class="num">{{
+      t.sent.minutes(minutesLeft())
+    }}</span>
   </span>
 </ng-template>

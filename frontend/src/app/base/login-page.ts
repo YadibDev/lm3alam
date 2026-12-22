@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { Router } from '@angular/router';
 
 import { errorText, nameOf, texts } from '../texts/texts';
@@ -63,7 +70,9 @@ export function safeNext(next: string | null | undefined): string {
         @if (session.me(); as me) {
           <p class="small muted">
             {{ t.login.signedInAs(me.first_name) }} ·
-            <button type="button" class="link" (click)="session.signOut()">{{ t.login.signOut }}</button>
+            <button type="button" class="link" (click)="session.signOut()">
+              {{ t.login.signOut }}
+            </button>
           </p>
         }
       </main>

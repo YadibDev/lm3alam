@@ -33,7 +33,8 @@ function parameters(fn: (...args: unknown[]) => unknown): string[] {
 
 function call(fn: (...args: unknown[]) => unknown, path: string): unknown {
   const names = parameters(fn);
-  for (const name of names) assert.ok(name in SAMPLES, `${path}: no sample for the parameter "${name}"`);
+  for (const name of names)
+    assert.ok(name in SAMPLES, `${path}: no sample for the parameter "${name}"`);
   return fn(...names.map((name) => SAMPLES[name]));
 }
 
@@ -42,8 +43,10 @@ function* allTexts(tree: Tree, path = ''): Generator<[string, string]> {
   for (const [key, value] of Object.entries(tree)) {
     const here = path ? `${path}.${key}` : key;
     if (typeof value === 'string') yield [here, value];
-    else if (typeof value === 'function') yield [here, String(call(value as (...args: unknown[]) => unknown, here))];
-    else if (Array.isArray(value)) for (const [i, item] of value.entries()) yield [`${here}.${i}`, String(item)];
+    else if (typeof value === 'function')
+      yield [here, String(call(value as (...args: unknown[]) => unknown, here))];
+    else if (Array.isArray(value))
+      for (const [i, item] of value.entries()) yield [`${here}.${i}`, String(item)];
     else yield* allTexts(value as Tree, here);
   }
 }
@@ -118,7 +121,10 @@ describe('Arabic texts', () => {
     assert.equal(arWords.problemA('plumber_other'), null);
     assert.equal(arWords.problemYour('plumber_other'), 'لطلبك');
     assert.equal(arWords.workers('plumber', 1), 'سبّاك');
-    assert.equal(ar.price.usual(arWords.problemA('leak'), 100, 200), 'الثمن المعتاد لتسرّب الماء: من 100 إلى 200 درهم');
+    assert.equal(
+      ar.price.usual(arWords.problemA('leak'), 100, 200),
+      'الثمن المعتاد لتسرّب الماء: من 100 إلى 200 درهم',
+    );
   });
 
   it('leave the French texts as they were', () => {

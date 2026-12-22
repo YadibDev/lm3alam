@@ -15,7 +15,13 @@ const STAR = 'M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4
     @if (readonly()) {
       <span class="stars still" role="img" [attr.aria-label]="t.offers.stars(value())">
         @for (n of five; track n) {
-          <svg [attr.width]="size()" [attr.height]="size()" viewBox="0 0 24 24" aria-hidden="true" [class.on]="n <= value()">
+          <svg
+            [attr.width]="size()"
+            [attr.height]="size()"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            [class.on]="n <= value()"
+          >
             <path [attr.d]="star" />
           </svg>
         }
@@ -25,8 +31,20 @@ const STAR = 'M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4
         <legend class="visually-hidden">{{ label() }}</legend>
         @for (n of five; track n) {
           <label class="star" [class.on]="n <= value()">
-            <input type="radio" class="visually-hidden" [name]="name()" [value]="n" [checked]="value() === n" (change)="value.set(n)" />
-            <svg [attr.width]="size()" [attr.height]="size()" viewBox="0 0 24 24" aria-hidden="true">
+            <input
+              type="radio"
+              class="visually-hidden"
+              [name]="name()"
+              [value]="n"
+              [checked]="value() === n"
+              (change)="value.set(n)"
+            />
+            <svg
+              [attr.width]="size()"
+              [attr.height]="size()"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
               <path [attr.d]="star" />
             </svg>
             <span class="visually-hidden">{{ t.finish.star(n) }}</span>

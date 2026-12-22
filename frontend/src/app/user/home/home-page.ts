@@ -1,5 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { Api, ApiError } from '../../base/api';
@@ -8,7 +15,15 @@ import { Layout } from '../../base/layout';
 import { PageState } from '../../base/page-state';
 import { Session } from '../../base/session';
 import { JobListItem, Trade, TradesResponse } from '../../base/types';
-import { errorText, language, Language, LANGUAGE_NAMES, nameOf, setLanguage, texts } from '../../texts/texts';
+import {
+  errorText,
+  language,
+  Language,
+  LANGUAGE_NAMES,
+  nameOf,
+  setLanguage,
+  texts,
+} from '../../texts/texts';
 import { Icon } from '../../base/icon';
 
 /** Route `/`: choose a trade. */
@@ -60,7 +75,9 @@ export class HomePage implements OnInit {
 }
 
 function activeLink(job: JobListItem): string {
-  return job.status === 'open' && job.offers_count > 0 ? `/jobs/${job.id}/offers` : `/jobs/${job.id}`;
+  return job.status === 'open' && job.offers_count > 0
+    ? `/jobs/${job.id}/offers`
+    : `/jobs/${job.id}`;
 }
 
 function activeText(job: JobListItem): string {

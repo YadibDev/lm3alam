@@ -5,7 +5,8 @@ export type SortKey = 'price' | 'eta' | 'rating';
 /** The order of the list: by price, by arrival (the default), or by note. */
 export function sortOffers(offers: Offer[], key: SortKey): Offer[] {
   const byRating = (a: Offer, b: Offer) =>
-    (b.maalem.rating ?? -1) - (a.maalem.rating ?? -1) || b.maalem.ratings_count - a.maalem.ratings_count;
+    (b.maalem.rating ?? -1) - (a.maalem.rating ?? -1) ||
+    b.maalem.ratings_count - a.maalem.ratings_count;
   const compare: Record<SortKey, (a: Offer, b: Offer) => number> = {
     price: (a, b) => a.amount - b.amount || a.eta_minutes - b.eta_minutes,
     eta: (a, b) => a.eta_minutes - b.eta_minutes || a.amount - b.amount,

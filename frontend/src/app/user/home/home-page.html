@@ -16,7 +16,11 @@
           </a>
         } @else {
           <div class="trade closed">
-            <app-trade-icon [trade]="trade.id" [closed]="true" [size]="layout.desktop() ? 100 : 80" />
+            <app-trade-icon
+              [trade]="trade.id"
+              [closed]="true"
+              [size]="layout.desktop() ? 100 : 80"
+            />
             <span class="trade-text">
               <span class="trade-name">{{ nameOf(trade) }}</span>
               <span class="count">{{ t.home.soon }}</span>
@@ -44,11 +48,15 @@
     <section class="welcome">
       <span class="logo">{{ t.brand }}</span>
       <p class="tagline">{{ t.home.tagline }}</p>
-      <p class="tagline2" [attr.lang]="other()" [attr.dir]="other() === 'ar' ? 'rtl' : 'ltr'">{{ t.home.taglineOther }}</p>
+      <p class="tagline2" [attr.lang]="other()" [attr.dir]="other() === 'ar' ? 'rtl' : 'ltr'">
+        {{ t.home.taglineOther }}
+      </p>
       <div class="grow spacer"></div>
       <div class="languages" role="group" [attr.aria-label]="t.home.language">
         <div class="language-row" aria-hidden="true">
-          <span>{{ t.home.language }}</span><span [attr.lang]="other()">{{ t.home.languageOther }}</span>
+          <span>{{ t.home.language }}</span><span [attr.lang]="other()">{{
+            t.home.languageOther
+          }}</span>
         </div>
         <div class="language-row">
           @for (code of languages; track code) {
@@ -69,9 +77,13 @@
     <main class="desk-main">
       <div class="desk-top">
         @if (session.me(); as me) {
-          <a routerLink="/maalem" class="btn btn-tape"><app-icon name="hammer" [size]="22" />{{ t.header.maalemMode }}</a>
+          <a routerLink="/maalem" class="btn btn-tape"
+            ><app-icon name="hammer" [size]="22" />{{ t.header.maalemMode }}</a
+          >
           <a routerLink="/account" class="me">
-            <app-avatar [url]="me.photo_url" [name]="me.first_name" [size]="44" />{{ me.first_name }}
+            <app-avatar [url]="me.photo_url" [name]="me.first_name" [size]="44" />{{
+              me.first_name
+            }}
           </a>
         } @else {
           <a routerLink="/maalem" class="btn btn-ink-outline">{{ t.header.becomeMaalem }}</a>
@@ -92,7 +104,14 @@
       <div class="hero-top">
         <a routerLink="/" class="logo" [attr.aria-label]="t.homeLabel">{{ t.brand }}</a>
         <span class="hero-links">
-          <button type="button" class="link to-lang" [attr.lang]="other()" (click)="choose(other())">{{ names[other()] }}</button>
+          <button
+            type="button"
+            class="link to-lang"
+            [attr.lang]="other()"
+            (click)="choose(other())"
+          >
+            {{ names[other()] }}
+          </button>
           @if (session.me(); as me) {
             <a routerLink="/account" [attr.aria-label]="t.header.account">
               <app-avatar [url]="me.photo_url" [name]="me.first_name" [size]="44" />

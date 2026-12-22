@@ -139,13 +139,17 @@ a.trade:hover {
   padding-block: 88px 56px;
   padding-inline: clamp(84px, 9vw, 128px) 40px;
   background:
-    repeating-linear-gradient(180deg, var(--ink) 0 6px, transparent 6px 180px) 0 0 / 84px 100% no-repeat,
-    repeating-linear-gradient(180deg, var(--ink) 0 4px, transparent 4px 36px) 0 0 / 44px 100% no-repeat,
+    repeating-linear-gradient(180deg, var(--ink) 0 6px, transparent 6px 180px) 0 0 / 84px 100%
+      no-repeat,
+    repeating-linear-gradient(180deg, var(--ink) 0 4px, transparent 4px 36px) 0 0 / 44px 100%
+      no-repeat,
     var(--tape);
 }
 /* the ruler marks stay on the outer edge */
 :host-context([dir='rtl']) .welcome {
-  background-position: 100% 0, 100% 0;
+  background-position:
+    100% 0,
+    100% 0;
 }
 
 .welcome .logo {

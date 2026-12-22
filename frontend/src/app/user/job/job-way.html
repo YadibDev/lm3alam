@@ -14,7 +14,9 @@
         [label]="t.job.mapLabel"
       />
       @if (late() && !layout.desktop()) {
-        <a routerLink="/" class="back round" [attr.aria-label]="t.header.back"><app-icon name="chevron-left" [size]="26" /></a>
+        <a routerLink="/" class="back round" [attr.aria-label]="t.header.back"
+          ><app-icon name="chevron-left" [size]="26"
+        /></a>
       }
     </section>
 
@@ -24,7 +26,12 @@
         <p class="late-text">{{ t.job.lateText(arrivesAt(), trade()) }}</p>
         <div class="stack">
           <ng-container *ngTemplateOutlet="callButton" />
-          <button type="button" class="btn btn-ink-outline big" [disabled]="busy()" (click)="searchOther()">
+          <button
+            type="button"
+            class="btn btn-ink-outline big"
+            [disabled]="busy()"
+            (click)="searchOther()"
+          >
             <app-icon name="repeat" [size]="24" />{{ t.job.searchOther(trade()) }}
           </button>
           @if (error()) {
@@ -47,7 +54,9 @@
               }
             } @else if (job.status === 'arrived') {
               <h1 class="page-title">{{ t.job.hereTitle(name()) }}</h1>
-              <p class="muted">{{ job.agreed_price ? t.job.hereAgreedText(name()) : t.job.hereText(name()) }}</p>
+              <p class="muted">
+                {{ job.agreed_price ? t.job.hereAgreedText(name()) : t.job.hereText(name()) }}
+              </p>
             } @else {
               <h1 class="page-title">{{ t.job.workingTitle(name()) }}</h1>
               @if (job.agreed_price !== null) {
@@ -72,7 +81,12 @@
 
         <ol class="steps" [attr.aria-label]="t.job.stepsLabel">
           @for (label of t.job.steps; track label; let i = $index) {
-            <li class="step" [class.done]="i < step()" [class.now]="i === step()" [attr.aria-current]="i === step() ? 'step' : null">
+            <li
+              class="step"
+              [class.done]="i < step()"
+              [class.now]="i === step()"
+              [attr.aria-current]="i === step() ? 'step' : null"
+            >
               <span class="dot-row">
                 <span class="line" [class.hide]="i === 0"></span>
                 <span class="dot num">{{ i + 1 }}</span>
@@ -94,12 +108,18 @@
       <div class="grow"></div>
       @if (!late()) {
         <div class="pair">
-          <button type="button" class="btn btn-ink-outline big" (click)="share()"><app-icon name="share-2" [size]="22" />{{ t.job.share }}</button>
-          <button type="button" class="btn btn-ink-outline big" (click)="openProblem()"><app-icon name="alert" [size]="22" />{{ t.job.problem }}</button>
+          <button type="button" class="btn btn-ink-outline big" (click)="share()">
+            <app-icon name="share-2" [size]="22" />{{ t.job.share }}
+          </button>
+          <button type="button" class="btn btn-ink-outline big" (click)="openProblem()">
+            <app-icon name="alert" [size]="22" />{{ t.job.problem }}
+          </button>
         </div>
       }
       @if (job.can_cancel) {
-        <button type="button" class="btn btn-red cancel" (click)="cancel.emit()">{{ t.job.cancelWork }}</button>
+        <button type="button" class="btn btn-red cancel" (click)="cancel.emit()">
+          {{ t.job.cancelWork }}
+        </button>
       }
     </main>
   </div>
@@ -107,7 +127,9 @@
 
 <ng-template #callButton>
   @if (phone(); as phone) {
-    <a class="btn btn-main call" [href]="'tel:' + phone"><app-icon name="phone" [size]="24" />{{ t.job.call(name()) }}</a>
+    <a class="btn btn-main call" [href]="'tel:' + phone"
+      ><app-icon name="phone" [size]="24" />{{ t.job.call(name()) }}</a
+    >
   }
 </ng-template>
 
@@ -120,18 +142,27 @@
           {{ t.job.searchOther(trade()) }}
         </button>
       } @else {
-        <p class="info-box"><span class="strong block">{{ t.problem.late }}</span>{{ t.problem.lateNotYet(20) }}</p>
+        <p class="info-box">
+          <span class="strong block">{{ t.problem.late }}</span
+          >{{ t.problem.lateNotYet(20) }}
+        </p>
       }
     }
     @if (error()) {
       <p class="error-box" role="alert">{{ error() }}</p>
     }
     @if (phone(); as phone) {
-      <a class="btn btn-outline" [href]="'tel:' + phone"><app-icon name="phone" [size]="22" />{{ t.problem.call }}</a>
+      <a class="btn btn-outline" [href]="'tel:' + phone"
+        ><app-icon name="phone" [size]="22" />{{ t.problem.call }}</a
+      >
     }
     @if (job.can_cancel) {
-      <button type="button" class="btn btn-red" (click)="cancelFromSheet()">{{ t.problem.cancel }}</button>
+      <button type="button" class="btn btn-red" (click)="cancelFromSheet()">
+        {{ t.problem.cancel }}
+      </button>
     }
-    <button type="button" class="btn btn-ink-outline" (click)="problemSheet.close()">{{ t.problem.close }}</button>
+    <button type="button" class="btn btn-ink-outline" (click)="problemSheet.close()">
+      {{ t.problem.close }}
+    </button>
   </div>
 </dialog>

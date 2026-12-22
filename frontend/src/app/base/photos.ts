@@ -20,7 +20,9 @@ export async function preparePhoto(file: File): Promise<File> {
     context.fillStyle = '#ffffff'; // transparent PNG parts become white, not black
     context.fillRect(0, 0, width, height);
     context.drawImage(image.source, 0, 0, width, height);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', QUALITY));
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, 'image/jpeg', QUALITY),
+    );
     if (!blob) throw new Error('no blob');
     return new File([blob], 'photo.jpg', { type: 'image/jpeg', lastModified: Date.now() });
   } finally {
@@ -39,7 +41,12 @@ async function decode(file: File): Promise<Decoded> {
   if (typeof createImageBitmap === 'function') {
     try {
       const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-      return { source: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close() };
+      return {
+        source: bitmap,
+        width: bitmap.width,
+        height: bitmap.height,
+        close: () => bitmap.close(),
+      };
     } catch {
       // older browsers: use an <img> below
     }
@@ -50,7 +57,12 @@ async function decode(file: File): Promise<Decoded> {
     img.decoding = 'async';
     img.src = url;
     await img.decode();
-    return { source: img, width: img.naturalWidth, height: img.naturalHeight, close: () => URL.revokeObjectURL(url) };
+    return {
+      source: img,
+      width: img.naturalWidth,
+      height: img.naturalHeight,
+      close: () => URL.revokeObjectURL(url),
+    };
   } catch (error) {
     URL.revokeObjectURL(url);
     throw error;

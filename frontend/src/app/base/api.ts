@@ -83,7 +83,12 @@ export class Api {
     return headers;
   }
 
-  private async request<T>(method: string, path: string, body?: unknown, options: Options = {}): Promise<T> {
+  private async request<T>(
+    method: string,
+    path: string,
+    body?: unknown,
+    options: Options = {},
+  ): Promise<T> {
     const headers = this.headers();
     if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey;
     let payload: BodyInit | undefined;
@@ -96,7 +101,12 @@ export class Api {
 
     let response: Response;
     try {
-      response = await fetch(`/api/v1${path}`, { method, headers, body: payload, credentials: 'same-origin' });
+      response = await fetch(`/api/v1${path}`, {
+        method,
+        headers,
+        body: payload,
+        credentials: 'same-origin',
+      });
     } catch {
       this.online.set(false);
       throw new ApiError(0, 'network');

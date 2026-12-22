@@ -18,7 +18,10 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   fullyParallel: false,
   workers: 1,
-  reporter: [['list'], ['html', { open: 'never', outputFolder: path.join(frontend, 'playwright-report') }]],
+  reporter: [
+    ['list'],
+    ['html', { open: 'never', outputFolder: path.join(frontend, 'playwright-report') }],
+  ],
   use: {
     baseURL: 'http://127.0.0.1:4300',
     locale: 'fr-FR',
@@ -54,7 +57,8 @@ export default defineConfig({
       stderr: 'pipe',
     },
     {
-      command: 'npx ng serve --host 127.0.0.1 --port 4300 --proxy-config e2e/user-part/proxy.e2e.json',
+      command:
+        'npx ng serve --host 127.0.0.1 --port 4300 --proxy-config e2e/user-part/proxy.e2e.json',
       cwd: frontend,
       url: 'http://127.0.0.1:4300',
       timeout: 240_000,

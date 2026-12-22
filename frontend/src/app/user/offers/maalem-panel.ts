@@ -24,7 +24,9 @@ import { areaOf, texts, workers } from '../../texts/texts';
       <div class="stats">
         <span class="stat">
           <span class="num">{{ offer.maalem.ratings_count ? note() : '–' }}</span>
-          <span class="small muted">{{ t.offers.ratingOf }} {{ t.offers.reviews(offer.maalem.ratings_count) }}</span>
+          <span class="small muted"
+            >{{ t.offers.ratingOf }} {{ t.offers.reviews(offer.maalem.ratings_count) }}</span
+          >
         </span>
         <span class="stat">
           <span class="num">{{ offer.maalem.jobs_done }}</span>
@@ -45,7 +47,10 @@ import { areaOf, texts, workers } from '../../texts/texts';
             <div class="review">
               <span class="line">
                 <app-stars [value]="review.stars" [readonly]="true" [size]="18" />
-                <span class="small muted">{{ firstName(review.author_name) }}{{ t.comma }}{{ day(review.created_at) }}</span>
+                <span class="small muted"
+                  >{{ firstName(review.author_name) }}{{ t.comma
+                  }}{{ day(review.created_at) }}</span
+                >
               </span>
               @if (review.comment) {
                 <span dir="auto">{{ review.comment }}</span>
@@ -55,7 +60,9 @@ import { areaOf, texts, workers } from '../../texts/texts';
             <p class="muted review">{{ t.offers.noReviews }}</p>
           }
         </section>
-        <button type="button" class="btn btn-main" [disabled]="busy()" (click)="accept.emit()">{{ acceptText() }}</button>
+        <button type="button" class="btn btn-main" [disabled]="busy()" (click)="accept.emit()">
+          {{ acceptText() }}
+        </button>
       </div>
     </aside>
   `,
@@ -127,11 +134,16 @@ export class MaalemPanel {
   protected readonly note = computed(() => rating(this.offer().maalem.rating));
   protected readonly tradeAt = computed(() => {
     const word = workers(this.tradeId(), 1);
-    return texts.offers.tradeAt(word.charAt(0).toUpperCase() + word.slice(1), areaOf(this.offer().maalem));
+    return texts.offers.tradeAt(
+      word.charAt(0).toUpperCase() + word.slice(1),
+      areaOf(this.offer().maalem),
+    );
   });
   protected readonly acceptText = computed(() => {
     const offer = this.offer();
-    return offer.kind === 'visit' ? texts.offers.acceptVisit(offer.amount) : texts.offers.acceptFixed(offer.amount);
+    return offer.kind === 'visit'
+      ? texts.offers.acceptVisit(offer.amount)
+      : texts.offers.acceptFixed(offer.amount);
   });
   protected readonly day = dayAndMonth;
 

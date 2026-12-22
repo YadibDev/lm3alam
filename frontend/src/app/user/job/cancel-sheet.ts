@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, output, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 
 import { Api, ApiError, newKey } from '../../base/api';
 import { Job } from '../../base/types';
@@ -20,18 +28,35 @@ const OTHER = 'other';
             <legend class="strong">{{ t.cancel.why }}</legend>
             @for (reason of t.cancel.reasons; track $index) {
               <label class="check reason">
-                <input type="radio" name="cancel-reason" [checked]="choice() === sent[$index]" (change)="choose(sent[$index])" />
+                <input
+                  type="radio"
+                  name="cancel-reason"
+                  [checked]="choice() === sent[$index]"
+                  (change)="choose(sent[$index])"
+                />
                 {{ reason }}
               </label>
             }
             <label class="check reason">
-              <input type="radio" name="cancel-reason" [checked]="choice() === other" (change)="choose(other)" />
+              <input
+                type="radio"
+                name="cancel-reason"
+                [checked]="choice() === other"
+                (change)="choose(other)"
+              />
               {{ t.cancel.other }}
             </label>
             @if (choice() === other) {
               <div class="field">
                 <label for="cancel-other" class="visually-hidden">{{ t.cancel.otherLabel }}</label>
-                <input id="cancel-other" class="input" dir="auto" maxlength="200" [placeholder]="t.cancel.otherLabel" (input)="typed($event)" />
+                <input
+                  id="cancel-other"
+                  class="input"
+                  dir="auto"
+                  maxlength="200"
+                  [placeholder]="t.cancel.otherLabel"
+                  (input)="typed($event)"
+                />
               </div>
             }
           </fieldset>
@@ -42,8 +67,12 @@ const OTHER = 'other';
           <p class="error-box" role="alert">{{ error() }}</p>
         }
         <div class="sheet-actions">
-          <button type="button" class="btn danger" [disabled]="busy()" (click)="confirm()">{{ t.cancel.confirm }}</button>
-          <button type="button" class="btn btn-ink-outline" (click)="dialog.close()">{{ t.cancel.keep }}</button>
+          <button type="button" class="btn danger" [disabled]="busy()" (click)="confirm()">
+            {{ t.cancel.confirm }}
+          </button>
+          <button type="button" class="btn btn-ink-outline" (click)="dialog.close()">
+            {{ t.cancel.keep }}
+          </button>
         </div>
       }
     </dialog>
@@ -117,7 +146,11 @@ export class CancelSheet {
     }
     this.busy.set(true);
     try {
-      const fresh = await this.api.post<Job>(`/jobs/${job.id}/cancel`, { reason, send_again: false }, { idempotencyKey: this.key });
+      const fresh = await this.api.post<Job>(
+        `/jobs/${job.id}/cancel`,
+        { reason, send_again: false },
+        { idempotencyKey: this.key },
+      );
       this.dialog().nativeElement.close();
       this.cancelled.emit(fresh);
     } catch (problem) {

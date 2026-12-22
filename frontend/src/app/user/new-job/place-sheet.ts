@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, output, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 
 import { Icon } from '../../base/icon';
 import { JobDraft } from '../../base/jobDraft';
@@ -21,7 +29,11 @@ type Place = NonNullable<JobDraft['place']>;
         <div class="map-head">
           <p class="small muted">{{ point() ? t.newJob.movePin : t.newJob.tapTown }}</p>
           <button type="button" class="link locate" [disabled]="locating()" (click)="locate()">
-            <app-icon [name]="locating() ? 'loader' : 'locate'" [class.spin]="locating()" [size]="22" />
+            <app-icon
+              [name]="locating() ? 'loader' : 'locate'"
+              [class.spin]="locating()"
+              [size]="22"
+            />
             {{ locating() ? t.newJob.locating : t.newJob.useMyPosition }}
           </button>
         </div>
@@ -51,7 +63,9 @@ type Place = NonNullable<JobDraft['place']>;
           <p id="address-note-hint" class="small muted">{{ t.newJob.addressNoteHint }}</p>
         </div>
         <div class="sheet-actions">
-          <button type="button" class="btn btn-main" [disabled]="!point()" (click)="save()">{{ t.newJob.continue }}</button>
+          <button type="button" class="btn btn-main" [disabled]="!point()" (click)="save()">
+            {{ t.newJob.continue }}
+          </button>
           <button type="button" class="btn" (click)="dialog.close()">{{ t.problem.close }}</button>
         </div>
       }
@@ -150,7 +164,12 @@ export class PlaceSheet {
   protected save(): void {
     const point = this.point();
     if (!point) return;
-    this.placeChange.emit({ areaName: this.places.nameAt(point), lat: point.lat, lng: point.lng, note: this.note() });
+    this.placeChange.emit({
+      areaName: this.places.nameAt(point),
+      lat: point.lat,
+      lng: point.lng,
+      note: this.note(),
+    });
     this.dialog().nativeElement.close();
   }
 }

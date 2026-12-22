@@ -26,7 +26,11 @@ async function zoomOf(map: Locator): Promise<number> {
 }
 
 /** Where a point is on a Web Mercator map, from the centre of the map, in pixels. */
-function offset(point: { lat: number; lng: number }, centre: { lat: number; lng: number }, zoom: number) {
+function offset(
+  point: { lat: number; lng: number },
+  centre: { lat: number; lng: number },
+  zoom: number,
+) {
   const size = 256 * 2 ** zoom;
   const x = (lng: number) => (size * (lng + 180)) / 360;
   const y = (lat: number) => {
@@ -52,7 +56,9 @@ test('the place window has a big map and no list; a touch moves the house', asyn
   expect(box.height).toBeGreaterThanOrEqual(300);
   expect(box.width).toBeGreaterThanOrEqual(340);
   // Everything fits in the window of a phone: no scrolling inside it
-  expect(await sheet.evaluate((dialog) => dialog.scrollHeight <= dialog.clientHeight + 1)).toBe(true);
+  expect(await sheet.evaluate((dialog) => dialog.scrollHeight <= dialog.clientHeight + 1)).toBe(
+    true,
+  );
   expect(await zoomOf(map)).toBe(15);
 
   // A touch in the street next door moves the house there
@@ -61,7 +67,10 @@ test('the place window has a big map and no list; a touch moves the house', asyn
   const counted = page.waitForRequest(/\/api\/v1\/trades\?lat=/);
   await sheet.getByRole('button', { name: 'Continuer' }).click();
   const url = new URL((await counted).url());
-  const moved = { lat: Number(url.searchParams.get('lat')), lng: Number(url.searchParams.get('lng')) };
+  const moved = {
+    lat: Number(url.searchParams.get('lat')),
+    lng: Number(url.searchParams.get('lng')),
+  };
   expect(moved.lat).not.toBeCloseTo(AGADIR_HOME.lat, 4);
   expect(moved.lng).toBeGreaterThan(AGADIR_HOME.lng); // to the right, so to the east
   await expect(page.locator('.place-row')).toContainText('Agadir');
@@ -75,16 +84,23 @@ test('the place window has a big map and no list; a touch moves the house', asyn
 test.describe('without the position of the phone', () => {
   test.use({ permissions: ['microphone'] });
 
-  test('the user places the house on the map of Morocco, and the server names the town', async ({ page, request }) => {
+  test('the user places the house on the map of Morocco, and the server names the town', async ({
+    page,
+    request,
+  }) => {
     const user = await signIn(page);
     await cancelOpenJobs(request, user);
     await toStep2(page);
-    await expect(page.getByText('Position refusée. Placez la maison sur la carte.')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('Position refusée. Placez la maison sur la carte.')).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(page.getByRole('button', { name: /^Envoyer/ })).toBeDisabled();
 
     await page.getByRole('button', { name: 'Choisir sur la carte' }).click();
     const sheet = page.getByRole('dialog', { name: 'Où est la maison ?' });
-    await expect(sheet.getByText('Touchez votre ville sur la carte, puis la maison.')).toBeVisible();
+    await expect(
+      sheet.getByText('Touchez votre ville sur la carte, puis la maison.'),
+    ).toBeVisible();
     await expect(sheet.getByRole('button', { name: 'Continuer' })).toBeDisabled();
 
     // All of Morocco: touch Casablanca; each touch comes closer (town, then street)
@@ -106,7 +122,11 @@ test.describe('without the position of the phone', () => {
     await expect(page.getByText(/Aucun plombier libre près de vous/)).toBeVisible();
     await page.getByRole('button', { name: 'Envoyer ma demande' }).click();
     await expect(page).toHaveURL(/\/jobs\/\d+$/);
-    const job = await (await request.get(`/api/v1/jobs/${jobIdFrom(page)}`, { headers: { 'X-Dev-User': String(user.id) } })).json();
+    const job = await (
+      await request.get(`/api/v1/jobs/${jobIdFrom(page)}`, {
+        headers: { 'X-Dev-User': String(user.id) },
+      })
+    ).json();
     expect(job.area_name).toBe('Casablanca');
     expect(job.maalems_told).toBe(0);
     await cancelOpenJobs(request, user);
@@ -116,16 +136,22 @@ test.describe('without the position of the phone', () => {
 test.describe('far from Morocco', () => {
   test.use({ geolocation: { latitude: 40.4168, longitude: -3.7038 } }); // Madrid
 
-  test('the page says so; with the keyboard the house goes in Morocco, never outside', async ({ page }) => {
+  test('the page says so; with the keyboard the house goes in Morocco, never outside', async ({
+    page,
+  }) => {
     await signIn(page);
     await toStep2(page);
-    await expect(page.getByText('Vous semblez hors du Maroc. Placez la maison sur la carte.')).toBeVisible();
+    await expect(
+      page.getByText('Vous semblez hors du Maroc. Placez la maison sur la carte.'),
+    ).toBeVisible();
 
     await page.getByRole('button', { name: 'Choisir sur la carte' }).click();
     const sheet = page.getByRole('dialog', { name: 'Où est la maison ?' });
     const map = sheet.locator('.leaflet-container');
     await expect(map).toHaveAttribute('tabindex', '0');
-    await expect(sheet.getByRole('application')).toHaveAccessibleName(/Entrée\s*: placer la maison au centre/);
+    await expect(sheet.getByRole('application')).toHaveAccessibleName(
+      /Entrée\s*: placer la maison au centre/,
+    );
 
     // Enter places the house in the middle of the map (in Morocco) and comes closer
     await map.focus();
@@ -144,11 +170,15 @@ test.describe('far from Morocco', () => {
       await page.waitForTimeout(300); // the map moves by steps
     }
     await page.keyboard.press('Enter');
-    await expect(sheet.getByRole('alert')).toHaveText('Pour le moment, nous travaillons seulement au Maroc.');
+    await expect(sheet.getByRole('alert')).toHaveText(
+      'Pour le moment, nous travaillons seulement au Maroc.',
+    );
 
     // The "use my position" button says the same about Madrid
     await sheet.getByRole('button', { name: 'Utiliser ma position' }).click();
-    await expect(sheet.getByRole('alert')).toHaveText('Vous semblez hors du Maroc. Placez la maison sur la carte.');
+    await expect(sheet.getByRole('alert')).toHaveText(
+      'Vous semblez hors du Maroc. Placez la maison sur la carte.',
+    );
 
     await sheet.getByRole('button', { name: 'Continuer' }).click();
     await expect(page.locator('.place-row')).toBeVisible();

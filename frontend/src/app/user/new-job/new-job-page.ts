@@ -1,5 +1,16 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnInit, signal, untracked, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  OnInit,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { Api, ApiError } from '../../base/api';
@@ -24,7 +35,17 @@ const DESCRIPTION_MAX = 300;
 @Component({
   selector: 'app-new-job-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, RouterLink, Header, Icon, PageState, PlaceMap, PricePicker, MediaPicker, PlaceSheet],
+  imports: [
+    NgTemplateOutlet,
+    RouterLink,
+    Header,
+    Icon,
+    PageState,
+    PlaceMap,
+    PricePicker,
+    MediaPicker,
+    PlaceSheet,
+  ],
   templateUrl: './new-job-page.html',
   styleUrl: './new-job-page.css',
 })
@@ -50,7 +71,9 @@ export class NewJobPage implements OnInit {
   protected readonly loadError = signal<string | null>(null);
   protected readonly draft = this.drafts.draft;
 
-  protected readonly tradeInfo = computed(() => this.catalog()?.trades.find((item) => item.id === this.trade()) ?? null);
+  protected readonly tradeInfo = computed(
+    () => this.catalog()?.trades.find((item) => item.id === this.trade()) ?? null,
+  );
   protected readonly tradeName = computed(() => {
     const trade = this.tradeInfo();
     return trade ? nameOf(trade) : '';
@@ -60,7 +83,9 @@ export class NewJobPage implements OnInit {
     return place ? this.placeName(place.areaName) : texts.newJob.where;
   });
   protected readonly problems = computed(() => this.tradeInfo()?.problems ?? []);
-  protected readonly problem = computed(() => this.problems().find((item) => item.id === this.draft().problemTypeId) ?? null);
+  protected readonly problem = computed(
+    () => this.problems().find((item) => item.id === this.draft().problemTypeId) ?? null,
+  );
   protected readonly usual = computed(() => usualPrice(this.problem()));
   protected readonly legend = computed(() => {
     const usual = this.usual();
@@ -71,10 +96,14 @@ export class NewJobPage implements OnInit {
   protected readonly phoneStep = computed(() => (this.step() === '2' ? 2 : 1));
 
   /** The price on the tape; the draft keeps null when the user does not know the price. */
-  protected readonly unknownPrice = computed(() => this.drafts.priceTouched() && this.draft().customerPrice === null);
+  protected readonly unknownPrice = computed(
+    () => this.drafts.priceTouched() && this.draft().customerPrice === null,
+  );
   protected readonly tapePrice = signal(100);
 
-  protected readonly descriptionLeft = computed(() => DESCRIPTION_MAX - this.draft().description.length);
+  protected readonly descriptionLeft = computed(
+    () => DESCRIPTION_MAX - this.draft().description.length,
+  );
   protected readonly formError = signal<string | null>(null);
 
   protected readonly locating = signal(false);
@@ -102,7 +131,8 @@ export class NewJobPage implements OnInit {
       const price = this.draft().customerPrice;
       const usual = this.usual();
       if (price !== null) this.tapePrice.set(price);
-      else if (!untracked(() => this.drafts.priceTouched())) this.tapePrice.set(usual ? middle(usual) : 100);
+      else if (!untracked(() => this.drafts.priceTouched()))
+        this.tapePrice.set(usual ? middle(usual) : 100);
     });
 
     // "Envoyer à 12 plombiers": how many would get the job from this place.
@@ -117,7 +147,8 @@ export class NewJobPage implements OnInit {
     // The place is needed on the price step (phone) and at once on a computer.
     effect(() => {
       const needPlace = this.layout.desktop() || this.phoneStep() === 2;
-      if (needPlace && this.catalog() && !untracked(() => this.draft().place)) untracked(() => void this.findPlace());
+      if (needPlace && this.catalog() && !untracked(() => this.draft().place))
+        untracked(() => void this.findPlace());
     });
   }
 
@@ -129,7 +160,12 @@ export class NewJobPage implements OnInit {
       this.drafts.set({ ...emptyDraft(this.trade()), place: draft.place }, false);
     }
     await this.load();
-    if (this.send() === '1' && this.drafts.sendAfterLogin && this.session.signedIn() && this.tradeInfo()) {
+    if (
+      this.send() === '1' &&
+      this.drafts.sendAfterLogin &&
+      this.session.signedIn() &&
+      this.tradeInfo()
+    ) {
       this.drafts.sendAfterLogin = false;
       await this.sendJob();
     }
@@ -138,7 +174,10 @@ export class NewJobPage implements OnInit {
   async load(): Promise<void> {
     this.loadError.set(null);
     try {
-      const [catalog] = await Promise.all([this.api.get<TradesResponse>('/trades'), this.places.load()]);
+      const [catalog] = await Promise.all([
+        this.api.get<TradesResponse>('/trades'),
+        this.places.load(),
+      ]);
       this.catalog.set(catalog);
       const trade = this.tradeInfo();
       if (!trade) this.loadError.set(texts.newJob.tradeUnknown);
@@ -156,7 +195,9 @@ export class NewJobPage implements OnInit {
   }
 
   protected describe(event: Event): void {
-    this.drafts.update({ description: (event.target as HTMLTextAreaElement).value.slice(0, DESCRIPTION_MAX) });
+    this.drafts.update({
+      description: (event.target as HTMLTextAreaElement).value.slice(0, DESCRIPTION_MAX),
+    });
   }
 
   protected setPhotos(photos: File[]): void {
@@ -195,7 +236,11 @@ export class NewJobPage implements OnInit {
   }
 
   protected backToStep1(): void {
-    void this.router.navigate([], { queryParams: { step: null, send: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    void this.router.navigate([], {
+      queryParams: { step: null, send: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   // ------------------------------------------------------------ sending
@@ -218,7 +263,9 @@ export class NewJobPage implements OnInit {
       // No account before the button: keep everything, send right after the login.
       await this.drafts.keepForLogin();
       const step = this.layout.desktop() ? '' : 'step=2&';
-      await this.router.navigate(['/login'], { queryParams: { next: `/new/${this.trade()}?${step}send=1` } });
+      await this.router.navigate(['/login'], {
+        queryParams: { next: `/new/${this.trade()}?${step}send=1` },
+      });
       return;
     }
 
@@ -264,7 +311,8 @@ export class NewJobPage implements OnInit {
   private problemError(): string | null {
     const problem = this.problem();
     if (!problem) return texts.newJob.choose;
-    if (problem.needs_description && !this.draft().description.trim()) return texts.newJob.describeNeeded;
+    if (problem.needs_description && !this.draft().description.trim())
+      return texts.newJob.describeNeeded;
     return null;
   }
 
@@ -282,7 +330,9 @@ export class NewJobPage implements OnInit {
     try {
       const point = await myPosition();
       if (this.places.has(point)) {
-        this.drafts.update({ place: { areaName: this.places.nameAt(point), lat: point.lat, lng: point.lng, note: '' } });
+        this.drafts.update({
+          place: { areaName: this.places.nameAt(point), lat: point.lat, lng: point.lng, note: '' },
+        });
         return;
       }
       this.placeNote.set(texts.newJob.positionFar);
@@ -306,7 +356,8 @@ export class NewJobPage implements OnInit {
 }
 
 function usualPrice(problem: Problem | null): { low: number; high: number } | null {
-  if (!problem || problem.usual_price_low === null || problem.usual_price_high === null) return null;
+  if (!problem || problem.usual_price_low === null || problem.usual_price_high === null)
+    return null;
   return { low: problem.usual_price_low, high: problem.usual_price_high };
 }
 

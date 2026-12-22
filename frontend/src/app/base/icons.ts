@@ -33,7 +33,9 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
           <path d="M38 54v8c0 7 5 10 12 10h18" />
         }
         @case ('carpenter') {
-          <path d="M30 24l44 10v8l-5.500 6-5.500-6-5.500 6-5.500-6-5.500 6-5.500-6-5.500 6-5.500-6" />
+          <path
+            d="M30 24l44 10v8l-5.500 6-5.500-6-5.500 6-5.500-6-5.500 6-5.500-6-5.500 6-5.500-6"
+          />
           <path
             fill-rule="evenodd"
             d="M30 18H18A10 10 0 0 0 8 28v16a10 10 0 0 0 10 10h12zM21 30a3.500 3.500 0 0 0-3.500 3.500v5a3.500 3.500 0 0 0 3.500 3.500z"
@@ -77,7 +79,9 @@ export class TradeIcon {
     @if (url()) {
       <img [src]="url()" [alt]="alt()" [width]="size()" [height]="size()" />
     } @else {
-      <span [attr.aria-label]="alt() || null" [attr.role]="alt() ? 'img' : null">{{ letter() }}</span>
+      <span [attr.aria-label]="alt() || null" [attr.role]="alt() ? 'img' : null">{{
+        letter()
+      }}</span>
     }
   `,
   styles: `

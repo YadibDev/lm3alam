@@ -70,7 +70,8 @@ export const fr = {
     getJobs: 'Recevez des travaux près de vous',
     language: 'Votre langue',
     languageOther: 'اختر لغتك',
-    activeOpen: (n: number) => (n ? `${n} ${plural(n, 'offre', 'offres')} pour votre demande` : 'Votre demande est envoyée'),
+    activeOpen: (n: number) =>
+      n ? `${n} ${plural(n, 'offre', 'offres')} pour votre demande` : 'Votre demande est envoyée',
     activeAssigned: (name: string) => `${name} arrive`,
     activeArrived: (name: string) => `${name} est chez vous`,
     activeWorking: (name: string) => `${name} travaille chez vous`,
@@ -127,7 +128,8 @@ export const fr = {
     sendTo: (tradeId: string, n: number) => `Envoyer à ${n} ${workers(tradeId, n)}`,
     sendPlain: 'Envoyer ma demande',
     sending: 'Envoi…',
-    nobodyNow: (tradeId: string) => `Aucun ${workers(tradeId, 1)} libre près de vous pour le moment. Votre demande attendra 30 minutes.`,
+    nobodyNow: (tradeId: string) =>
+      `Aucun ${workers(tradeId, 1)} libre près de vous pour le moment. Votre demande attendra 30 minutes.`,
     tradeUnknown: 'Ce métier n’existe pas.',
     draftKept: 'Votre demande est gardée. Connectez-vous pour l’envoyer.',
   },
@@ -138,7 +140,9 @@ export const fr = {
     label: 'Votre prix en dirhams',
     valueText: (n: number) => `${n} dirhams`,
     usual: (phrase: string | null, low: number, high: number) =>
-      phrase ? `Prix habituel pour ${phrase}\u00a0: ${low} à ${high} DH` : `Prix habituel\u00a0: ${low} à ${high} DH`,
+      phrase
+        ? `Prix habituel pour ${phrase}\u00a0: ${low} à ${high} DH`
+        : `Prix habituel\u00a0: ${low} à ${high} DH`,
     dh: 'DH',
   },
 
@@ -146,7 +150,8 @@ export const fr = {
     title: 'Votre demande est envoyée',
     told: (tradeId: string, n: number) =>
       `${n} ${workers(tradeId, n)} près de vous la ${plural(n, 'reçoit', 'reçoivent')}. Leurs offres s’affichent ici toutes seules.`,
-    toldNobody: 'Aucun maalem n’est libre près de vous pour le moment. Votre demande reste ouverte\u00a0: un maalem qui se libère la verra.',
+    toldNobody:
+      'Aucun maalem n’est libre près de vous pour le moment. Votre demande reste ouverte\u00a0: un maalem qui se libère la verra.',
     yourPrice: 'Votre prix',
     noPrice: 'Prix libre',
     waiting: 'On attend la première offre',
@@ -162,8 +167,10 @@ export const fr = {
     compare: 'Comparez-les et choisissez votre maalem',
     seeOffers: 'Voir les offres',
     photoOf: 'Photo du problème',
-    sentAgain: (name: string) => `${name} ne vient plus. Votre demande repart avec la même photo et le même prix.`,
-    maalemCancelled: (name: string) => `${name} a annulé. Votre demande est de nouveau ouverte. Vous n’avez rien à payer.`,
+    sentAgain: (name: string) =>
+      `${name} ne vient plus. Votre demande repart avec la même photo et le même prix.`,
+    maalemCancelled: (name: string) =>
+      `${name} a annulé. Votre demande est de nouveau ouverte. Vous n’avez rien à payer.`,
   },
 
   noOffer: {
@@ -230,25 +237,32 @@ export const fr = {
     steps: ['En route', 'Sur place', 'Travail', 'Terminé'],
     stepsLabel: 'Où en est le travail',
     visitAccepted: (n: number) => `Visite acceptée\u00a0: ${n} DH`,
-    visitExplain: (name: string) => `${name} regarde le problème, puis il envoie le prix final. Vous acceptez ou vous refusez.`,
+    visitExplain: (name: string) =>
+      `${name} regarde le problème, puis il envoie le prix final. Vous acceptez ou vous refusez.`,
     fixedAccepted: (n: number) => `Prix accepté\u00a0: ${n} DH`,
     fixedExplain: (name: string, parts: boolean) =>
-      parts ? `${name} apporte les pièces. Le prix ne change pas sans votre accord.` : `Les pièces ne sont pas comprises. Le prix ne change pas sans votre accord.`,
+      parts
+        ? `${name} apporte les pièces. Le prix ne change pas sans votre accord.`
+        : `Les pièces ne sont pas comprises. Le prix ne change pas sans votre accord.`,
     share: 'Partager',
-    shareText: (name: string, trade: string, time: string) => `${name}, ${trade}, arrive chez moi vers ${time}. (maalem)`,
+    shareText: (name: string, trade: string, time: string) =>
+      `${name}, ${trade}, arrive chez moi vers ${time}. (maalem)`,
     shared: 'Lien copié.',
     problem: 'Problème',
     cancelWork: 'Annuler ce travail',
     hereTitle: (name: string) => `${name} est chez vous`,
     hereText: (name: string) => `${name} regarde le problème. Son prix final s’affiche ici.`,
-    hereAgreedText: (name: string) => `Vous êtes d’accord sur le prix. ${name} peut commencer le travail.`,
+    hereAgreedText: (name: string) =>
+      `Vous êtes d’accord sur le prix. ${name} peut commencer le travail.`,
     workingTitle: (name: string) => `${name} travaille`,
-    workingText: (n: number) => `Prix accepté\u00a0: ${n} DH. Le prix ne change pas sans votre accord.`,
+    workingText: (n: number) =>
+      `Prix accepté\u00a0: ${n} DH. Le prix ne change pas sans votre accord.`,
     late: (name: string, n: number) => `${name} a ${n} minutes de retard`,
     lateText: (time: string, trade: string) =>
       `Il devait arriver à ${time}. Vous pouvez attendre ou chercher un autre ${trade}. Vous n’avez rien à payer.`,
     searchOther: (trade: string) => `Chercher un autre ${trade}`,
-    searchOtherNote: (name: string) => `Votre demande repart avec la même photo et le même prix. ${name} ne peut plus y répondre.`,
+    searchOtherNote: (name: string) =>
+      `Votre demande repart avec la même photo et le même prix. ${name} ne peut plus y répondre.`,
     mapLabel: 'Carte\u00a0: votre maison et le maalem',
   },
 
@@ -307,7 +321,12 @@ export const fr = {
     title: 'Annuler ce travail\u00a0?',
     titleOpen: 'Annuler votre demande\u00a0?',
     why: 'Pourquoi\u00a0?',
-    reasons: ['Le maalem est en retard', 'J’ai trouvé quelqu’un d’autre', 'Je n’ai plus besoin', 'Le prix ne me va pas'],
+    reasons: [
+      'Le maalem est en retard',
+      'J’ai trouvé quelqu’un d’autre',
+      'Je n’ai plus besoin',
+      'Le prix ne me va pas',
+    ],
     other: 'Autre raison',
     otherLabel: 'Votre raison',
     reasonNeeded: 'Choisissez une raison.',
@@ -319,7 +338,8 @@ export const fr = {
   problem: {
     title: 'Un problème\u00a0?',
     late: 'Le maalem est en retard',
-    lateNotYet: (n: number) => `Vous pourrez chercher un autre maalem après ${n} minutes de retard.`,
+    lateNotYet: (n: number) =>
+      `Vous pourrez chercher un autre maalem après ${n} minutes de retard.`,
     call: 'Appelez le maalem',
     cancel: 'Annuler ce travail',
     close: 'Fermer',

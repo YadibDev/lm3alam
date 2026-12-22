@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, output, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 
 import { Api, ApiError } from '../../base/api';
 import { PricePicker } from '../../base/price-picker';
@@ -16,7 +25,12 @@ import { errorText, problemA, texts } from '../../texts/texts';
         <h2 id="price-title">{{ t.priceEdit.title }}</h2>
         @if (job.price_changes_left > 0) {
           <p class="muted">{{ t.priceEdit.left(job.price_changes_left) }}</p>
-          <app-price-picker class="picker" [(value)]="price" [usual]="job.usual_price" [legend]="legend()" />
+          <app-price-picker
+            class="picker"
+            [(value)]="price"
+            [usual]="job.usual_price"
+            [legend]="legend()"
+          />
         } @else {
           <p class="error-box" role="alert">{{ t.errors.price_limit }}</p>
         }
@@ -25,9 +39,13 @@ import { errorText, problemA, texts } from '../../texts/texts';
         }
         <div class="sheet-actions">
           @if (job.price_changes_left > 0) {
-            <button type="button" class="btn btn-main" [disabled]="busy()" (click)="save()">{{ t.priceEdit.save(price()) }}</button>
+            <button type="button" class="btn btn-main" [disabled]="busy()" (click)="save()">
+              {{ t.priceEdit.save(price()) }}
+            </button>
           }
-          <button type="button" class="btn btn-ink-outline" (click)="dialog.close()">{{ t.priceEdit.close }}</button>
+          <button type="button" class="btn btn-ink-outline" (click)="dialog.close()">
+            {{ t.priceEdit.close }}
+          </button>
         </div>
       }
     </dialog>
@@ -56,7 +74,9 @@ export class PriceSheet {
   protected readonly error = signal<string | null>(null);
   protected readonly legend = computed(() => {
     const job = this.job();
-    return job?.usual_price ? texts.price.usual(problemA(job.problem.id), job.usual_price.low, job.usual_price.high) : null;
+    return job?.usual_price
+      ? texts.price.usual(problemA(job.problem.id), job.usual_price.low, job.usual_price.high)
+      : null;
   });
 
   private readonly api = inject(Api);
@@ -64,7 +84,9 @@ export class PriceSheet {
 
   open(job: Job): void {
     const usual = job.usual_price;
-    this.price.set(job.customer_price ?? (usual ? Math.round((usual.low + usual.high) / 20) * 10 : 100));
+    this.price.set(
+      job.customer_price ?? (usual ? Math.round((usual.low + usual.high) / 20) * 10 : 100),
+    );
     this.error.set(null);
     this.job.set(job);
     this.dialog().nativeElement.showModal();

@@ -17,7 +17,9 @@ import { Icon } from './icon';
           <!-- trying again cannot help: offer the home page -->
           <a routerLink="/" class="btn btn-outline">{{ t.page.home }}</a>
         } @else {
-          <button type="button" class="btn btn-outline" (click)="retry.emit()">{{ t.page.retry }}</button>
+          <button type="button" class="btn btn-outline" (click)="retry.emit()">
+            {{ t.page.retry }}
+          </button>
         }
       </div>
     } @else {

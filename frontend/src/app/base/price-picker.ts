@@ -29,13 +29,25 @@ const STEP = 10;
   template: `
     <!-- The tape, its pointer and − / + read left to right in both languages, like a ruler. -->
     <div class="row" dir="ltr">
-      <button type="button" class="step" [attr.aria-label]="t.price.minus" [disabled]="value() <= min()" (click)="add(-10)">
+      <button
+        type="button"
+        class="step"
+        [attr.aria-label]="t.price.minus"
+        [disabled]="value() <= min()"
+        (click)="add(-10)"
+      >
         <app-icon name="minus" [size]="30" [stroke]="2.5" />
       </button>
       <span class="amount" dir="auto" aria-hidden="true">
         <span class="num big">{{ value() }}</span><span class="num dh">{{ t.price.dh }}</span>
       </span>
-      <button type="button" class="step" [attr.aria-label]="t.price.plus" [disabled]="value() >= max()" (click)="add(10)">
+      <button
+        type="button"
+        class="step"
+        [attr.aria-label]="t.price.plus"
+        [disabled]="value() >= max()"
+        (click)="add(10)"
+      >
         <app-icon name="plus" [size]="30" [stroke]="2.5" />
       </button>
     </div>
@@ -58,10 +70,19 @@ const STEP = 10;
           <span class="mark" [style.left.px]="mark * scale() - 60">{{ mark }}</span>
         }
         @if (usual(); as usual) {
-          <div class="usual" [style.left.px]="usual.low * scale()" [style.width.px]="(usual.high - usual.low) * scale()"></div>
+          <div
+            class="usual"
+            [style.left.px]="usual.low * scale()"
+            [style.width.px]="(usual.high - usual.low) * scale()"
+          ></div>
         }
       </div>
-      <svg class="pointer" viewBox="0 0 28 92" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <svg
+        class="pointer"
+        viewBox="0 0 28 92"
+        preserveAspectRatio="xMidYMid meet"
+        aria-hidden="true"
+      >
         <path d="M0 0h28L16 14v18h-4V14z" />
         <path d="M4 92h20L14 80z" />
       </svg>
@@ -159,8 +180,10 @@ const STEP = 10;
       inset: 0 0 auto -1px;
       height: 30%;
       background:
-        repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px var(--long)) 0 0 / 100% 100% no-repeat,
-        repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px var(--step)) 0 0 / 100% 50% no-repeat;
+        repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px var(--long)) 0 0 / 100%
+          100% no-repeat,
+        repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px var(--step)) 0 0 / 100%
+          50% no-repeat;
     }
     .mark {
       position: absolute;
@@ -255,7 +278,9 @@ export class PricePicker {
   protected readonly dragging = signal(false);
   /** Where the tape is while the finger pulls it (between two marks). */
   private readonly pulled = signal<number | null>(null);
-  protected readonly shift = computed(() => `translateX(${-(this.pulled() ?? this.value()) * this.scale()}px)`);
+  protected readonly shift = computed(
+    () => `translateX(${-(this.pulled() ?? this.value()) * this.scale()}px)`,
+  );
 
   private pointerId: number | null = null;
   private startX = 0;
@@ -284,7 +309,10 @@ export class PricePicker {
   protected move(event: PointerEvent): void {
     if (event.pointerId !== this.pointerId) return;
     // The tape follows the finger: pulling it to the left shows bigger prices.
-    const position = Math.min(this.max(), Math.max(this.min(), this.startValue - (event.clientX - this.startX) / this.scale()));
+    const position = Math.min(
+      this.max(),
+      Math.max(this.min(), this.startValue - (event.clientX - this.startX) / this.scale()),
+    );
     this.pulled.set(position);
     const price = this.clamp(position);
     if (price !== this.value()) this.value.set(price);

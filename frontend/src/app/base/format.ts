@@ -2,8 +2,13 @@
 
 const ZONE = 'Africa/Casablanca';
 
-const clock = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: ZONE });
-const dates = (locale: string) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: ZONE });
+const clock = new Intl.DateTimeFormat('fr-FR', {
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: ZONE,
+});
+const dates = (locale: string) =>
+  new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: ZONE });
 let shortDate = dates('fr-FR');
 
 /**
@@ -15,7 +20,10 @@ export function setFormatLanguage(language: 'fr' | 'ar'): void {
   shortDate = dates(language === 'ar' ? 'ar-MA' : 'fr-FR');
 }
 
-const oneDecimal = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const oneDecimal = new Intl.NumberFormat('fr-FR', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
 const whole = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
 
 /** 1000 → "1 000" (with a thin space, like French prices). */

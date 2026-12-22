@@ -5,7 +5,13 @@ import { describe, it } from 'node:test';
 import type { Offer } from '../../base/types.ts';
 import { keepOrder, sortOffers } from './order.ts';
 
-function offer(id: number, amount: number, eta: number, rating: number | null, ratings = 10): Offer {
+function offer(
+  id: number,
+  amount: number,
+  eta: number,
+  rating: number | null,
+  ratings = 10,
+): Offer {
   return {
     id,
     kind: 'fixed',
@@ -24,18 +30,30 @@ const nadia = offer(4, 150, 5, null, 0);
 
 describe('sortOffers', () => {
   it('sorts by arrival, then by price', () => {
-    assert.deepEqual(sortOffers([hassan, said, youssef, nadia], 'eta').map((o) => o.id), [4, 1, 2, 3]);
+    assert.deepEqual(
+      sortOffers([hassan, said, youssef, nadia], 'eta').map((o) => o.id),
+      [4, 1, 2, 3],
+    );
   });
   it('sorts by price, the nearest first when two prices are equal', () => {
-    assert.deepEqual(sortOffers([youssef, hassan, said, nadia], 'price').map((o) => o.id), [2, 4, 3, 1]);
+    assert.deepEqual(
+      sortOffers([youssef, hassan, said, nadia], 'price').map((o) => o.id),
+      [2, 4, 3, 1],
+    );
   });
   it('sorts by note, maalems without a note last', () => {
-    assert.deepEqual(sortOffers([nadia, hassan, said, youssef], 'rating').map((o) => o.id), [1, 2, 3, 4]);
+    assert.deepEqual(
+      sortOffers([nadia, hassan, said, youssef], 'rating').map((o) => o.id),
+      [1, 2, 3, 4],
+    );
   });
   it('does not change the list it gets', () => {
     const list = [hassan, said];
     sortOffers(list, 'price');
-    assert.deepEqual(list.map((o) => o.id), [3, 2]);
+    assert.deepEqual(
+      list.map((o) => o.id),
+      [3, 2],
+    );
   });
 });
 

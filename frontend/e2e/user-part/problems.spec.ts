@@ -13,13 +13,18 @@ test.beforeEach(async ({ page, request }) => {
 
 async function acceptOffer(request: APIRequestContext, jobId: number, name: string): Promise<void> {
   const headers = { 'X-Dev-User': String(user.id) };
-  const offers = (await (await request.get(`/api/v1/jobs/${jobId}/offers`, { headers })).json()) as {
+  const offers = (await (
+    await request.get(`/api/v1/jobs/${jobId}/offers`, { headers })
+  ).json()) as {
     id: number;
     amount: number;
     maalem: { name: string };
   }[];
   const offer = offers.find((one) => one.maalem.name === name)!;
-  const response = await request.post(`/api/v1/offers/${offer.id}/accept`, { headers, data: { amount: offer.amount } });
+  const response = await request.post(`/api/v1/offers/${offer.id}/accept`, {
+    headers,
+    data: { amount: offer.amount },
+  });
   expect(response.ok(), await response.text()).toBeTruthy();
 }
 
@@ -34,7 +39,10 @@ test('a second open job is refused with a clear sentence', async ({ page, reques
   await expect(page).toHaveURL(new RegExp(`/jobs/${first}$`));
 });
 
-test('no offer after 5 minutes: "sous le prix habituel" only when it is true', async ({ page, request }) => {
+test('no offer after 5 minutes: "sous le prix habituel" only when it is true', async ({
+  page,
+  request,
+}) => {
   // the usual price of a leak is 100 to 200 DH (stand-in data)
   const cheap = await sendJob(request, user, 80);
   fake('age', cheap, 6);
@@ -52,7 +60,18 @@ test('no offer after 5 minutes: "sous le prix habituel" only when it is true', a
   // a new price is sent from this page
   await page.getByRole('button', { name: 'Monter de 10 dirhams' }).click();
   await page.getByRole('button', { name: /Envoyer ce prix\s*:\s*160 DH/ }).click();
-  await expect.poll(async () => (await (await request.get(`/api/v1/jobs/${fair}`, { headers: { 'X-Dev-User': String(user.id) } })).json()).customer_price).toBe(160);
+  await expect
+    .poll(
+      async () =>
+        (
+          await (
+            await request.get(`/api/v1/jobs/${fair}`, {
+              headers: { 'X-Dev-User': String(user.id) },
+            })
+          ).json()
+        ).customer_price,
+    )
+    .toBe(160);
 });
 
 test('an offer is taken while the user looks at the list', async ({ page, request }) => {
@@ -61,24 +80,37 @@ test('an offer is taken while the user looks at the list', async ({ page, reques
   await page.goto(`/jobs/${jobId}/offers`);
   await expect(page.getByRole('article')).toHaveCount(3);
   fake('take', jobId, 'youssef');
-  await expect(page.getByText('Youssef vient de prendre un autre travail.')).toBeVisible({ timeout: 8000 });
+  await expect(page.getByText('Youssef vient de prendre un autre travail.')).toBeVisible({
+    timeout: 8000,
+  });
   await expect(page.getByRole('article')).toHaveCount(2);
 });
 
-test('a new offer comes at the bottom; the list is sorted only when the user asks', async ({ page, request }) => {
+test('a new offer comes at the bottom; the list is sorted only when the user asks', async ({
+  page,
+  request,
+}) => {
   const jobId = await sendJob(request, user);
   fake('offers', jobId);
   await page.goto(`/jobs/${jobId}/offers`);
-  const names = () => page.getByRole('article').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')));
+  const names = () =>
+    page
+      .getByRole('article')
+      .evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')));
   await expect.poll(names).toEqual(['Youssef', 'Said', 'Hassan']); // Arrivée: 10, 15, 25 min
   await page.getByRole('button', { name: 'Prix' }).click();
   await expect.poll(names).toEqual(['Said', 'Hassan', 'Youssef']); // 50, 150, 180 DH
   fake('reprice', jobId, 'youssef', 40);
-  await expect(page.getByRole('article', { name: 'Youssef' })).toContainText('40', { timeout: 8000 });
+  await expect(page.getByRole('article', { name: 'Youssef' })).toContainText('40', {
+    timeout: 8000,
+  });
   await expect.poll(names).toEqual(['Said', 'Hassan', 'Youssef']); // not moved by itself
 });
 
-test('the price shown changed: nothing is accepted, the new price is shown', async ({ page, request }) => {
+test('the price shown changed: nothing is accepted, the new price is shown', async ({
+  page,
+  request,
+}) => {
   const jobId = await sendJob(request, user);
   fake('offers', jobId);
   // The page keeps getting the first list: it cannot see the change before the press.
@@ -93,8 +125,13 @@ test('the price shown changed: nothing is accepted, the new price is shown', asy
   await expect(page.getByRole('article', { name: 'Said' })).toContainText('50');
   fake('reprice', jobId, 'said', 70);
   await page.unroute('**/api/v1/jobs/*/offers');
-  await page.getByRole('article', { name: 'Said' }).getByRole('button', { name: 'Accepter' }).click();
-  await expect(page.getByText('Le prix a changé. Regardez le nouveau prix avant d’accepter.')).toBeVisible();
+  await page
+    .getByRole('article', { name: 'Said' })
+    .getByRole('button', { name: 'Accepter' })
+    .click();
+  await expect(
+    page.getByText('Le prix a changé. Regardez le nouveau prix avant d’accepter.'),
+  ).toBeVisible();
   await expect(page.getByRole('article', { name: 'Said' })).toContainText('70');
   await expect(page).toHaveURL(/\/offers$/);
 });
@@ -119,7 +156,9 @@ test('the maalem cancels: the job opens again for 30 minutes', async ({ page, re
   await page.goto(`/jobs/${jobId}`);
   await expect(page.getByText('Hassan arrive dans')).toBeVisible();
   fake('cancel', jobId);
-  await expect(page.getByText(/Hassan a annulé\. Votre demande est de nouveau ouverte/)).toBeVisible({ timeout: 8000 });
+  await expect(
+    page.getByText(/Hassan a annulé\. Votre demande est de nouveau ouverte/),
+  ).toBeVisible({ timeout: 8000 });
   await expect(page.getByText('30 min').first()).toBeVisible();
 });
 
@@ -127,7 +166,9 @@ test('nobody was chosen in time: the user sends it again', async ({ page, reques
   const jobId = await sendJob(request, user);
   fake('expire', jobId);
   await page.goto(`/jobs/${jobId}`);
-  await expect(page.getByText('Personne n’a été choisi en 30 minutes. Votre demande est fermée.')).toBeVisible();
+  await expect(
+    page.getByText('Personne n’a été choisi en 30 minutes. Votre demande est fermée.'),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Envoyer à nouveau' }).click();
   await expect(page).not.toHaveURL(new RegExp(`/jobs/${jobId}$`));
   await expect(page.getByRole('heading', { name: 'Votre demande est envoyée' })).toBeVisible();

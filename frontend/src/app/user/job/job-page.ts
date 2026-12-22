@@ -21,15 +21,36 @@ type View = 'open' | 'way' | 'price' | 'finish' | 'ended';
 @Component({
   selector: 'app-job-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Header, PageState, JobOpen, JobWay, JobFinalPrice, JobFinish, CancelSheet, PriceSheet],
+  imports: [
+    RouterLink,
+    Header,
+    PageState,
+    JobOpen,
+    JobWay,
+    JobFinalPrice,
+    JobFinish,
+    CancelSheet,
+    PriceSheet,
+  ],
   template: `
     @if (watch.job(); as job) {
       @switch (view()) {
         @case ('open') {
-          <app-job-open [job]="job" [now]="watch.now()" (cancel)="cancelSheet.open(job)" (editPrice)="priceSheet.open(job)" (changed)="watch.set($event)" />
+          <app-job-open
+            [job]="job"
+            [now]="watch.now()"
+            (cancel)="cancelSheet.open(job)"
+            (editPrice)="priceSheet.open(job)"
+            (changed)="watch.set($event)"
+          />
         }
         @case ('way') {
-          <app-job-way [job]="job" [now]="watch.now()" (cancel)="cancelSheet.open(job)" (changed)="watch.set($event)" />
+          <app-job-way
+            [job]="job"
+            [now]="watch.now()"
+            (cancel)="cancelSheet.open(job)"
+            (changed)="watch.set($event)"
+          />
         }
         @case ('price') {
           <app-job-final-price [job]="job" (changed)="watch.set($event)" />
@@ -46,7 +67,9 @@ type View = 'open' | 'way' | 'price' | 'finish' | 'ended';
               @if (againError()) {
                 <p class="error-box" role="alert">{{ againError() }}</p>
               }
-              <button type="button" class="btn btn-main" [disabled]="busy()" (click)="sendAgain()">{{ t.ended.sendAgain }}</button>
+              <button type="button" class="btn btn-main" [disabled]="busy()" (click)="sendAgain()">
+                {{ t.ended.sendAgain }}
+              </button>
               <a routerLink="/" class="btn btn-ink-outline">{{ t.ended.home }}</a>
             </main>
           </div>
@@ -121,7 +144,11 @@ export class JobPage {
     this.busy.set(true);
     this.againError.set(null);
     try {
-      const fresh = await this.api.post<Job>(`/jobs/${job.id}/again`, {}, { idempotencyKey: this.againKey });
+      const fresh = await this.api.post<Job>(
+        `/jobs/${job.id}/again`,
+        {},
+        { idempotencyKey: this.againKey },
+      );
       void this.session.refreshJobs();
       await this.router.navigate(['/jobs', fresh.id]);
     } catch (problem) {

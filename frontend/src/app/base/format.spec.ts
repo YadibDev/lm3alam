@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { amount, dayAndMonth, minutesSince, minutesUntil, phoneNumber, rating, setFormatLanguage } from './format.ts';
+import {
+  amount,
+  dayAndMonth,
+  minutesSince,
+  minutesUntil,
+  phoneNumber,
+  rating,
+  setFormatLanguage,
+} from './format.ts';
 
 describe('format', () => {
   it('writes notes with a comma', () => {

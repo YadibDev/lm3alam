@@ -52,14 +52,7 @@ export interface MediaItem {
 }
 
 export type JobStatus =
-  | 'open'
-  | 'assigned'
-  | 'arrived'
-  | 'working'
-  | 'finished'
-  | 'closed'
-  | 'cancelled'
-  | 'expired';
+  'open' | 'assigned' | 'arrived' | 'working' | 'finished' | 'closed' | 'cancelled' | 'expired';
 
 export interface JobMaalem {
   id: number;

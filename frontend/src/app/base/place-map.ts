@@ -110,7 +110,8 @@ export class PlaceMap {
   private async start(): Promise<void> {
     try {
       const module = await import('leaflet');
-      const L = ((module as unknown as { default?: typeof Leaflet }).default ?? module) as typeof Leaflet;
+      const L = ((module as unknown as { default?: typeof Leaflet }).default ??
+        module) as typeof Leaflet;
       const element = (this.host.nativeElement as HTMLElement).querySelector('.map') as HTMLElement;
       const movable = this.movable();
       const lat = this.lat();
@@ -131,7 +132,9 @@ export class PlaceMap {
       this.map.attributionControl.setPrefix(false);
       L.tileLayer(TILES, { maxZoom: 19, attribution: CREDIT }).addTo(this.map);
       if (movable) {
-        L.control.zoom({ zoomInTitle: texts.map.zoomIn, zoomOutTitle: texts.map.zoomOut }).addTo(this.map);
+        L.control
+          .zoom({ zoomInTitle: texts.map.zoomIn, zoomOutTitle: texts.map.zoomOut })
+          .addTo(this.map);
         this.map.on('click', (event: Leaflet.LeafletMouseEvent) => this.choose(event.latlng, true));
         element.addEventListener('keydown', (event: KeyboardEvent) => {
           if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -164,7 +167,12 @@ export class PlaceMap {
     this.moved.emit(this.chosen);
   }
 
-  private draw(L: typeof Leaflet, home: LatLngValue | null, maalem: LatLngValue | null, photo: string | null): void {
+  private draw(
+    L: typeof Leaflet,
+    home: LatLngValue | null,
+    maalem: LatLngValue | null,
+    photo: string | null,
+  ): void {
     const map = this.map!;
     if (!home) {
       this.home?.remove();
@@ -223,7 +231,12 @@ export class PlaceMap {
         [home.lat, home.lng],
       ]);
       // The pins stand above their point: more room at the top.
-      this.refit = () => map.fitBounds(bounds, { paddingTopLeft: [40, 84], paddingBottomRight: [40, 24], maxZoom: 16 });
+      this.refit = () =>
+        map.fitBounds(bounds, {
+          paddingTopLeft: [40, 84],
+          paddingBottomRight: [40, 24],
+          maxZoom: 16,
+        });
     } else {
       this.worker?.remove();
       this.route?.remove();
@@ -232,7 +245,10 @@ export class PlaceMap {
       this.refit = () => map.setView([home.lat, home.lng], map.getZoom());
       // Where the user touched: as close as chosen. Elsewhere (the phone's position): close to the house.
       const touched = this.chosen?.lat === home.lat && this.chosen?.lng === home.lng;
-      map.setView([home.lat, home.lng], touched && this.chosenZoom !== null ? this.chosenZoom : this.zoom());
+      map.setView(
+        [home.lat, home.lng],
+        touched && this.chosenZoom !== null ? this.chosenZoom : this.zoom(),
+      );
       return;
     }
     this.refit();
