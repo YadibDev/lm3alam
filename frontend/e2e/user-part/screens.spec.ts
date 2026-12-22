@@ -36,6 +36,9 @@ const WORDS: Record<Language, Record<string, string | RegExp>> = {
     plumber: /Plombier/,
     leak: /Fuite d.eau/,
     next: 'Continuer',
+    change: 'Changer',
+    placeTitle: 'Où est la maison\u00a0?',
+    close: 'Fermer',
     sendTo: /Envoyer à \d+ plombiers/,
     sent: 'Votre demande est envoyée',
     offersCame: /3\s*offres pour/,
@@ -48,6 +51,9 @@ const WORDS: Record<Language, Record<string, string | RegExp>> = {
     plumber: /سبّاك/,
     leak: /تسرّب الماء/,
     next: 'متابعة',
+    change: 'تغيير',
+    placeTitle: 'أين يوجد المنزل؟',
+    close: 'إغلاق',
     sendTo: /إرسال إلى \d+ سبّاك/,
     sent: 'تم إرسال طلبك',
     offersCame: /3\s*عروض ل/,
@@ -58,12 +64,12 @@ const WORDS: Record<Language, Record<string, string | RegExp>> = {
   },
 };
 
-async function check(page: Page, language: Language, device: Device, name: string): Promise<void> {
+async function check(page: Page, language: Language, device: Device, name: string, within = 'body'): Promise<void> {
   const folder = language === 'fr' ? device : `${language}-${device}`;
   await page.mouse.move(0, 0); // no button under the mouse in the picture
   await page.screenshot({ path: path.join(SCREENS, folder, `${name}.png`), animations: 'disabled' });
   await expectLabelledFields(page);
-  await expectKeyboardReachesAll(page);
+  await expectKeyboardReachesAll(page, within);
   if (language === 'ar') await expectNoFrench(page);
   if (device === 'mobile') {
     const size = page.viewportSize()!;
@@ -95,6 +101,14 @@ async function walk(page: Page, request: APIRequestContext, user: DevUser, langu
     await expect(page.getByRole('button', { name: w['sendTo'] })).toBeVisible();
     await check(page, language, device, 'new-job');
   }
+
+  // The place window (not in the design pictures: a big map, no list)
+  await page.getByRole('button', { name: w['change'], exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: w['placeTitle'] });
+  await expect(sheet.locator('.leaflet-marker-icon')).toBeVisible();
+  await check(page, language, device, 'new-job-place', 'dialog[open]');
+  await sheet.getByRole('button', { name: w['close'], exact: true }).click();
+  await expect(sheet).toBeHidden();
 
   const id = await sendJob(request, user, 150);
   await page.goto(`/jobs/${id}`);

@@ -23,7 +23,7 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:4300',
     locale: 'fr-FR',
     timezoneId: 'Africa/Casablanca',
-    geolocation: { latitude: 30.4116, longitude: -9.564 }, // Hay Mohammadi
+    geolocation: { latitude: 30.4116, longitude: -9.564 }, // Hay Mohammadi, Agadir
     permissions: ['geolocation', 'microphone'],
     trace: 'retain-on-failure',
     launchOptions: {

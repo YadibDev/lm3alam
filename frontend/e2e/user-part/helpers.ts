@@ -82,8 +82,7 @@ export async function sendJob(request: APIRequestContext, user: DevUser, price: 
       problem_type_id: 'leak',
       description: '',
       media_ids: [],
-      area_name: 'Hay Mohammadi',
-      lat: 30.4116,
+      lat: 30.4116, // Hay Mohammadi, Agadir: the server names it Agadir
       lng: -9.564,
       address_note: '',
       customer_price: price,
@@ -131,15 +130,20 @@ export async function expectLabelledFields(page: Page): Promise<void> {
   expect(unnamed, 'fields without a label').toEqual([]);
 }
 
-/** The Tab key reaches every button, link and field of the page (one per group of radio buttons). */
-export async function expectKeyboardReachesAll(page: Page): Promise<void> {
-  await page.evaluate(() => {
+/**
+ * The Tab key reaches every button, link and field of the page (one per group of radio buttons).
+ * `within`: only this part of the page, for an open window (the page behind it is out of reach on purpose).
+ */
+export async function expectKeyboardReachesAll(page: Page, within = 'body'): Promise<void> {
+  await page.evaluate((within) => {
+    // marks of an earlier check on the same page would be counted too
+    for (const el of document.querySelectorAll<HTMLElement>('[data-kb]')) delete el.dataset['kb'];
     let n = 0;
-    for (const el of document.querySelectorAll<HTMLElement>('a[href], button, input, textarea, select, [tabindex]')) {
+    for (const el of document.querySelector(within)!.querySelectorAll<HTMLElement>('a[href], button, input, textarea, select, [tabindex]')) {
       el.dataset['kb'] = String(n++);
     }
     (document.activeElement as HTMLElement | null)?.blur();
-  });
+  }, within);
   const wanted = await page.evaluate(() => {
     const groups = new Set<string>();
     const ids: string[] = [];
