@@ -54,6 +54,6 @@ npx playwright test -c e2e/user-part           # browser tests (own server on 81
 ## Rules
 
 - No passwords or keys in the code or in git: `.env` files (never committed), with a `.env.example` next to them.
-- Texts the user sees are in `frontend/src/app/texts/fr.ts` (Arabic comes later with the same keys); use logical CSS (`margin-inline`, `start`/`end`) so the pages can turn right-to-left.
+- Texts the user sees are in `frontend/src/app/texts/fr.ts` and `texts/ar.ts` (same keys; pages read them through `texts/texts.ts`, which follows the chosen language); use logical CSS (`margin-inline`, `start`/`end`): in Arabic the pages turn right-to-left.
 - The look comes from `design/` (pictures and plain HTML with the exact sizes): rebuild it with components, never paste the HTML.
 - Every change of a table is an Alembic migration.

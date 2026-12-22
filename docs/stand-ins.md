@@ -12,13 +12,15 @@ Things that are fake until the other parts are ready. Each one is marked `STAND-
 | `frontend/src/app/base/login-page.ts`, route `/login` | Lists the test customers; "Continuer comme Fatima Zahra". Goes back to `next` and shows the job draft summary. | Replace with person 1's page; keep `next` and the draft summary (`JobDrafts` in `base/jobDraft.ts`). |
 | `frontend/src/app/base/api.ts`, `base/session.ts` | The chosen test user is kept in `localStorage` (`maalem.devUser`) and sent as `X-Dev-User`. | `Session.load`, `signInAs`, `signOut` call the real login. |
 | `frontend/public/people/`, `photo_url()` in `backend/app/user_part/others.py` | Test portraits served by the website. | Person 1 decides how photos of people are served. |
+| `setLanguage()` in `frontend/src/app/texts/texts.ts` | The chosen language (French or Arabic) is kept only in the browser (`localStorage`, `maalem.lang`). | Also save it in `users.language` and use it after the login. |
 
 ## Tables of the others — persons 1 and 2
 
 `backend/alembic/versions/standin_0001_users_maalems.py` (`users`, `maalems`) and
 `standin_0002_offers.py` (`maalem_trades`, `offers`, `price_changes`) create the tables exactly as in
-section 6 of `docs/user-part.md`. The chain is `standin_0001 → user_part_0001 → standin_0002`.
-When persons 1 and 2 have their migrations, remove these two and point `user_part_0001` at theirs.
+section 6 of `docs/user-part.md`. The chain is `standin_0001 → user_part_0001 → standin_0002 → user_part_0002`
+(`user_part_0002` writes the Arabic names of the problems). When persons 1 and 2 have their migrations, remove the
+two stand-ins, point `user_part_0001` at person 1's last migration and `user_part_0002` at person 2's.
 
 ## The maalem side — person 2
 
@@ -44,7 +46,8 @@ Only for development and the tests; never in production.
 | `/maalems/:id` (maalem profile, opened from an offer on a phone) | person 1 |
 | `/maalem`, `/maalem/**` ("Passer en mode maalem", "Devenir maalem") | person 2 |
 | `/bouch3ayb` | person 4 |
-| `/ar` (Arabic) | later, with `texts/ar.ts` |
+
+`/ar` and `/fr` are not "Bientôt" pages any more: they choose the language and open the home page.
 
 ## Data the team must still give
 

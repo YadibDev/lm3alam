@@ -11,6 +11,7 @@ Spec: `docs/user-part.md`. Stand-ins: `docs/stand-ins.md`. Branch: `user-part` (
 | 3. Offers and accept | done |
 | 4. Do the job (three paths) | done |
 | 5. Problem table and rules 14–18 | done |
+| Arabic pages (right to left) | done, texts to check by an Arabic speaker |
 | 6. Join the parts | waiting: replace the stand-ins when persons 1, 2 and 4 are ready |
 
 **Next:** step 6, one stand-in at a time (`docs/stand-ins.md`). Before that, the open questions below.
@@ -26,6 +27,10 @@ Spec: `docs/user-part.md`. Stand-ins: `docs/stand-ins.md`. Branch: `user-part` (
   `texts/fr.ts` (every French text), `user/home`, `user/new-job` (phone: 2 steps, computer: one page; photos,
   voice message, place, price), `user/job` (one page `/jobs/:id` for every status: sent, no offer, on the way,
   late, final price, working, finish and rating, closed, cancelled, expired), `user/offers` (`/jobs/:id/offers`).
+- **Arabic** (`texts/ar.ts`, same keys as `texts/fr.ts`): pages read their texts through `texts/texts.ts`, which follows
+  the chosen language. The switch is on the home page ("العربية" / "Français"); `/ar` and `/fr` also choose it.
+  In Arabic the page turns right to left (`<html lang="ar" dir="rtl">`), arrows turn round, and the server sends the
+  Arabic names of trades, problems and hays (`name_ar`, `area_name_ar`; migration `user_part_0002`).
 - **Tests**: see below.
 
 ## How to try it
@@ -39,6 +44,7 @@ cd frontend && npx ng serve        # http://localhost:4200
 ```
 
 Send a job (Plombier, Fuite d'eau, 170 DH), sign in as Fatima Zahra, then play the maalem
+(in Arabic: press "العربية" on the home page, or open `http://localhost:4200/ar`)
 (`N` is the job number in the address `/jobs/N`):
 
 ```bash
@@ -63,12 +69,13 @@ cd backend
 
 ## What was tested
 
-- **Server, real PostgreSQL:** `cd backend && .venv/bin/python -m pytest tests/user_part -q` → 74 tests, a test per
+- **Server, real PostgreSQL:** `cd backend && .venv/bin/python -m pytest tests/user_part -q` → 77 tests, a test per
   rule with the bad cases (second open job, wrong price, price changed, offer gone, two accepts at the same time,
   limits of photos/voice/price changes, cancel rules, late and send again, maalem cancels, expiry, confirm, rating window,
-  same press twice).
-- **Small unit tests:** `cd frontend && node --test "src/**/*.spec.ts"` → 15 tests (order of offers, numbers, places).
-- **Browser, Playwright, phone screen 390×844:** `cd frontend && npx playwright test -c e2e/user-part` → 16 tests:
+  same press twice, the Arabic names in jobs, lists and offers).
+- **Small unit tests:** `cd frontend && node --test "src/**/*.spec.ts"` → 23 tests (order of offers, numbers, places;
+  the Arabic texts have exactly the French keys, no French word left, the Arabic plural forms, Moroccan month names).
+- **Browser, Playwright, phone screen 390×844:** `cd frontend && npx playwright test -c e2e/user-part` → 22 tests:
   - the whole path: home → Plombier → Fuite d'eau → photo → voice message → 170 DH with the keyboard → login keeps
     the draft → sent → reload keeps price and time → 3 offers without reload → accept Said → final price 250 → accept →
     finish → 250 DH → 5 stars → closed;
@@ -78,18 +85,24 @@ cd backend
     offer taken, new offers at the bottom and sorting only on press, price changed before "Accepter", maalem late →
     send again, maalem cancels → open again 30 minutes, expired → send again, cancel with a reason, connection lost and back,
     a page that cannot load and a page that does not exist;
-  - every page at 390×844 and 1440×900: picture saved in `frontend/e2e/user-part/screens/`, no sideways scrolling at
-    360 px, every field has a label, the Tab key reaches every button and link.
+  - every page at 390×844 and 1440×900, in French and in Arabic: picture saved in `frontend/e2e/user-part/screens/`
+    (`mobile`, `desktop`, `ar-mobile`, `ar-desktop`), no sideways scrolling at 360 px, every field has a label,
+    the Tab key reaches every button and link, and in Arabic no French word left (texts, screen-reader names, tab title);
+  - Arabic: the switch and `/ar` `/fr` (kept after a reload), a whole job in Arabic (the price tape stays left to
+    right with the keyboard too), and a cancel reason chosen in Arabic reaches the server in French.
 - **Compared with the design** (pictures side by side) for home, new job, sent, offers arrived, offers, on the way,
   final price and finish, on phone and computer. Differences left: only test data (the photo of the leak, the
   "carte d'identité" box, review dates).
+- **Arabic, looked at page by page** on a phone and a computer: home, send a job, the place window, sent, change the
+  price, offers with the maalem panel, on the way, cancel with a reason, final price, finish and rating, closed,
+  cancelled, login and the "Bientôt" pages.
 - `npx ng build` ends without warnings (first load 82 kB compressed).
 
 ## Not tested (honest list)
 
 - Real phones (iPhone Safari, Android Chrome): only Chromium with a phone screen. Do the steps above on a real phone.
 - A real microphone and big camera photos: the tests use Chromium's fake microphone and a small picture.
-- Arabic and right-to-left: texts are only in French (`texts/fr.ts`); the CSS uses logical properties, not checked in RTL.
+- The Arabic texts were not read by an Arabic speaker, and no screen reader was tried in Arabic (TalkBack, VoiceOver).
 - The real login, the real maalem side and live messages: stand-ins only.
 - `make up` with the production build behind Nginx: the website was tested with `ng serve`.
 - The 5-minute timers with real waiting: the tests move the time in the database (`fake_maalem.py age/late/expire`).
@@ -104,6 +117,12 @@ cd backend
 - The job draft is in `frontend/src/app/base/jobDraft.ts` (`JobDraft` type, kept in the browser for the login).
 - The route on the map is a straight line from the maalem to the house (no road routing).
 - Offers order: first list sorted by "Arrivée"; new offers go at the bottom; the list moves only when a sort button is pressed.
+- Arabic: Modern Standard Arabic with simple words; Latin digits (as on Moroccan price tags); "درهم" written in full;
+  minutes as "15 د" next to big numbers (the whole word for screen readers); Moroccan month names ("12 دجنبر").
+  The price tape, the map and phone numbers stay left to right. Names of people keep their place in a sentence
+  (invisible isolate marks); what people wrote is shown as they wrote it. French stays the first language (no
+  automatic choice from the browser). The fixed cancel reasons are still sent to the server in French, so the
+  data does not depend on the language of the page.
 
 ## Shared files changed (please check)
 
@@ -118,7 +137,9 @@ Playwright), `frontend/angular.json` (proxy for `ng serve`, Leaflet allowed), `f
 1. The full list of hays with checked coordinates (now 3 approximate ones).
 2. Real usual prices per problem (now only "Fuite d'eau", 100–200 DH, as a test value).
 3. The values of `maalems.status` used by person 2: the user part counts a maalem as free when `status = 'approved'`, `available_until` is in the future and he has no active job.
-4. Arabic names of trades and problems: written once in the migration, to check by an Arabic speaker.
+4. Arabic: an Arabic speaker should read `frontend/src/app/texts/ar.ts`, the problem names (migration `user_part_0002`)
+   and the hays (`geo.py`). Should the website choose Arabic by itself when the phone is in Arabic? Should cancel
+   reasons be stored as codes instead of French sentences?
 5. Where the "carte d'identité vérifiée" date of a maalem comes from (person 1 or 2?).
 6. Photos and voice messages in production: they are files in `MEDIA_DIR`; a Docker volume is needed.
 7. Map pictures come from tile.openstreetmap.org: fine for tests, but heavy use needs another tile service.
