@@ -41,6 +41,7 @@
 - Create: `backend/alembic/script.py.mako`
 - Create: `backend/alembic/versions/<revision>_create_auth_tables.py`
 - Create: `backend/alembic/README`
+- Create: `backend/tests/conftest.py`
 - Test: `backend/tests/test_auth_models.py`
 - Test: `backend/tests/test_migrations.py`
 
@@ -78,7 +79,7 @@ Expected: PASS.
 
 - [ ] **Step 7: Commit the auth schema foundation**
 
-Run: `git add backend/requirements.txt .env.example compose.yaml backend/alembic.ini backend/alembic backend/app/models backend/tests/test_auth_models.py backend/tests/test_migrations.py && git diff --cached --check && git commit -m "add auth database foundation"`
+Run: `git add backend/requirements.txt .env.example compose.yaml backend/alembic.ini backend/alembic backend/app/models backend/tests/conftest.py backend/tests/test_auth_models.py backend/tests/test_migrations.py docs/superpowers/plans/2026-12-22-google-auth-implementation.md && git diff --cached --check && git commit -m "add auth database foundation"`
 
 ### Task 2: Add Google OIDC Configuration and OAuth State Handling
 
