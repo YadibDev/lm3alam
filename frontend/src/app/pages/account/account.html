@@ -1,0 +1,14 @@
+<main>
+  @if (user(); as currentUser) {
+    <h1>Account</h1>
+    @if (currentUser.picture) {
+      <img [src]="currentUser.picture" [alt]="currentUser.name" />
+    }
+    <p>{{ currentUser.name }}</p>
+    <p>{{ currentUser.email }}</p>
+    @if (logoutError()) {
+      <p role="alert">{{ logoutError() }}</p>
+    }
+    <button type="button" (click)="logout()">Log out</button>
+  }
+</main>
