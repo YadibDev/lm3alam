@@ -60,8 +60,9 @@ The session cookie contains an opaque random identifier, not user or identity-pr
 - Cookie name: `lm3alam_session`
 - Attributes: HttpOnly, Secure, SameSite=Lax, Path=/, `Max-Age=604800`
 - Sessions expire after seven days.
-- Logout deletes the server-side session and expires the cookie.
+- Logout sets `revoked_at` on the server-side session and expires the cookie.
 - Session expiry or revocation makes the session invalid immediately.
+- Expired and revoked sessions are removed by the backend during session creation as lazy cleanup.
 
 Each session stores a random CSRF token. `GET /api/auth/csrf` exposes that token to the authenticated frontend; mutating authenticated requests must include `X-CSRF-Token` matching the session.
 
@@ -94,6 +95,8 @@ OAuth state and nonce remain transient cookies; they are not database records.
 - `GET /api/auth/csrf`: returns the current session's CSRF token.
 - `POST /api/auth/logout`: revokes the current session and expires the cookie.
 
+`GET /api/auth/csrf` requires a live session and returns 401 for an anonymous visitor.
+
 `get_current_user` is a FastAPI dependency that returns the authenticated user or raises an unauthorized response for protected endpoints. No routes become protected in the initial implementation beyond the auth endpoints that need a session.
 
 ### Frontend behavior
@@ -124,6 +127,8 @@ Google credentials must be supplied through `.env` or `.env.production`; the exa
 - Invalid or unverified Google identity: redirect to `/login?error=identity`.
 - Database failure: normal FastAPI error handling, with no session cookie.
 - Invalid or expired session: unauthenticated result for `/api/auth/me` and unauthorized for protected dependencies.
+- Anonymous `/api/auth/csrf`: 401 with no CSRF token.
+- Session cleanup: expired or revoked rows are deleted lazily during successful session creation.
 - Missing or mismatched CSRF token: unauthorized with no session mutation.
 
 ## Left to the Implementer

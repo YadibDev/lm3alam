@@ -64,7 +64,7 @@ Add `authlib`, `itsdangerous`, `pytest`, and `httpx` to `backend/requirements.tx
 
 - [ ] **Step 4: Initialize Alembic and create the auth migration**
 
-Configure Alembic to import `app.database.Base` and create `users` plus `sessions`. `users.id` is UUID; `google_subject`, lower-cased `email`, and display name are non-null except as specified; `sessions.id`, `csrf_token`, `expires_at`, `created_at`, `revoked_at`, and `user_id` match the design. Add indexes for `sessions.user_id` and `sessions.expires_at`.
+Configure Alembic to import `app.database.Base` and create `users` plus `sessions`. `users.id` is UUID; `google_subject`, lower-cased `email`, and display name are non-null except as specified; `sessions.id`, `csrf_token`, `expires_at`, `created_at`, `revoked_at`, and `user_id` match the design. Add indexes for `sessions.user_id`, `sessions.expires_at`, and `sessions.revoked_at`.
 
 - [ ] **Step 5: Implement SQLAlchemy auth models**
 
@@ -170,11 +170,11 @@ Run: `git add backend/app/auth backend/app/main.py backend/tests/test_auth_users
 
 **Interfaces:**
 - Consumes: `Request`, `Response`, `Session` database row, and `get_db`.
-- Produces: `create_session(db, user) -> Session`, `get_session(request, db) -> Session | None`, `get_current_user(...) -> User`, and `require_csrf(request, session) -> None`.
+- Produces: `create_session(db, user) -> Session`, `cleanup_sessions(db, now) -> None`, `get_session(request, db) -> Session | None`, `get_current_user(...) -> User`, and `require_csrf(request, session) -> None`.
 
 - [ ] **Step 1: Add failing session endpoint tests**
 
-Test callback sets `lm3alam_session` with HttpOnly, Secure, SameSite=Lax, and seven-day expiry. Test `/api/auth/me` is unauthenticated without a cookie, authenticated with a live cookie, and unauthenticated after expiry or revocation. Test logout deletes/revokes the session and expires the cookie. Test missing and mismatched CSRF reject logout.
+Test callback sets `lm3alam_session` with HttpOnly, Secure, SameSite=Lax, and seven-day expiry. Test `/api/auth/me` is unauthenticated without a cookie, authenticated with a live cookie, and unauthenticated after expiry or revocation. Test logout sets `revoked_at` and expires the cookie. Test `/api/auth/csrf` returns 401 without a live session. Test missing and mismatched CSRF reject logout. Test session creation deletes expired and revoked sessions.
 
 - [ ] **Step 2: Run tests and verify they fail**
 
@@ -185,6 +185,8 @@ Expected: FAIL with missing session dependencies.
 - [ ] **Step 3: Implement opaque session creation and lookup**
 
 Generate at least 32 bytes of cryptographically random URL-safe session data. Store a SHA-256 digest of that value as `Session.id`, never the raw cookie value, and store the user and CSRF token alongside it. Look up only by the digest of the request cookie. Reject expired and revoked rows.
+
+Implement `cleanup_sessions(db, now) -> None` to delete rows where `expires_at <= now` or `revoked_at is not null`. Call it before creating each new session; this requires no background worker and limits growth under normal authentication activity.
 
 - [ ] **Step 4: Implement auth endpoints and dependency**
 
