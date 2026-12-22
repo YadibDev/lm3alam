@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { EMPTY } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { AuthService, AuthUser } from './auth/auth.service';
 import { Account } from './pages/account/account';
 import { Login } from './pages/login/login';
@@ -17,12 +17,14 @@ describe('authentication views', () => {
   const auth = {
     currentUser: signal<AuthUser | null>(null),
     logoutError: signal<string | null>(null),
+    loadSession: vi.fn(() => of(null)),
     logout: vi.fn(() => EMPTY),
   };
 
   beforeEach(() => {
     auth.currentUser.set(null);
     auth.logoutError.set(null);
+    auth.loadSession.mockClear();
     auth.logout.mockClear();
     TestBed.configureTestingModule({
       imports: [Account, App, Login],
@@ -64,5 +66,12 @@ describe('authentication views', () => {
     expect(fixture.nativeElement.querySelector('[href="/account"]')?.textContent).toContain(
       'Account',
     );
+  });
+
+  it('loads the existing session when the app shell starts', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    expect(auth.loadSession).toHaveBeenCalledOnce();
   });
 });

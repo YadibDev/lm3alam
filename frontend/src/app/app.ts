@@ -9,5 +9,10 @@ import { AuthService } from './auth/auth.service';
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly currentUser = inject(AuthService).currentUser;
+  private readonly auth = inject(AuthService);
+  protected readonly currentUser = this.auth.currentUser;
+
+  constructor() {
+    this.auth.loadSession().subscribe();
+  }
 }
