@@ -13,6 +13,7 @@ from app.auth.google import (
     validate_google_callback,
 )
 from app.auth.settings import GoogleAuthSettings
+from app.auth.users import EmailConflictError, find_or_create_google_user
 from app.database import get_db
 
 auth_settings = GoogleAuthSettings.from_env()
@@ -47,9 +48,13 @@ async def google_login(request: Request):
 
 
 @app.get("/api/auth/google/callback", tags=["auth"])
-async def google_callback(request: Request):
+async def google_callback(request: Request, db: Session = Depends(get_db)):
     try:
-        await validate_google_callback(request, google_client)
+        claims = await validate_google_callback(request, google_client)
+        find_or_create_google_user(db, claims)
+        db.commit()
+    except EmailConflictError:
+        return RedirectResponse("/login?error=email_conflict", status_code=303)
     except OAuthError:
         return RedirectResponse("/login?error=oauth", status_code=303)
     except (GoogleIdentityError, JoseError):

@@ -2,8 +2,12 @@ from urllib.parse import parse_qs, urlparse
 
 import httpx
 import pytest
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import sessionmaker
 
 from app.auth.settings import GoogleAuthSettings
+from app.database import Base, get_db
+from app.models.user import User
 from app.main import app, google_oauth
 
 
@@ -104,3 +108,57 @@ async def test_callback_rejects_mismatched_nonce(monkeypatch):
     assert response.headers["location"] == "/login?error=identity"
     assert "lm3alam_oauth=null" in response.headers["set-cookie"]
     assert "expires=Thu, 01 Jan 1970" in response.headers["set-cookie"]
+
+
+@pytest.mark.anyio
+async def test_valid_callback_creates_google_user(monkeypatch, tmp_path):
+    google = _google_client_with_mock_discovery(monkeypatch)
+    engine = create_engine(f"sqlite+pysqlite:///{tmp_path / 'callback.db'}")
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(bind=engine, autoflush=False)
+
+    def override_get_db():
+        db = factory()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    nonce = None
+
+    async def token_with_verified_claims(*args, **kwargs):
+        return {
+            "userinfo": {
+                "sub": "google-user",
+                "email": "Person@Example.com",
+                "email_verified": True,
+                "name": "Google Person",
+                "picture": None,
+                "nonce": nonce,
+            }
+        }
+
+    monkeypatch.setattr(google, "authorize_access_token", token_with_verified_claims)
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app),
+            base_url="https://testserver",
+        ) as client:
+            login = await client.get("/api/auth/google/login", follow_redirects=False)
+            login_params = parse_qs(urlparse(login.headers["location"]).query)
+            nonce = login_params["nonce"][0]
+            response = await client.get(
+                "/api/auth/google/callback",
+                params={"state": login_params["state"][0], "code": "unused"},
+                follow_redirects=False,
+            )
+
+        assert response.status_code == 501
+        with factory() as db:
+            user = db.scalar(select(User))
+            assert user is not None
+            assert user.email == "person@example.com"
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+        engine.dispose()
