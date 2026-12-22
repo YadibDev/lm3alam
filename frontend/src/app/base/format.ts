@@ -1,4 +1,4 @@
-// Numbers, times and dates, always for Agadir.
+// Numbers, times and dates, always in Morocco time.
 
 const ZONE = 'Africa/Casablanca';
 
@@ -28,7 +28,7 @@ export function rating(value: number | null): string {
   return value === null ? '' : oneDecimal.format(value);
 }
 
-/** "14:30" in Agadir time. */
+/** "14:30" in Morocco time. */
 export function timeOfDay(iso: string | Date): string {
   return clock.format(typeof iso === 'string' ? new Date(iso) : iso);
 }

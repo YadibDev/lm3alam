@@ -1,41 +1,41 @@
-import { ChangeDetectionStrategy, Component, ElementRef, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, output, signal, viewChild } from '@angular/core';
 
 import { Icon } from '../../base/icon';
 import { JobDraft } from '../../base/jobDraft';
+import { PlaceList } from '../../base/place-list';
 import { PlaceMap } from '../../base/place-map';
-import { inAgadir, myPosition, nearestArea, Point } from '../../base/places';
-import { Area } from '../../base/types';
-import { nameOf, texts } from '../../texts/texts';
+import { myPosition, Point } from '../../base/places';
+import { texts } from '../../texts/texts';
 
 type Place = NonNullable<JobDraft['place']>;
 
-/** "Changer": the hay list, the phone's position, a pin to move, and "Rue, immeuble, étage". */
+/** "Changer": a big map of Morocco to place the house, the phone's position, and "Rue, immeuble, étage". */
 @Component({
   selector: 'app-place-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Icon, PlaceMap],
   template: `
     <dialog #dialog class="sheet" aria-labelledby="place-title" (close)="isOpen.set(false)">
-      @if (isOpen() && edited(); as place) {
-        <h2 id="place-title">{{ t.newJob.chooseArea }}</h2>
-        <button type="button" class="btn btn-outline full locate" [disabled]="locating()" (click)="locate()">
-          <app-icon [name]="locating() ? 'loader' : 'locate'" [class.spin]="locating()" />
-          {{ locating() ? t.newJob.locating : t.newJob.useMyPosition }}
-        </button>
-        @if (note()) {
-          <p class="small red" role="alert">{{ note() }}</p>
+      @if (isOpen()) {
+        <h2 id="place-title">{{ t.newJob.placeTitle }}</h2>
+        <div class="map-head">
+          <p class="small muted">{{ point() ? t.newJob.movePin : t.newJob.tapTown }}</p>
+          <button type="button" class="link locate" [disabled]="locating()" (click)="locate()">
+            <app-icon [name]="locating() ? 'loader' : 'locate'" [class.spin]="locating()" [size]="22" />
+            {{ locating() ? t.newJob.locating : t.newJob.useMyPosition }}
+          </button>
+        </div>
+        @if (alert()) {
+          <p class="small red" role="alert">{{ alert() }}</p>
         }
-        <fieldset class="areas">
-          <legend class="visually-hidden">{{ t.newJob.chooseArea }}</legend>
-          @for (area of areas(); track area.name) {
-            <label class="area" [class.on]="place.areaName === area.name">
-              <input type="radio" name="area" [checked]="place.areaName === area.name" (change)="pick(area)" />
-              {{ nameOf(area) }}
-            </label>
-          }
-        </fieldset>
-        <p class="small muted">{{ t.newJob.movePin }}</p>
-        <app-place-map class="map" [lat]="place.lat" [lng]="place.lng" [movable]="true" [zoom]="15" (moved)="moved($event)" />
+        <app-place-map
+          class="map"
+          [lat]="point()?.lat ?? null"
+          [lng]="point()?.lng ?? null"
+          [movable]="true"
+          [zoom]="15"
+          (moved)="moved($event)"
+        />
         <div class="field">
           <label for="address-note" class="field-label">{{ t.newJob.addressNote }}</label>
           <input
@@ -45,113 +45,112 @@ type Place = NonNullable<JobDraft['place']>;
             maxlength="200"
             autocomplete="street-address"
             aria-describedby="address-note-hint"
-            [value]="place.note"
+            [value]="note()"
             (input)="typed($event)"
           />
           <p id="address-note-hint" class="small muted">{{ t.newJob.addressNoteHint }}</p>
         </div>
         <div class="sheet-actions">
-          <button type="button" class="btn btn-main" (click)="save()">{{ t.newJob.continue }}</button>
+          <button type="button" class="btn btn-main" [disabled]="!point()" (click)="save()">{{ t.newJob.continue }}</button>
           <button type="button" class="btn" (click)="dialog.close()">{{ t.problem.close }}</button>
         </div>
       }
     </dialog>
   `,
   styles: `
+    /* The sheet takes the screen: the map gets all the room left. */
     dialog[open] {
       display: flex;
       flex-direction: column;
       gap: 14px;
+      height: 92dvh;
     }
-    .areas {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .area {
+    .map-head {
       display: flex;
       align-items: center;
-      gap: 12px;
-      min-height: 52px;
-      padding: 0 14px;
-      border: 2px solid var(--line);
-      border-radius: var(--radius);
-      font-weight: 500;
-      cursor: pointer;
+      justify-content: space-between;
+      gap: 4px 16px;
+      flex-wrap: wrap;
     }
-    .area.on {
-      border-color: var(--blue);
-      background: var(--blue-soft);
-    }
-    .area input {
-      width: 22px;
-      height: 22px;
-      margin: 0;
-      accent-color: var(--blue);
+    .locate {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: var(--touch);
     }
     .map {
-      height: 220px;
+      flex: 1 1 auto;
+      min-height: 280px;
       border-radius: var(--radius);
       overflow: hidden;
+    }
+    .sheet-actions {
+      flex-direction: row;
+      margin-top: 6px;
+    }
+    .btn-main {
+      flex: 1;
+    }
+    @media (min-width: 1024px) {
+      dialog[open] {
+        width: min(760px, 100%);
+        height: min(840px, 92dvh);
+      }
     }
   `,
 })
 export class PlaceSheet {
-  readonly areas = input<Area[]>([]);
   readonly placeChange = output<Place>();
 
   protected readonly t = texts;
-  protected readonly nameOf = nameOf;
   protected readonly isOpen = signal(false);
-  protected readonly edited = signal<Place | null>(null);
+  /** The house, null until it is placed. */
+  protected readonly point = signal<Point | null>(null);
+  protected readonly note = signal('');
   protected readonly locating = signal(false);
-  protected readonly note = signal<string | null>(null);
+  protected readonly alert = signal<string | null>(null);
+  private readonly places = inject(PlaceList);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   open(place: Place | null): void {
-    const first = this.areas()[0];
-    this.edited.set(place ?? (first ? { areaName: first.name, lat: first.lat, lng: first.lng, note: '' } : null));
-    this.note.set(null);
+    this.point.set(place ? { lat: place.lat, lng: place.lng } : null);
+    this.note.set(place?.note ?? '');
+    this.alert.set(null);
     this.isOpen.set(true);
     this.dialog().nativeElement.showModal();
   }
 
-  protected pick(area: Area): void {
-    this.edited.update((place) => place && { ...place, areaName: area.name, lat: area.lat, lng: area.lng });
-  }
-
   protected moved(point: Point): void {
-    if (!inAgadir(point)) {
-      this.note.set(texts.errors.outside_area);
+    if (!this.places.has(point)) {
+      this.alert.set(texts.errors.outside_area);
       return;
     }
-    this.note.set(null);
-    const area = nearestArea(this.areas(), point);
-    this.edited.update((place) => place && { ...place, lat: point.lat, lng: point.lng, areaName: area?.name ?? place.areaName });
+    this.alert.set(null);
+    this.point.set(point);
   }
 
   protected typed(event: Event): void {
-    const note = (event.target as HTMLInputElement).value;
-    this.edited.update((place) => place && { ...place, note });
+    this.note.set((event.target as HTMLInputElement).value);
   }
 
   protected async locate(): Promise<void> {
     this.locating.set(true);
-    this.note.set(null);
+    this.alert.set(null);
     try {
       const point = await myPosition();
-      if (inAgadir(point)) this.moved(point);
-      else this.note.set(texts.newJob.positionFar);
+      if (this.places.has(point)) this.point.set(point);
+      else this.alert.set(texts.newJob.positionFar);
     } catch {
-      this.note.set(texts.newJob.positionRefused);
+      this.alert.set(texts.newJob.positionRefused);
     } finally {
       this.locating.set(false);
     }
   }
 
   protected save(): void {
-    const place = this.edited();
-    if (place) this.placeChange.emit(place);
+    const point = this.point();
+    if (!point) return;
+    this.placeChange.emit({ areaName: this.places.nameAt(point), lat: point.lat, lng: point.lng, note: this.note() });
     this.dialog().nativeElement.close();
   }
 }

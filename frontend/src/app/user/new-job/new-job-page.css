@@ -57,12 +57,18 @@
   position: absolute;
   inset: 0;
 }
-.map-wait {
+.map-wait,
+.wait-text {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+}
+.map-wait {
   height: 100%;
+}
+.pick {
+  background: var(--white);
 }
 .place-row {
   display: flex;

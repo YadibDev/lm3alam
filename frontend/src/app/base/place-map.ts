@@ -13,6 +13,7 @@ import {
 import type * as Leaflet from 'leaflet';
 
 import { texts } from '../texts/texts';
+import { MOROCCO_VIEW } from './places';
 
 export interface LatLngValue {
   lat: number;
@@ -28,12 +29,18 @@ const HOUSE =
 /**
  * The only map of the website (Leaflet with OpenStreetMap, with its credit line).
  * Shows the house; can let the user move it; can show the maalem on the way.
+ * Without a house yet (lat and lng null) it shows the whole of Morocco.
  */
 @Component({
   selector: 'app-place-map',
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Leaflet places its tiles and buttons left to right: the map stays so in Arabic.
-  template: `<div class="map" dir="ltr" role="img" [attr.aria-label]="label()"></div>
+  template: `<div
+      class="map"
+      dir="ltr"
+      [attr.role]="movable() ? 'application' : 'img'"
+      [attr.aria-label]="movable() ? label() + '. ' + t.map.keys : label()"
+    ></div>
     @if (failed()) {
       <p class="failed small muted">{{ t.page.error }}</p>
     }`,
@@ -55,12 +62,14 @@ const HOUSE =
   `,
 })
 export class PlaceMap {
-  readonly lat = input.required<number>();
-  readonly lng = input.required<number>();
-  /** The user can touch the map or pull the house to move it. */
+  /** The house; null while it is not placed yet. */
+  readonly lat = input.required<number | null>();
+  readonly lng = input.required<number | null>();
+  /** The user can touch the map, pull the house or use the keyboard to move it. */
   readonly movable = input(false);
   readonly maalem = input<LatLngValue | null>(null);
   readonly maalemPhoto = input<string | null>(null);
+  /** How close the map shows the house (and comes, touch after touch, from far away). */
   readonly zoom = input(15);
   readonly label = input<string>(texts.newJob.mapLabel);
   readonly moved = output<LatLngValue>();
@@ -76,6 +85,9 @@ export class PlaceMap {
   /** Shows the house (and the maalem) again; called after each drawing and when the box changes size. */
   private refit: (() => void) | null = null;
   private resize: ResizeObserver | null = null;
+  /** The last point the user chose on the map, and how close to come there. */
+  private chosen: LatLngValue | null = null;
+  private chosenZoom: number | null = null;
 
   constructor() {
     afterNextRender(() => void this.start());
@@ -86,7 +98,9 @@ export class PlaceMap {
 
     effect(() => {
       const L = this.ready();
-      const home: LatLngValue = { lat: this.lat(), lng: this.lng() };
+      const lat = this.lat();
+      const lng = this.lng();
+      const home: LatLngValue | null = lat === null || lng === null ? null : { lat, lng };
       const maalem = this.maalem();
       if (!L || !this.map) return;
       this.draw(L, home, maalem, this.maalemPhoto());
@@ -99,24 +113,30 @@ export class PlaceMap {
       const L = ((module as unknown as { default?: typeof Leaflet }).default ?? module) as typeof Leaflet;
       const element = (this.host.nativeElement as HTMLElement).querySelector('.map') as HTMLElement;
       const movable = this.movable();
+      const lat = this.lat();
+      const lng = this.lng();
+      const placed = lat !== null && lng !== null;
       this.map = L.map(element, {
-        center: [this.lat(), this.lng()],
-        zoom: this.zoom(),
+        center: placed ? [lat, lng] : [MOROCCO_VIEW.lat, MOROCCO_VIEW.lng],
+        zoom: placed ? this.zoom() : MOROCCO_VIEW.zoom,
         zoomControl: false, // added below, with names in the language of the page
         attributionControl: true,
         scrollWheelZoom: false,
         dragging: movable,
         touchZoom: movable,
-        doubleClickZoom: movable,
+        doubleClickZoom: false, // a touch already comes closer (see choose)
         boxZoom: false,
-        keyboard: false,
+        keyboard: movable, // arrows move the map, + and − zoom, Enter places the house
       });
       this.map.attributionControl.setPrefix(false);
       L.tileLayer(TILES, { maxZoom: 19, attribution: CREDIT }).addTo(this.map);
       if (movable) {
         L.control.zoom({ zoomInTitle: texts.map.zoomIn, zoomOutTitle: texts.map.zoomOut }).addTo(this.map);
-        this.map.on('click', (event: Leaflet.LeafletMouseEvent) => {
-          this.moved.emit({ lat: event.latlng.lat, lng: event.latlng.lng });
+        this.map.on('click', (event: Leaflet.LeafletMouseEvent) => this.choose(event.latlng, true));
+        element.addEventListener('keydown', (event: KeyboardEvent) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          this.choose(this.map!.getCenter(), true);
         });
       }
       // The box can get its final size after the map started (fonts, the page layout).
@@ -133,8 +153,25 @@ export class PlaceMap {
     }
   }
 
-  private draw(L: typeof Leaflet, home: LatLngValue, maalem: LatLngValue | null, photo: string | null): void {
+  /**
+   * The user chose a point: tell the page, which moves the house there or refuses (outside Morocco).
+   * From far away a touch also comes closer, so that the town comes first, then the street.
+   */
+  private choose(at: LatLngValue, comeCloser: boolean): void {
+    const zoom = this.map!.getZoom();
+    this.chosen = { lat: at.lat, lng: at.lng };
+    this.chosenZoom = comeCloser && zoom < this.zoom() ? Math.min(zoom + 4, this.zoom()) : zoom;
+    this.moved.emit(this.chosen);
+  }
+
+  private draw(L: typeof Leaflet, home: LatLngValue | null, maalem: LatLngValue | null, photo: string | null): void {
     const map = this.map!;
+    if (!home) {
+      this.home?.remove();
+      this.home = null;
+      this.refit = null;
+      return;
+    }
     if (!this.home) {
       this.home = L.marker([home.lat, home.lng], {
         icon: L.divIcon({
@@ -148,10 +185,7 @@ export class PlaceMap {
         title: texts.map.home,
         alt: texts.map.home,
       }).addTo(map);
-      this.home.on('dragend', () => {
-        const at = this.home!.getLatLng();
-        this.moved.emit({ lat: at.lat, lng: at.lng });
-      });
+      this.home.on('dragend', () => this.choose(this.home!.getLatLng(), false));
     } else {
       this.home.setLatLng([home.lat, home.lng]);
     }
@@ -196,6 +230,10 @@ export class PlaceMap {
       this.worker = null;
       this.route = null;
       this.refit = () => map.setView([home.lat, home.lng], map.getZoom());
+      // Where the user touched: as close as chosen. Elsewhere (the phone's position): close to the house.
+      const touched = this.chosen?.lat === home.lat && this.chosen?.lng === home.lng;
+      map.setView([home.lat, home.lng], touched && this.chosenZoom !== null ? this.chosenZoom : this.zoom());
+      return;
     }
     this.refit();
   }

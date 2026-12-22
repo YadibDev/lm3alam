@@ -8,7 +8,8 @@ import { Avatar } from './icons';
 import { JobDrafts } from './jobDraft';
 import { PageState } from './page-state';
 import { Session } from './session';
-import { Area, Trade, TradesResponse } from './types';
+import { PlaceList } from './place-list';
+import { Trade, TradesResponse } from './types';
 
 interface TestUser {
   id: number;
@@ -121,7 +122,7 @@ export class LoginPage implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly busy = signal(false);
   private readonly trades = signal<Trade[]>([]);
-  private readonly areas = signal<Area[]>([]);
+  private readonly places = inject(PlaceList);
 
   /** "Plombier · Fuite d’eau · 170 DH · 1 photo · message vocal" */
   protected readonly summary = computed(() => {
@@ -136,11 +137,7 @@ export class LoginPage implements OnInit {
     ];
     if (draft.photos.length) parts.push(texts.login.draftPhotos(draft.photos.length));
     if (draft.voice) parts.push(texts.login.draftVoice);
-    if (draft.place) {
-      const name = draft.place.areaName;
-      const area = this.areas().find((item) => item.name === name);
-      parts.push(area ? nameOf(area) : name);
-    }
+    if (draft.place) parts.push(this.places.label(draft.place.areaName));
     return parts.filter(Boolean).join(' · ');
   });
 
@@ -155,9 +152,9 @@ export class LoginPage implements OnInit {
       const [users, catalog] = await Promise.all([
         this.api.get<TestUser[]>('/dev/users'),
         this.api.get<TradesResponse>('/trades'),
+        this.places.load().catch(() => null), // the town keeps its French name without the list
       ]);
       this.trades.set(catalog.trades);
-      this.areas.set(catalog.areas);
       this.users.set(users);
     } catch (error) {
       this.error.set(error instanceof ApiError ? errorText(error.code) : texts.page.error);

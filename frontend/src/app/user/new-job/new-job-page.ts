@@ -8,8 +8,9 @@ import { Icon, problemIcon } from '../../base/icon';
 import { emptyDraft, JobDraft, JobDrafts } from '../../base/jobDraft';
 import { Layout } from '../../base/layout';
 import { PageState } from '../../base/page-state';
+import { PlaceList } from '../../base/place-list';
 import { PlaceMap } from '../../base/place-map';
-import { inAgadir, myPosition, nearestArea } from '../../base/places';
+import { myPosition } from '../../base/places';
 import { PricePicker } from '../../base/price-picker';
 import { Session } from '../../base/session';
 import { Job, NewJobBody, Problem, TradesResponse } from '../../base/types';
@@ -41,6 +42,7 @@ export class NewJobPage implements OnInit {
   protected readonly session = inject(Session);
   private readonly api = inject(Api);
   private readonly drafts = inject(JobDrafts);
+  private readonly places = inject(PlaceList);
   private readonly router = inject(Router);
   private readonly placeSheet = viewChild(PlaceSheet);
 
@@ -89,10 +91,9 @@ export class NewJobPage implements OnInit {
 
   private readonly uploaded = new WeakMap<File, number>();
 
-  /** The hay of the draft in the chosen language (the draft keeps the name sent to the server). */
+  /** The town of the draft in the chosen language (the draft keeps the name as the server writes it). */
   protected placeName(name: string): string {
-    const area = this.catalog()?.areas.find((item) => item.name === name);
-    return area ? nameOf(area) : name;
+    return this.places.label(name);
   }
 
   constructor() {
@@ -137,7 +138,8 @@ export class NewJobPage implements OnInit {
   async load(): Promise<void> {
     this.loadError.set(null);
     try {
-      this.catalog.set(await this.api.get<TradesResponse>('/trades'));
+      const [catalog] = await Promise.all([this.api.get<TradesResponse>('/trades'), this.places.load()]);
+      this.catalog.set(catalog);
       const trade = this.tradeInfo();
       if (!trade) this.loadError.set(texts.newJob.tradeUnknown);
       else if (!trade.is_open) this.loadError.set(texts.errors.trade_closed);
@@ -184,13 +186,6 @@ export class NewJobPage implements OnInit {
     this.drafts.update({ place });
   }
 
-  protected movePin(point: { lat: number; lng: number }): void {
-    const place = this.draft().place;
-    if (!place || !inAgadir(point)) return;
-    const area = nearestArea(this.catalog()?.areas ?? [], point);
-    this.drafts.update({ place: { ...place, ...point, areaName: area?.name ?? place.areaName } });
-  }
-
   /** Phone, step 1 → step 2. */
   protected next(): void {
     const error = this.problemError();
@@ -216,7 +211,7 @@ export class NewJobPage implements OnInit {
     }
     const draft = this.draft();
     if (!draft.place) {
-      this.sendError.set({ text: texts.newJob.chooseArea, jobLink: null });
+      this.sendError.set({ text: texts.newJob.placeFirst, jobLink: null });
       return;
     }
     if (!this.session.signedIn()) {
@@ -281,14 +276,13 @@ export class NewJobPage implements OnInit {
     return media.id;
   }
 
+  /** The phone's position, if the user allows it. Else the user places the house on the map ("Choisir sur la carte"). */
   private async findPlace(): Promise<void> {
-    const areas = this.catalog()?.areas ?? [];
     this.locating.set(true);
     try {
       const point = await myPosition();
-      const area = nearestArea(areas, point);
-      if (inAgadir(point) && area) {
-        this.drafts.update({ place: { areaName: area.name, lat: point.lat, lng: point.lng, note: '' } });
+      if (this.places.has(point)) {
+        this.drafts.update({ place: { areaName: this.places.nameAt(point), lat: point.lat, lng: point.lng, note: '' } });
         return;
       }
       this.placeNote.set(texts.newJob.positionFar);
@@ -296,11 +290,6 @@ export class NewJobPage implements OnInit {
       this.placeNote.set(texts.newJob.positionRefused);
     } finally {
       this.locating.set(false);
-    }
-    // No position: start from the first hay; "Changer" lets the user correct it.
-    const first = areas[0];
-    if (first && !this.draft().place) {
-      this.drafts.update({ place: { areaName: first.name, lat: first.lat, lng: first.lng, note: '' } });
     }
   }
 

@@ -1,13 +1,12 @@
-import type { Area } from './types';
+import type { City } from './types';
 
 export interface Point {
   lat: number;
   lng: number;
 }
 
-/** Same numbers as the server settings (area of rule 6). */
-export const AGADIR: Point = { lat: 30.42, lng: -9.59 };
-export const AREA_RADIUS_KM = 20;
+/** The whole of Morocco, the Sahara included, before a place is chosen. */
+export const MOROCCO_VIEW = { lat: 29.3, lng: -8.8, zoom: 5 };
 
 export function kmBetween(a: Point, b: Point): number {
   const rad = Math.PI / 180;
@@ -17,17 +16,28 @@ export function kmBetween(a: Point, b: Point): number {
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
-export function inAgadir(point: Point): boolean {
-  return kmBetween(point, AGADIR) <= AREA_RADIUS_KM;
+/** Is the point inside the outline of GET /places? The same ray casting as the server (geo.in_morocco). */
+export function inMorocco(point: Point, outline: readonly (readonly [number, number])[]): boolean {
+  let inside = false;
+  for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+    const [latI, lngI] = outline[i];
+    const [latJ, lngJ] = outline[j];
+    if (latI > point.lat !== latJ > point.lat) {
+      const crossing = lngI + ((point.lat - latI) * (lngJ - lngI)) / (latJ - latI);
+      if (point.lng < crossing) inside = !inside;
+    }
+  }
+  return inside;
 }
 
-export function nearestArea(areas: Area[], point: Point): Area | null {
-  let best: Area | null = null;
+/** The town that names a place: the nearest one, as the server does. */
+export function nearestCity(cities: City[], point: Point): City | null {
+  let best: City | null = null;
   let bestKm = Infinity;
-  for (const area of areas) {
-    const km = kmBetween(point, area);
+  for (const city of cities) {
+    const km = kmBetween(point, city);
     if (km < bestKm) {
-      best = area;
+      best = city;
       bestKm = km;
     }
   }

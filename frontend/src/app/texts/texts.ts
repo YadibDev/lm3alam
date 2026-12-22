@@ -94,12 +94,12 @@ export function problemYour(problemId: string): string {
   return WORDS[language()].problemYour(problemId);
 }
 
-/** The name of a trade, a problem or a hay in the chosen language. */
+/** The name of a trade, a problem or a town in the chosen language. */
 export function nameOf(item: { name: string; name_ar?: string | null }): string {
   return (language() === 'ar' && item.name_ar) || item.name;
 }
 
-/** The hay of a job or a maalem in the chosen language. */
+/** The town of a job or a maalem in the chosen language. */
 export function areaOf(item: { area_name: string; area_name_ar?: string | null }): string {
   return (language() === 'ar' && item.area_name_ar) || item.area_name;
 }

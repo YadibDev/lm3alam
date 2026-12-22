@@ -18,11 +18,18 @@ export interface Trade {
   problems: Problem[];
 }
 
-export interface Area {
+/** A town that names a place (GET /places). */
+export interface City {
   name: string;
   name_ar: string;
   lat: number;
   lng: number;
+}
+
+/** GET /places: the towns, and the outline of where maalem works (Morocco), as [lat, lng] corners. */
+export interface PlacesResponse {
+  cities: City[];
+  outline: [number, number][];
 }
 
 export interface Rules {
@@ -35,7 +42,6 @@ export interface Rules {
 
 export interface TradesResponse {
   trades: Trade[];
-  areas: Area[];
   rules: Rules;
 }
 

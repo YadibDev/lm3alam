@@ -60,21 +60,31 @@
     @if (draft().place; as place) {
       <app-place-map class="map" [lat]="place.lat" [lng]="place.lng" [label]="t.newJob.mapLabel + ' : ' + placeName(place.areaName)" />
     } @else {
-      <div class="map-wait muted" role="status">
-        @if (locating()) {
-          <app-icon name="loader" class="spin" [size]="24" />
-          {{ t.newJob.locating }}
+      <div class="map-wait muted">
+        <span class="wait-text" role="status">
+          @if (locating()) {
+            <app-icon name="loader" class="spin" [size]="24" />
+            {{ t.newJob.locating }}
+          }
+        </span>
+        @if (!locating()) {
+          <button type="button" class="btn btn-outline pick" (click)="changePlace()">
+            <app-icon name="map-pin" [size]="22" />
+            {{ t.newJob.pickOnMap }}
+          </button>
         }
       </div>
     }
   </div>
-  <div class="place-row">
-    <span class="place-name">
-      <app-icon name="map-pin" [size]="24" class="blue" />
-      {{ placeLabel() }}
-    </span>
-    <button type="button" class="link change" (click)="changePlace()">{{ t.newJob.change }}</button>
-  </div>
+  @if (draft().place) {
+    <div class="place-row">
+      <span class="place-name">
+        <app-icon name="map-pin" [size]="24" class="blue" />
+        {{ placeLabel() }}
+      </span>
+      <button type="button" class="link change" (click)="changePlace()">{{ t.newJob.change }}</button>
+    </div>
+  }
   @if (placeNote()) {
     <p class="place-note small muted" role="status">{{ placeNote() }}</p>
   }
@@ -189,4 +199,4 @@
   </div>
 }
 
-<app-place-sheet [areas]="catalog()?.areas ?? []" (placeChange)="setPlace($event)" />
+<app-place-sheet (placeChange)="setPlace($event)" />
