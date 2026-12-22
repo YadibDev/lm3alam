@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { Bouch3ayb } from './bouch3ayb/bouch3ayb';
 
 import { Api } from './base/api';
 import { texts } from './texts/texts';
@@ -8,12 +9,13 @@ import { Icon } from './base/icon';
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, Icon],
+  imports: [RouterOutlet, Icon, Bouch3ayb],
   template: `
     @if (!api.online()) {
       <div class="offline" role="status"><app-icon name="wifi-off" [size]="20" />{{ t.page.offline }}</div>
     }
     <router-outlet />
+    <app-bouch3ayb />
   `,
   styles: `
     .offline {

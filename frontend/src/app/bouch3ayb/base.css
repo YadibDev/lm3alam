@@ -1,0 +1,16 @@
+/* Shared by the Bouch3ayb components only; it does not touch the rest of the site. */
+* {
+  box-sizing: border-box;
+}
+button,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid #1e46b8;
+  outline-offset: 3px;
+}

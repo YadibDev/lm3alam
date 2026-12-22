@@ -4,6 +4,7 @@ from fastapi import Depends, FastAPI
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.bouch3ayb.router import router as bouch3ayb_router
 from app.database import get_db
 from app import user_part
 
@@ -22,6 +23,7 @@ app = FastAPI(
     openapi_url="/api/openapi.json",
     lifespan=lifespan,
 )
+app.include_router(bouch3ayb_router)
 
 user_part.install(app)  # person 3: /api/v1 requests of the normal user
 

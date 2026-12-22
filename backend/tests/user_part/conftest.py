@@ -27,6 +27,10 @@ os.environ["DATABASE_URL"] = TEST_URL
 os.environ["APP_ENV"] = "dev"
 os.environ["MAALEM_BACKGROUND_LOOP"] = "0"
 os.environ["MEDIA_DIR"] = tempfile.mkdtemp(prefix="maalem-media-")
+# tests/conftest.py (the chat tests) may have imported the app already, with another database:
+# import it again with the settings above.
+for module in [name for name in sys.modules if name == "app" or name.startswith("app.")]:
+    del sys.modules[module]
 
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
@@ -40,8 +44,8 @@ TABLES = "job_events, ratings, job_media, price_changes, offers, jobs, maalem_tr
 
 @pytest.fixture(scope="session", autouse=True)
 def migrated_database():
-    name = make_url(TEST_URL).database or ""
-    if "test" not in name:
+    name = engine.url.database or ""  # the database the app really uses
+    if "test" not in name or make_url(TEST_URL).database != name:
         pytest.exit(f"Refusing to empty database {name!r}: its name must contain 'test'.", returncode=2)
     with engine.begin() as conn:
         conn.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public;"))

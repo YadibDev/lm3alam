@@ -1,4 +1,5 @@
-# Tests (user part). Install with: pip install -r requirements.txt -r requirements-dev.txt
+# Tests. Install with: pip install -r requirements-dev.txt
+-r requirements.txt
 pytest>=8.0,<10.0
 httpx2>=2.0,<3.0
 python-dotenv>=1.0,<2.0

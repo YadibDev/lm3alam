@@ -48,13 +48,13 @@ def _points_on_checkout(dbapi_connection, record, _proxy) -> None:
     """SQLAlchemy keeps its own copy of the psycopg adapters, made when the
     engine is created. Teach each connection about points, once, even one
     opened before this module was imported."""
-    if record.info.get("maalem_points"):
+    if record.info.get("maalem_points") is LatLng:  # this LatLng (tests may import the app twice)
         return
     adapters = getattr(dbapi_connection, "adapters", None)
     if adapters is not None:  # psycopg 3
         adapters.register_dumper(LatLng, _PointDumper)
         adapters.register_loader("point", _PointLoader)
-    record.info["maalem_points"] = True
+    record.info["maalem_points"] = LatLng
 
 
 class Point(UserDefinedType):
