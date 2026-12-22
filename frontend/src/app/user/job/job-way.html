@@ -1,0 +1,134 @@
+@let job = this.job();
+<div class="page way" [class.desk]="layout.desktop()">
+  @if (layout.desktop() || !late()) {
+    <app-header active="jobs" />
+  }
+  <div class="body">
+    <section class="map-box">
+      <app-place-map
+        class="map"
+        [lat]="job.lat"
+        [lng]="job.lng"
+        [maalem]="maalemPoint()"
+        [maalemPhoto]="job.maalem?.photo_url ?? null"
+        [label]="t.job.mapLabel"
+      />
+      @if (late() && !layout.desktop()) {
+        <a routerLink="/" class="back round" [attr.aria-label]="t.header.back"><app-icon name="chevron-left" [size]="26" /></a>
+      }
+    </section>
+
+    <main class="panel">
+      @if (late()) {
+        <h1 class="page-title">{{ t.job.late(name(), lateBy()) }}</h1>
+        <p class="late-text">{{ t.job.lateText(arrivesAt(), trade()) }}</p>
+        <div class="stack">
+          <ng-container *ngTemplateOutlet="callButton" />
+          <button type="button" class="btn btn-ink-outline big" [disabled]="busy()" (click)="searchOther()">
+            <app-icon name="repeat" [size]="24" />{{ t.job.searchOther(trade()) }}
+          </button>
+          @if (error()) {
+            <p class="error-box" role="alert">{{ error() }}</p>
+          }
+          <p class="small muted">{{ t.job.searchOtherNote(name()) }}</p>
+        </div>
+      } @else {
+        <div class="head">
+          <div class="grow">
+            @if (job.status === 'assigned') {
+              @if (minutes() > 0) {
+                <p class="eta-label">{{ t.job.arrivesIn(name()) }}</p>
+                <p class="num eta">{{ t.sent.minutes(minutes()) }}</p>
+              } @else {
+                <h1 class="eta-label">{{ t.job.arrivingNow(name()) }}</h1>
+              }
+            } @else if (job.status === 'arrived') {
+              <h1 class="page-title">{{ t.job.hereTitle(name()) }}</h1>
+              <p class="muted">{{ job.agreed_price ? t.job.hereAgreedText(name()) : t.job.hereText(name()) }}</p>
+            } @else {
+              <h1 class="page-title">{{ t.job.workingTitle(name()) }}</h1>
+              @if (job.agreed_price !== null) {
+                <p class="muted">{{ t.job.workingText(job.agreed_price) }}</p>
+              }
+            }
+          </div>
+          @if (layout.desktop()) {
+            <app-avatar [url]="job.maalem?.photo_url ?? null" [name]="name()" [size]="96" />
+          } @else {
+            <ng-container *ngTemplateOutlet="callButton" />
+          }
+        </div>
+        @if (layout.desktop()) {
+          <div class="call-row">
+            <ng-container *ngTemplateOutlet="callButton" />
+            @if (phone()) {
+              <span class="num phone">{{ phoneText() }}</span>
+            }
+          </div>
+        }
+
+        <ol class="steps" [attr.aria-label]="t.job.stepsLabel">
+          @for (label of t.job.steps; track label; let i = $index) {
+            <li class="step" [class.done]="i < step()" [class.now]="i === step()" [attr.aria-current]="i === step() ? 'step' : null">
+              <span class="dot-row">
+                <span class="line" [class.hide]="i === 0"></span>
+                <span class="dot num">{{ i + 1 }}</span>
+                <span class="line" [class.hide]="i === 3"></span>
+              </span>
+              {{ label }}
+            </li>
+          }
+        </ol>
+
+        @if (job.status !== 'working' && deal(); as deal) {
+          <div class="info-box deal">
+            <p class="strong">{{ deal.title }}</p>
+            <p>{{ deal.text }}</p>
+          </div>
+        }
+      }
+
+      <div class="grow"></div>
+      @if (!late()) {
+        <div class="pair">
+          <button type="button" class="btn btn-ink-outline big" (click)="share()"><app-icon name="share-2" [size]="22" />{{ t.job.share }}</button>
+          <button type="button" class="btn btn-ink-outline big" (click)="openProblem()"><app-icon name="alert" [size]="22" />{{ t.job.problem }}</button>
+        </div>
+      }
+      @if (job.can_cancel) {
+        <button type="button" class="btn btn-red cancel" (click)="cancel.emit()">{{ t.job.cancelWork }}</button>
+      }
+    </main>
+  </div>
+</div>
+
+<ng-template #callButton>
+  @if (phone(); as phone) {
+    <a class="btn btn-main call" [href]="'tel:' + phone"><app-icon name="phone" [size]="24" />{{ t.job.call(name()) }}</a>
+  }
+</ng-template>
+
+<dialog #problemSheet class="sheet" aria-labelledby="problem-title">
+  <h2 id="problem-title">{{ t.problem.title }}</h2>
+  <div class="sheet-actions">
+    @if (job.status === 'assigned') {
+      @if (late()) {
+        <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="searchOther()">
+          {{ t.job.searchOther(trade()) }}
+        </button>
+      } @else {
+        <p class="info-box"><span class="strong block">{{ t.problem.late }}</span>{{ t.problem.lateNotYet(20) }}</p>
+      }
+    }
+    @if (error()) {
+      <p class="error-box" role="alert">{{ error() }}</p>
+    }
+    @if (phone(); as phone) {
+      <a class="btn btn-outline" [href]="'tel:' + phone"><app-icon name="phone" [size]="22" />{{ t.problem.call }}</a>
+    }
+    @if (job.can_cancel) {
+      <button type="button" class="btn btn-red" (click)="cancelFromSheet()">{{ t.problem.cancel }}</button>
+    }
+    <button type="button" class="btn btn-ink-outline" (click)="problemSheet.close()">{{ t.problem.close }}</button>
+  </div>
+</dialog>

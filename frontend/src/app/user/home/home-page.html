@@ -1,0 +1,126 @@
+<ng-template #grid>
+  @if (trades(); as trades) {
+    <div class="grid">
+      @for (trade of trades; track trade.id) {
+        @if (trade.is_open) {
+          <a class="trade card" [routerLink]="['/new', trade.id]">
+            <app-trade-icon [trade]="trade.id" [size]="layout.desktop() ? 100 : 80" />
+            <span class="trade-text">
+              <span class="trade-name">{{ trade.name }}</span>
+              @if (trade.available_count > 0) {
+                <span class="count green">{{ t.home.available(trade.available_count) }}</span>
+              } @else {
+                <span class="count muted">{{ t.home.noneAvailable }}</span>
+              }
+            </span>
+          </a>
+        } @else {
+          <div class="trade closed">
+            <app-trade-icon [trade]="trade.id" [closed]="true" [size]="layout.desktop() ? 100 : 80" />
+            <span class="trade-text">
+              <span class="trade-name">{{ trade.name }}</span>
+              <span class="count">{{ t.home.soon }}</span>
+            </span>
+          </div>
+        }
+      }
+    </div>
+  } @else {
+    <app-page-state [error]="error()" (retry)="load()" />
+  }
+</ng-template>
+
+<ng-template #activeBar>
+  @if (active(); as active) {
+    <a class="active-bar" [routerLink]="active.link">
+      <span class="grow">{{ active.text }}</span>
+      <app-icon name="chevron-right" [size]="24" />
+    </a>
+  }
+</ng-template>
+
+<ng-template #bouch3ayb>
+  <a routerLink="/bouch3ayb" class="b3">
+    <app-bouch3ayb-icon [width]="layout.desktop() ? 60 : 44" />
+    <span class="b3-text">
+      <span class="b3-title">{{ layout.desktop() ? t.home.notSureDesktop : t.home.notSurePhone }}</span>
+      <span class="b3-link">{{ t.home.askBouch3ayb }}</span>
+    </span>
+    <app-icon name="chevron-right" [size]="layout.desktop() ? 28 : 24" class="b3-chevron" />
+  </a>
+</ng-template>
+
+@if (layout.desktop()) {
+  <div class="desk">
+    <section class="welcome">
+      <span class="logo">{{ t.brand }}</span>
+      <p class="tagline">{{ t.home.tagline }}</p>
+      <p class="tagline-ar" lang="ar" dir="rtl">{{ t.home.taglineAr }}</p>
+      <div class="grow spacer"></div>
+      <div class="languages">
+        <div class="language-row">
+          <span>{{ t.home.language }}</span><span lang="ar">{{ t.home.languageAr }}</span>
+        </div>
+        <div class="language-row">
+          <a routerLink="/" class="lang lang-on" aria-current="page">{{ t.home.french }}</a>
+          <a routerLink="/ar" class="lang" lang="ar">{{ t.arabic }}</a>
+        </div>
+      </div>
+    </section>
+    <main class="desk-main">
+      <div class="desk-top">
+        @if (session.me(); as me) {
+          <a routerLink="/maalem" class="btn btn-tape"><app-icon name="hammer" [size]="22" />{{ t.header.maalemMode }}</a>
+          <a routerLink="/account" class="me">
+            <app-avatar [url]="me.photo_url" [name]="me.first_name" [size]="44" />{{ me.first_name }}
+          </a>
+        } @else {
+          <a routerLink="/maalem" class="btn btn-ink-outline">{{ t.header.becomeMaalem }}</a>
+          <a routerLink="/login" class="btn btn-main top-btn">{{ t.header.signIn }}</a>
+        }
+      </div>
+      <div class="desk-body">
+        <h1>{{ t.home.title }}</h1>
+        <p class="subtitle muted">{{ t.home.subtitle }}</p>
+        <ng-container *ngTemplateOutlet="activeBar" />
+        <ng-container *ngTemplateOutlet="grid" />
+        <ng-container *ngTemplateOutlet="bouch3ayb" />
+      </div>
+    </main>
+  </div>
+} @else {
+  <div class="page phone">
+    <header class="hero">
+      <div class="hero-top">
+        <a routerLink="/" class="logo" [attr.aria-label]="t.homeLabel">{{ t.brand }}</a>
+        <span class="hero-links">
+          <a routerLink="/ar" class="ar" lang="ar">{{ t.arabic }}</a>
+          @if (session.me(); as me) {
+            <a routerLink="/account" [attr.aria-label]="t.header.account">
+              <app-avatar [url]="me.photo_url" [name]="me.first_name" [size]="44" />
+            </a>
+          } @else {
+            <a routerLink="/login" class="btn btn-ink">{{ t.header.signIn }}</a>
+          }
+        </span>
+      </div>
+      <p class="tagline">{{ t.home.tagline }}</p>
+      <div class="ruler-marks down"></div>
+    </header>
+    <ng-container *ngTemplateOutlet="activeBar" />
+    <main class="phone-main">
+      <h1>{{ t.home.title }}</h1>
+      <ng-container *ngTemplateOutlet="grid" />
+      <ng-container *ngTemplateOutlet="bouch3ayb" />
+    </main>
+    <div class="grow"></div>
+    <a routerLink="/maalem" class="maalem-bar">
+      <span class="hammer"><app-icon name="hammer" [size]="24" /></span>
+      <span class="grow maalem-text">
+        <span class="strong">{{ t.home.youAreMaalem }}</span>
+        <span class="small muted">{{ t.home.getJobs }}</span>
+      </span>
+      <app-icon name="chevron-right" [size]="24" />
+    </a>
+  </div>
+}

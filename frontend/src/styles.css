@@ -1,1 +1,597 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global look of the website. Colours and sizes come from design/tokens.css. */
+@import '@fontsource/readex-pro/400.css';
+@import '@fontsource/readex-pro/500.css';
+@import '@fontsource/readex-pro/600.css';
+@import '@fontsource/readex-pro/700.css';
+@import '@fontsource/barlow-condensed/700.css';
+@import 'leaflet/dist/leaflet.css';
+
+:root {
+  --ink: #0f1b3d;
+  --blue: #1e46b8;
+  --blue-dark: #16348a;
+  --blue-soft: #e3eafb;
+  --tape: #ffc21a;
+  --ground: #edf1f5;
+  --strip: #dae2ec;
+  --white: #ffffff;
+  --line: #cbd4e0;
+  --steel: #a9b5c6;
+  --muted: #46526a;
+  --green: #0b6b44;
+  --green-soft: #ddf2e7;
+  --red: #b3261e;
+  --red-soft: #fbe6e3;
+
+  --font-text: 'Readex Pro', sans-serif;
+  --font-number: 'Barlow Condensed', sans-serif;
+
+  --radius: 12px;
+  --button: 56px;
+  --touch: 44px;
+  --side: 20px;
+  /* left and right space of computer pages */
+  --wide-side: max(24px, calc((100% - 1280px) / 2));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 16px/24px var(--font-text);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+figure,
+fieldset {
+  margin: 0;
+}
+
+ul,
+ol,
+fieldset,
+legend {
+  padding: 0;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+li {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------- words and numbers */
+
+.num {
+  font-family: var(--font-number);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.green {
+  color: var(--green);
+}
+
+.red {
+  color: var(--red);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------------------------------------------------------------- buttons and links */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--touch);
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.btn-main {
+  width: 100%;
+  min-height: var(--button);
+  padding: 0 20px;
+  background: var(--blue);
+  color: var(--white);
+  font-size: 17px;
+  white-space: normal;
+}
+
+.btn-main:hover {
+  background: var(--blue-dark);
+}
+
+.btn-main:disabled {
+  background: var(--steel);
+}
+
+.btn-outline {
+  min-height: 48px;
+  border: 2px solid var(--blue);
+  background: var(--white);
+  color: var(--blue);
+}
+
+.btn-outline:hover {
+  border-color: var(--blue-dark);
+  color: var(--blue-dark);
+}
+
+.btn-ink {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.btn-ink-outline {
+  min-height: 48px;
+  border: 2px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+}
+
+.btn-tape {
+  min-height: 48px;
+  padding: 0 20px;
+  background: var(--tape);
+  color: var(--ink);
+}
+
+.btn-red {
+  min-height: 48px;
+  color: var(--red);
+}
+
+.btn-red:hover {
+  text-decoration: underline;
+}
+
+.link {
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.link:hover {
+  color: var(--blue-dark);
+}
+
+button.link {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+
+.full {
+  width: 100%;
+}
+
+/* ---------------------------------------------------------------- blocks */
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 92px;
+  padding: 0 20px;
+  border: 2px dashed var(--steel);
+  border-radius: var(--radius);
+  color: var(--muted);
+  text-align: center;
+}
+
+.info-box {
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--strip);
+}
+
+.error-box {
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--red-soft);
+  color: var(--red);
+  font-weight: 600;
+}
+
+.ok-box {
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--green-soft);
+  color: var(--green);
+  font-weight: 600;
+}
+
+/* Yellow price block with ruler marks on top (prices are yellow, nothing else). */
+.price-block {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: var(--tape);
+  color: var(--ink);
+}
+
+.ruler-marks {
+  position: absolute;
+  inset: 0 0 auto -1px;
+  height: 28px;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 80px) 0 0 / 100% 28px no-repeat,
+    repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 16px) 0 0 / 100% 14px no-repeat;
+}
+
+.ruler-marks.down {
+  inset: auto 0 0 -1px;
+  transform: scaleY(-1);
+}
+
+.big-price {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+/* ---------------------------------------------------------------- fields */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-weight: 600;
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.input:focus {
+  border-color: var(--blue);
+  outline: none;
+}
+
+textarea.input {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  accent-color: var(--blue);
+  flex-shrink: 0;
+}
+
+/* ---------------------------------------------------------------- page frames */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.page-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.side {
+  padding-inline: var(--side);
+}
+
+.wide {
+  width: 100%;
+  padding-inline: var(--wide-side);
+}
+
+.grow {
+  flex: 1;
+}
+
+/* the bar at the bottom of a phone page with the main button */
+.bottom-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: 12px var(--side) calc(24px + env(safe-area-inset-bottom));
+  background: var(--white);
+  border-top: 1px solid var(--line);
+}
+
+/* the row at the top of a step: back, title, something on the right */
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 60px;
+  padding: 0 var(--side) 0 8px;
+}
+
+.back {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
+}
+
+.step-title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.page-title {
+  font-size: 26px;
+  line-height: 33px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.timer .num {
+  font-size: 24px;
+  line-height: 23px;
+}
+
+.block {
+  display: block;
+}
+
+.blue {
+  color: var(--blue);
+}
+
+/* the blue bar of the active job (home page) */
+.active-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 var(--side);
+  background: var(--blue);
+  color: var(--white);
+  font-weight: 600;
+}
+
+.active-bar:hover {
+  background: var(--blue-dark);
+}
+
+/* ---------------------------------------------------------------- dialogs */
+
+dialog.sheet {
+  width: min(560px, 100%);
+  max-width: 100%;
+  max-height: 92dvh;
+  margin: auto auto 0;
+  padding: 24px var(--side) calc(24px + env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--white);
+  color: var(--ink);
+}
+
+dialog.sheet::backdrop {
+  background: rgb(15 27 61 / 0.55);
+}
+
+@media (min-width: 1024px) {
+  dialog.sheet {
+    margin: auto;
+    padding: 28px;
+    border-radius: var(--radius);
+  }
+}
+
+.sheet h2 {
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 600;
+}
+
+.sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+/* ---------------------------------------------------------------- the map (Leaflet) */
+
+.leaflet-container {
+  font: inherit;
+  background: var(--strip);
+}
+
+.leaflet-control-attribution {
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.map-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.map-pin {
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.pin-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--ink);
+  overflow: hidden;
+}
+
+.pin-tail {
+  width: 0;
+  height: 0;
+  margin-top: -3px;
+  border-inline: 10px solid transparent;
+  border-top: 15px solid var(--ink);
+}
+
+.pin-maalem .pin-head {
+  width: 56px;
+  height: 56px;
+  border: 6px solid var(--tape);
+  background: var(--tape);
+}
+
+.pin-maalem .pin-head img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.pin-maalem .pin-tail {
+  border-top-color: var(--tape);
+}
+
+/* ---------------------------------------------------------------- loading */
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation-duration: 3s;
+  }
+}

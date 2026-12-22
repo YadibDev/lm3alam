@@ -1,0 +1,328 @@
+/* ---------------------------------------------------------------- phone */
+.phone {
+  background: var(--ground);
+}
+
+.hero {
+  position: relative;
+  padding: 12px var(--side) 48px;
+  background: var(--tape);
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 37px;
+  line-height: 41px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+
+.hero-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ar {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  font-weight: 600;
+}
+
+.ruler-marks.down {
+  inset: auto 0 0 0;
+}
+
+.tagline {
+  margin-top: 20px;
+  font-size: 27px;
+  line-height: 35px;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+h1 {
+  margin: 24px var(--side) 14px;
+  max-width: 310px;
+  font-size: 30px;
+  line-height: 38px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 var(--side);
+}
+
+.trade {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 172px;
+  padding: 16px;
+}
+
+a.trade:hover {
+  border-color: var(--blue);
+}
+
+.closed {
+  padding: 15px;
+  border: 2px dashed var(--steel);
+  border-radius: var(--radius);
+  color: var(--muted);
+}
+
+.trade-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.trade-name {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.count {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.b3 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 12px var(--side) 0;
+  padding: 11px 14px 11px 16px;
+  border-radius: var(--radius);
+  background: var(--blue-soft);
+}
+
+.b3-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  font-weight: 600;
+}
+
+.b3-link,
+.b3-chevron {
+  color: var(--blue);
+}
+
+.b3:hover .b3-link {
+  color: var(--blue-dark);
+}
+
+.phone-main {
+  padding-bottom: 20px;
+}
+
+.maalem-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 76px;
+  padding: 0 var(--side) env(safe-area-inset-bottom);
+  background: var(--white);
+  border-top: 1px solid var(--line);
+}
+
+.hammer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--tape);
+}
+
+.maalem-text {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------------------------------------------------------------- computer */
+.desk {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 100dvh;
+}
+
+.welcome {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 500px;
+  min-width: 0;
+  padding: 88px 40px 56px clamp(84px, 9vw, 128px);
+  background:
+    repeating-linear-gradient(180deg, var(--ink) 0 6px, transparent 6px 180px) 0 0 / 84px 100% no-repeat,
+    repeating-linear-gradient(180deg, var(--ink) 0 4px, transparent 4px 36px) 0 0 / 44px 100% no-repeat,
+    var(--tape);
+}
+
+.welcome .logo {
+  margin-left: -6px;
+  font-size: min(104px, 17vw);
+  line-height: 1.08;
+}
+
+.welcome .tagline {
+  margin-top: 44px;
+  font-size: 38px;
+  line-height: 49px;
+}
+
+.tagline-ar {
+  margin-top: 28px;
+  font-size: 36px;
+  line-height: 58px;
+  font-weight: 600;
+}
+
+.spacer {
+  min-height: 40px;
+}
+
+.languages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.language-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lang {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-height: 60px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.lang-on {
+  background: var(--ink);
+  color: var(--white);
+  font-size: 19px;
+}
+
+.desk-main {
+  display: flex;
+  flex-direction: column;
+  flex: 2 1 640px;
+  min-width: 0;
+  padding: 28px clamp(24px, 5vw, 64px) 36px;
+}
+
+.desk-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px 20px;
+}
+
+.top-btn {
+  width: auto;
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.me {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+
+.desk-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  padding-top: 32px;
+}
+
+.desk h1 {
+  margin: 0;
+  max-width: none;
+  font-size: 48px;
+  line-height: 58px;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.subtitle {
+  margin: 12px 0 28px;
+  font-size: 19px;
+  line-height: 29px;
+}
+
+.desk .active-bar {
+  margin-bottom: 16px;
+  border-radius: var(--radius);
+}
+
+.desk .grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(max(260px, 40%), 100%), 1fr));
+  gap: 16px;
+  padding: 0;
+}
+
+.desk .trade {
+  gap: 20px;
+  height: auto;
+  min-height: 212px;
+  padding: 24px;
+}
+
+.desk .trade-name {
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.desk .count {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.desk .b3 {
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  margin: 16px 0 0;
+  padding: 14px 24px;
+}
+
+.desk .b3-title {
+  font-size: 20px;
+  line-height: 28px;
+}
+
+.desk .b3-link {
+  font-size: 17px;
+  line-height: 25px;
+}
