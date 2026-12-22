@@ -1,0 +1,128 @@
+<div class="top">
+  <app-model3d
+    class="head"
+    [width]="100"
+    [height]="84"
+    [scale]="0.88"
+    [mood]="chat.busy() ? 'thinking' : 'idle'"
+  >
+    <svg class="face" viewBox="16 14 58 58"><use href="#b3face" /></svg>
+  </app-model3d>
+  <div class="who">
+    <h2 id="b3who">Bouch3ayb</h2>
+    <p>Assistant automatique</p>
+  </div>
+  <button #closeButton class="close" type="button" aria-label="Fermer" (click)="closed.emit()">
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="#fff"
+      stroke-width="2.4"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  </button>
+</div>
+<div class="strip" aria-hidden="true"></div>
+
+<div
+  #log
+  class="log"
+  role="log"
+  aria-label="Conversation avec Bouch3ayb"
+  tabindex="0"
+  [attr.aria-busy]="chat.hidden() > 0"
+>
+  <p class="msg bot">Salam, moi c’est Bouch3ayb.<br />Qu’est-ce qui ne va pas ?</p>
+  @for (message of chat.messages(); track $index) {
+    <p class="msg" [class]="message.from" dir="auto">
+      {{ $last ? message.text.slice(0, message.text.length - chat.hidden()) : message.text }}
+      @if (message.source && !($last && chat.hidden())) {
+        <span class="src">Source : {{ message.source }}</span>
+      }
+    </p>
+  } @empty {
+    <div class="trades">
+      <button type="button" (click)="send('J’ai une fuite d’eau')">
+        <svg viewBox="0 0 80 80" aria-hidden="true">
+          <path d="M26 10h24M38 10v14M10 18v28M10 24h34c12 0 21 8 21 20v6H50v-5c0-5-3-7-8-7H10" />
+          <path
+            class="fill"
+            d="M57.5 58c4 5 6.5 8.5 6.5 12a6.5 6.5 0 0 1-13 0c0-3.5 2.5-7 6.5-12z"
+          /></svg
+        >Eau
+      </button>
+      <button type="button" (click)="send('J’ai une panne d’électricité')">
+        <svg viewBox="0 0 80 80" aria-hidden="true">
+          <path d="M28 8v16M48 8v16" />
+          <path class="fill" d="M18 24h40v10a20 20 0 0 1-40 0z" />
+          <path d="M38 54v8c0 7 5 10 12 10h18" /></svg
+        >Électricité
+      </button>
+      <button type="button" (click)="send('Ma porte ferme mal')">
+        <svg viewBox="0 0 80 80" aria-hidden="true">
+          <path d="M30 24l44 10v8l-5.5 6-5.5-6-5.5 6-5.5-6-5.5 6-5.5-6-5.5 6-5.5-6" />
+          <path
+            class="fill"
+            fill-rule="evenodd"
+            d="M30 18H18A10 10 0 0 0 8 28v16a10 10 0 0 0 10 10h12zM21 30a3.5 3.5 0 0 0-3.5 3.5v5a3.5 3.5 0 0 0 3.5 3.5z"
+          /></svg
+        >Bois
+      </button>
+      <button type="button" (click)="send('Je ne connais pas le prix')">
+        <svg viewBox="0 0 80 80" aria-hidden="true">
+          <path d="M8 26h64v28H8z" style="fill: var(--yellow)" />
+          <path d="M20 26v14M32 26v8M44 26v14M56 26v8" /></svg
+        >Prix
+      </button>
+    </div>
+    <div class="chips">
+      <button type="button" (click)="send('Lma kaysil mn ta7t lavabo')">
+        Lma kaysil mn ta7t lavabo
+      </button>
+      <button type="button" (click)="send('Comment ça marche ?')">Comment ça marche ?</button>
+    </div>
+  }
+  @if (chat.busy()) {
+    <p class="msg bot" aria-label="Bouch3ayb prépare sa réponse"><span class="think"></span></p>
+  }
+  @if (chat.suggestions().length && !chat.hidden()) {
+    <div class="chips">
+      @for (suggestion of chat.suggestions(); track suggestion) {
+        <button type="button" dir="auto" (click)="send(suggestion)">{{ suggestion }}</button>
+      }
+    </div>
+  }
+</div>
+<form (submit)="$event.preventDefault(); submit(box)">
+  <textarea
+    #box
+    rows="1"
+    [attr.maxlength]="maxLength"
+    aria-label="Votre message"
+    placeholder="Écrivez ici"
+    (keydown.enter)="onEnter($event)"
+  ></textarea>
+  <button class="send" type="submit" aria-label="Envoyer">
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="#fff"
+      stroke-width="2.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M22 12H6" />
+      <path
+        d="M3.1 5.43a1 1 0 0 1 1.28-1.35l17 7a1 1 0 0 1 0 1.84l-17 7a1 1 0 0 1-1.28-1.35l2.5-5.28a3 3 0 0 0 0-2.58z"
+      />
+    </svg>
+  </button>
+</form>
