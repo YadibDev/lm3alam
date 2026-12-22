@@ -6,7 +6,7 @@
 
 **Architecture:** The browser uses Google authorization code flow through FastAPI. FastAPI verifies Google identity, stores users and opaque sessions in PostgreSQL, and issues an HttpOnly session cookie. Angular consumes `/api/auth/*` and guards an account route.
 
-**Tech Stack:** Angular 22, FastAPI, SQLAlchemy 2.x, Alembic, PostgreSQL 17, Authlib, pytest, Httpx, Angular TestBed.
+**Tech Stack:** Angular 22, FastAPI, SQLAlchemy 2.x, Alembic, PostgreSQL 17, Authlib, joserfc, httpx2, pytest, Httpx, Angular TestBed.
 
 **Spec:** `docs/superpowers/specs/2026-12-22-google-auth-design.md`
 
@@ -61,7 +61,7 @@ Expected: the auth models or migration module are not yet importable.
 
 - [ ] **Step 3: Add Authlib and test dependencies**
 
-Add `authlib`, `itsdangerous`, `pytest`, and `httpx` to `backend/requirements.txt` with compatible bounded versions. Add Google, auth-session, and redirect variables to `.env.example` and pass them only to the backend service in `compose.yaml`. Set the development redirect URI to `https://localhost:8443/api/auth/google/callback`; production `.env.production` must set `https://<production-domain>/api/auth/google/callback`. Do not add credentials or auth secrets to Angular build-time or runtime environment configuration.
+Add `authlib`, `joserfc`, `httpx2`, `itsdangerous`, `pytest`, and `httpx` to `backend/requirements.txt` with compatible bounded versions. Add Google, auth-session, and redirect variables to `.env.example` and pass them only to the backend service in `compose.yaml`. Set the development redirect URI to `https://localhost:8443/api/auth/google/callback`; production `.env.production` must set `https://<production-domain>/api/auth/google/callback`. Do not add credentials or auth secrets to Angular build-time or runtime environment configuration.
 
 - [ ] **Step 4: Initialize Alembic and create the auth migration**
 
@@ -91,7 +91,7 @@ Run: `git add backend/requirements.txt .env.example compose.yaml backend/alembic
 
 **Interfaces:**
 - Consumes: Google environment variables and a FastAPI application.
-- Produces: `GoogleAuthSettings`, `build_google_login_redirect()`, and `validate_google_callback(state, nonce, code)`.
+- Produces: `GoogleAuthSettings.from_env(environment=None)`, `build_google_login_redirect(request, google_client, settings) -> RedirectResponse`, and `validate_google_callback(request, google_client) -> Mapping[str, Any]`.
 
 - [ ] **Step 1: Add failing configuration and callback-state tests**
 

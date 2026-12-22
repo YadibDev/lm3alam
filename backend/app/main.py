@@ -1,8 +1,23 @@
-from fastapi import Depends, FastAPI
+from authlib.integrations.base_client import OAuthError
+from fastapi import Depends, FastAPI, HTTPException, Request
+from joserfc.errors import JoseError
+from starlette.middleware.sessions import SessionMiddleware
+from starlette.responses import RedirectResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.auth.google import (
+    GoogleIdentityError,
+    build_google_login_redirect,
+    create_google_oauth,
+    validate_google_callback,
+)
+from app.auth.settings import GoogleAuthSettings
 from app.database import get_db
+
+auth_settings = GoogleAuthSettings.from_env()
+google_oauth = create_google_oauth(auth_settings)
+google_client = google_oauth.create_client("google")
 
 app = FastAPI(
     title="Website API",
@@ -10,9 +25,39 @@ app = FastAPI(
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
 )
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=auth_settings.session_secret,
+    session_cookie="lm3alam_oauth",
+    max_age=600,
+    same_site="lax",
+    https_only=True,
+)
 
 
 @app.get("/api/health", tags=["health"])
 def health_check(db: Session = Depends(get_db)):
     db.execute(text("SELECT 1"))
     return {"status": "ok", "database": "connected"}
+
+
+@app.get("/api/auth/google/login", tags=["auth"])
+async def google_login(request: Request):
+    return await build_google_login_redirect(request, google_client, auth_settings)
+
+
+@app.get("/api/auth/google/callback", tags=["auth"])
+async def google_callback(request: Request):
+    try:
+        await validate_google_callback(request, google_client)
+    except OAuthError:
+        return RedirectResponse("/login?error=oauth", status_code=303)
+    except (GoogleIdentityError, JoseError):
+        return RedirectResponse("/login?error=identity", status_code=303)
+    finally:
+        request.session.clear()
+
+    raise HTTPException(
+        status_code=501,
+        detail="Authentication session creation is not configured",
+    )
