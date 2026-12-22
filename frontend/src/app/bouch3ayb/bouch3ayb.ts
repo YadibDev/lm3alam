@@ -1,7 +1,9 @@
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { language } from '../texts/texts';
 import { ChatPanel } from './chat-panel';
 import { Conversation } from './conversation';
 import { Model3d } from './model3d';
+import { words } from './words';
 
 interface Point {
   x: number;
@@ -12,7 +14,7 @@ const ICON = { width: 96, height: 106 };
 const PANEL = { width: 400, height: 600 };
 const EDGE = 16;
 const GAP = 12;
-const SAVED_AS = 'bouch3ayb-position';
+const SAVED_AS = 'bouch3ayb-place';
 const ARROWS: Record<string, [number, number]> = {
   ArrowLeft: [-24, 0],
   ArrowRight: [24, 0],
@@ -21,7 +23,10 @@ const ARROWS: Record<string, [number, number]> = {
 };
 const limit = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
-/** The place is kept as 0..1 across the window, so it survives a resize. */
+/**
+ * The place is kept as 0..1 across the window, so it survives a resize. x goes the way the page is
+ * read: 1 is the right in French and the left in Arabic.
+ */
 function savedPlace(): Point {
   try {
     const p = JSON.parse(localStorage.getItem(SAVED_AS) ?? '');
@@ -56,6 +61,8 @@ export class Bouch3ayb {
   /** On touch screens we do not pop up the keyboard. */
   protected touch = false;
 
+  protected readonly words = words;
+
   protected readonly dragging = signal(false);
   protected readonly hovered = signal(false);
   /** The tape comes out only while the mouse is over the icon. */
@@ -68,7 +75,7 @@ export class Bouch3ayb {
     height: Math.max(1, this.page().height - ICON.height - 2 * EDGE),
   }));
   protected readonly at = computed<Point>(() => ({
-    x: EDGE + this.place().x * this.room().width,
+    x: EDGE + this.fromLeft(this.place().x) * this.room().width,
     y: EDGE + this.place().y * this.room().height,
   }));
   protected readonly onLeft = computed(() => this.at().x + ICON.width / 2 < this.page().width / 2);
@@ -95,6 +102,11 @@ export class Bouch3ayb {
 
   constructor() {
     this.measure();
+  }
+
+  /** Turns "from the start of the line" into "from the left", and back. */
+  private fromLeft(x: number): number {
+    return language() === 'ar' ? 1 - x : x;
   }
 
   protected measure(): void {
@@ -154,7 +166,7 @@ export class Bouch3ayb {
 
   private moveTo(x: number, y: number): void {
     this.place.set({
-      x: limit((x - EDGE) / this.room().width, 0, 1),
+      x: this.fromLeft(limit((x - EDGE) / this.room().width, 0, 1)),
       y: limit((y - EDGE) / this.room().height, 0, 1),
     });
   }

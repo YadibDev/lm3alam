@@ -44,8 +44,9 @@ def language(question: str) -> Lang:
     return "da" if said & DARIJA or any(re.search(r"[379][a-z]|[a-z][379]", w) for w in said) else "fr"
 
 
-def answer(question: str, topic: str | None = None) -> dict:
-    lang = language(question)
+def answer(question: str, topic: str | None = None, site: str = "fr") -> dict:
+    # The Arabic site is all in Arabic. On the French one, somebody who writes Darija gets Darija.
+    lang = "ar" if site == "ar" else language(question)
     topic = topic if topic in TOPICS else None
     reply = {"lang": lang, "topic": topic, "source": None, "suggestions": START[lang], "refused": False}
     refusal = reply | {"text": REFUSAL[lang], "refused": True}
@@ -54,7 +55,7 @@ def answer(question: str, topic: str | None = None) -> dict:
         return reply | {
             "text": text,
             "topic": fact["id"],
-            "source": fact["title"],
+            "source": fact["title_ar"] if lang == "ar" else fact["title"],
             "suggestions": fact["suggestions"][lang],
         }
 

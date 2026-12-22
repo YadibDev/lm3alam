@@ -23,6 +23,7 @@ export interface Model {
   calmFps: number;
   size(width: number, height: number, scale: number): void;
   setSide(side: 1 | -1): void;
+  setLabel(text: string): void;
   tick(now: number): void;
   dispose(): void;
 }
@@ -460,6 +461,11 @@ export function createModel(
     calmFps: 0,
     size,
     setSide,
+    setLabel(text) {
+      if (text === label) return;
+      label = text;
+      redrawTape();
+    },
     tick,
     dispose() {
       all.delete(me);

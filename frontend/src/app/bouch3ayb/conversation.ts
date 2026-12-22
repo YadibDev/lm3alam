@@ -1,6 +1,8 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom, timeout } from 'rxjs';
+import { language } from '../texts/texts';
 import { ChatAnswer, ChatApi } from './chat-api';
+import { words } from './words';
 
 export interface Message {
   from: 'me' | 'bot';
@@ -37,7 +39,7 @@ export class Conversation {
     this.add({ from: 'me', text: question });
     try {
       const answer = await firstValueFrom(
-        this.api.ask(question, this.topic).pipe(timeout(TIMEOUT_MS)),
+        this.api.ask(question, this.topic, language()).pipe(timeout(TIMEOUT_MS)),
       );
       this.topic = answer.topic;
       this.add({ from: 'bot', text: answer.text, source: answer.source });
@@ -46,7 +48,7 @@ export class Conversation {
     } catch {
       this.add({
         from: 'bot',
-        text: 'Je n’ai pas pu répondre. Envoyez votre message encore une fois.',
+        text: words().failed,
       });
       return null;
     } finally {

@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { Conversation, MAX_LENGTH } from './conversation';
 import { Model3d } from './model3d';
+import { words } from './words';
 
 /** The chat popup: a written conversation. */
 @Component({
@@ -24,6 +25,7 @@ export class ChatPanel {
   readonly touch = input(false);
   readonly closed = output();
 
+  protected readonly words = words;
   protected readonly maxLength = MAX_LENGTH;
   private readonly log = viewChild<ElementRef<HTMLElement>>('log');
   private readonly box = viewChild<ElementRef<HTMLTextAreaElement>>('box');

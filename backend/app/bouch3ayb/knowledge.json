@@ -2,6 +2,7 @@
   {
     "id": "fuite",
     "title": "Fuite d’eau",
+    "title_ar": "تسرب الما",
     "keywords": "fuite eau coule evier lavabo tuyau goutte inondation mouille lma kaysil sayel ta7t 9atra jo3ba تسرب الماء كيسيل لافابو الما ماء سايل تحت قطرة فويت جعبة تيو",
     "answers": {
       "fr": "Fermez d’abord l’eau au compteur. Il vous faut un plombier. Le prix habituel pour une fuite est de 100 à 200 DH.",
@@ -26,6 +27,7 @@
   {
     "id": "plomberie",
     "title": "Travaux de plomberie",
+    "title_ar": "أشغال البلومبي",
     "keywords": "plombier plomberie evacuation bouchee bouche robinet toilettes wc chauffe-eau douche plombi robini mkhnou9 toilette سباك بلومبي روبيني طواليط مخنوق مخنوقة شوفو دوش قادوس",
     "answers": {
       "fr": "C’est un travail de plombier : fuite, évacuation bouchée, robinet, toilettes ou chauffe-eau électrique. Choisissez Plombier, puis votre problème.",
@@ -50,6 +52,7 @@
   {
     "id": "electricite",
     "title": "Travaux d’électricité",
+    "title_ar": "أشغال الضو",
     "keywords": "electricien electricite prise courant lumiere disjoncteur lampe panne trician triciti do dow bola كهرباء الضو تريسيان كهربائي بريز بولة ديجونكتور مقطوع",
     "answers": {
       "fr": "Il vous faut un électricien. Coupez le courant au disjoncteur et ne touchez pas aux fils.",
@@ -74,6 +77,7 @@
   {
     "id": "bois",
     "title": "Travaux de bois",
+    "title_ar": "أشغال الخشب",
     "keywords": "menuisier menuiserie bois porte fenetre placard meuble serrure nejjar bab serjem khcheb lbab نجار الباب خشب باب الخشب شرجم سرجم بلاكار ساروت قفل كيتسدش",
     "answers": {
       "fr": "Il vous faut un menuisier, par exemple pour une porte qui ferme mal. Choisissez Menuisier et montrez le problème en photo.",
@@ -98,6 +102,7 @@
   {
     "id": "gaz",
     "title": "Gaz : travaux refusés",
+    "title_ar": "الغاز: ما كنديروهش",
     "keywords": "gaz gas butane bouteille odeur lgaz bouta buta ri7a غاز البوطة الغاز بوطة ريحة بوطا",
     "danger_words": "gaz gas lgaz butane bouta buta غاز الغاز بوطة البوطة بوطا",
     "answers": {
@@ -120,6 +125,7 @@
   {
     "id": "metiers",
     "title": "Métiers disponibles",
+    "title_ar": "الحرف الموجودة",
     "keywords": "metier metiers maalem maalems service services proposez disponible mecanicien voiture agadir ville zone quartier lm3alem lm3allem m3alem 3andkom tomobil mdina معلم اكادير المعلمين حرفة حرف خدمات عندكم متوفر ميكانيسيان طوموبيل أكادير مدينة",
     "answers": {
       "fr": "À Agadir, vous trouvez des plombiers, des électriciens et des menuisiers. Les mécaniciens arrivent bientôt.",
@@ -144,6 +150,7 @@
   {
     "id": "marche",
     "title": "Comment ça marche",
+    "title_ar": "كيفاش خدام الموقع",
     "keywords": "marche fonctionne application appli projet idee site lm3alam principe etapes khddama katkhdem fikra machrou3 التطبيق كيفاش خدام كيخدم الفكرة مشروع خدامة ابليكاسيون",
     "answers": {
       "fr": "Vous dites votre problème et votre prix. Les maalems proches envoient leurs offres. Vous comparez, puis vous choisissez.",
@@ -168,6 +175,7 @@
   {
     "id": "demande",
     "title": "Envoyer une demande",
+    "title_ar": "صيفط طلب",
     "keywords": "demande envoyer creer nouveau travail photo vocal message adresse talab nsift siftoh sift tsswira الطلب نصيفط طلب صيفط نطلب نرسل تصويرة عنوان",
     "answers": {
       "fr": "Choisissez le métier et le problème, puis ajoutez une photo ou un message vocal. Indiquez l’adresse et votre prix, et envoyez. C’est toujours vous qui envoyez la demande.",
@@ -192,6 +200,7 @@
   {
     "id": "prix",
     "title": "Proposer un prix",
+    "title_ar": "اقترح ثمن",
     "keywords": "prix tarif payer cout coute connais taman bch7al ch7al flous ma3reftch cher ghali ثمن بشحال الثمن شحال فلوس غالي عرفتش تمن الثمان",
     "answers": {
       "fr": "C’est vous qui proposez un prix, et les maalems répondent avec le leur. Si vous ne le connaissez pas, choisissez « Je ne connais pas le prix ». Pour une fuite, c’est d’habitude 100 à 200 DH.",
@@ -216,6 +225,7 @@
   {
     "id": "visite",
     "title": "Visite et prix final",
+    "title_ar": "الزيارة والثمن النهائي",
     "keywords": "visite final finale changer change accepter refuser refuse accord kaytbeddel ytbeddel n9bel nrfed akhir زيارة الزيارة فيزيت كيتبدل يتبدل نقبل نرفض نهائي الأخير",
     "answers": {
       "fr": "Certains maalems proposent d’abord une visite, par exemple à 50 DH. Après, ils envoient un prix final. Vous acceptez, ou vous refusez et payez seulement la visite. Pas de travail sans votre accord.",
@@ -240,6 +250,7 @@
   {
     "id": "offres",
     "title": "Comparer les offres",
+    "title_ar": "قارن العروض",
     "keywords": "offre offres comparer choisir choix difference pieces fixe trier nkhtar n9aren lfer9 عروض نختار العرض العروض عرض نقارن الفرق أحسن",
     "answers": {
       "fr": "Regardez le prix, l’heure d’arrivée et la note. Vérifiez aussi si les pièces sont comprises et si le prix est fixe ou seulement pour la visite.",
@@ -264,6 +275,7 @@
   {
     "id": "delai",
     "title": "Temps pour choisir et arrivée",
+    "title_ar": "وقت الاختيار والوصول",
     "keywords": "temps minutes choisir nkhtar attendre attente delai arrive arrivee rapide vite urgent urgence lwe9t we9t ntsenna wasel dghya zerban الوقت وقت دقيقة نتسنى يوصل دغيا زربان مستعجل نختار",
     "answers": {
       "fr": "Vous avez 30 minutes pour choisir une offre. Chaque maalem indique son temps d’arrivée : 10, 15, 30 ou 45 minutes.",
@@ -288,6 +300,7 @@
   {
     "id": "annuler",
     "title": "Modifier ou annuler",
+    "title_ar": "بدل ولا لغي الطلب",
     "keywords": "annuler annulation supprimer modifier corriger nannuler nlghi nbeddel الغاء نلغي إلغاء نبدل نحيد نمسح",
     "answers": {
       "fr": "Dans Mes travaux, ouvrez votre demande. Vous pouvez la modifier ou choisir « Annuler ma demande ».",
@@ -309,6 +322,7 @@
   {
     "id": "confiance",
     "title": "Maalems vérifiés",
+    "title_ar": "معلمين موثوقين",
     "keywords": "verifie verifies verification confiance securite identite carte avis serieux arnaque mverifyin ti9a ntiyye9 mouta2akkid ثقة موثوقين تيقة نتيق مضمون لاكارط هوية نصاب",
     "answers": {
       "fr": "Oui. Notre équipe rencontre chaque maalem et vérifie sa carte d’identité. Vous voyez aussi sa note, ses avis et ses travaux faits.",
@@ -333,6 +347,7 @@
   {
     "id": "paiement",
     "title": "Payer et noter",
+    "title_ar": "الخلاص والتقييم",
     "keywords": "paiement payer paye especes cash carte bancaire terminer termine fin note noter etoiles nkhelles khlas n3ti cach خلاص نخلص كاش الدفع نقطة النقطة نعطي ساليت تسالي",
     "answers": {
       "fr": "À la fin du travail, vous payez le maalem en espèces, au prix que vous avez accepté. Ensuite vous confirmez le prix et vous donnez une note.",
@@ -354,6 +369,7 @@
   {
     "id": "devenir",
     "title": "Devenir maalem",
+    "title_ar": "ولي معلم",
     "keywords": "devenir inscription inscrire rejoindre travailler artisan recevoir nwelli ntsejjel nkhdem m3akom gains نتسجل نخدم نولي معاكم حرفي تسجيل",
     "answers": {
       "fr": "Choisissez « Devenir maalem », puis votre métier, votre lieu et votre prénom. Nous vous rencontrons et regardons votre carte d’identité, sans la garder. Vous recevez les travaux à moins de 10 km.",
@@ -375,6 +391,7 @@
   {
     "id": "connexion",
     "title": "Connexion",
+    "title_ar": "الدخول",
     "keywords": "connecter connexion compte code whatsapp sms numero telephone mot passe ndkhel nemra رقم الكود ندخل النمرة واتساب تيليفون كونط حساب",
     "answers": {
       "fr": "Entrez votre prénom et votre numéro. Vous recevez un code à 6 chiffres sur WhatsApp, ou par SMS si vous n’avez pas WhatsApp.",
@@ -396,6 +413,7 @@
   {
     "id": "aide",
     "title": "Problème avec un travail",
+    "title_ar": "مشكل مع خدمة",
     "keywords": "probleme aide maalem lmaalem equipe appeler contacter signaler plainte retard mochkil 3awnouni n3yet مشكل مشكلة عاونوني نعيط الفريق شكاية المعلم معطل",
     "answers": {
       "fr": "Pendant un travail, choisissez « Problème » sur la page du travail. Vous pouvez aussi appeler l’équipe depuis votre compte. Si c’est une panne chez vous, dites-moi laquelle : eau, électricité ou bois.",
@@ -417,6 +435,7 @@
   {
     "id": "bouch3ayb",
     "title": "Qui est Bouch3ayb",
+    "title_ar": "شكون هو بوشعيب",
     "keywords": "bouch3ayb bouchaib qui robot assistant humain nta chkoun smiytek شكون بوشعيب نتا سميتك روبو",
     "answers": {
       "fr": "Je suis Bouch3ayb, l’assistant automatique de maalem. Je vous aide à trouver le bon maalem et à comprendre les prix et les offres.",

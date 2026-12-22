@@ -31,7 +31,7 @@ describe('Conversation', () => {
       const sent = chat.send('il y a une fuite');
       const call = http.expectOne('/api/chat');
       expect(call.request.method).toBe('POST');
-      expect(call.request.body).toEqual({ question: 'il y a une fuite', topic: null });
+      expect(call.request.body).toEqual({ question: 'il y a une fuite', topic: null, site: 'fr' });
       call.flush(FUITE);
       expect(await sent).toEqual(FUITE);
       expect(chat.messages()).toEqual([
