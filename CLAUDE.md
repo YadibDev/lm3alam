@@ -1,6 +1,6 @@
 # maalem
 
-A website to find a repair person (a "maalem") in Agadir: the user says the problem and the price,
+A website to find a repair person (a "maalem") in Morocco: the user says the problem and the price,
 nearby maalems send offers, the user chooses one. Four people build it in parts.
 
 **For the user part, read `docs/user-part.md`** (the spec), then `docs/user-part-progress.md`

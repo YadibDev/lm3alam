@@ -13,6 +13,7 @@ Spec: `docs/user-part.md`. Stand-ins: `docs/stand-ins.md`. Branch: `user-part` (
 | 5. Problem table and rules 14–18 | done |
 | Arabic pages (right to left) | done, texts to check by an Arabic speaker |
 | Bouch3ayb links | hidden for now (asked on 22 December 2026) |
+| All of Morocco, no hay list, big map | done (asked on 22 December 2026) |
 | 6. Join the parts | waiting: replace the stand-ins when persons 1, 2 and 4 are ready |
 
 **Next:** step 6, one stand-in at a time (`docs/stand-ins.md`). Before that, the open questions below.
@@ -31,7 +32,12 @@ Spec: `docs/user-part.md`. Stand-ins: `docs/stand-ins.md`. Branch: `user-part` (
 - **Arabic** (`texts/ar.ts`, same keys as `texts/fr.ts`): pages read their texts through `texts/texts.ts`, which follows
   the chosen language. The switch is on the home page ("العربية" / "Français"); `/ar` and `/fr` also choose it.
   In Arabic the page turns right to left (`<html lang="ar" dir="rtl">`), arrows turn round, and the server sends the
-  Arabic names of trades, problems and hays (`name_ar`, `area_name_ar`; migration `user_part_0002`).
+  Arabic names of trades, problems and towns (`name_ar`, `area_name_ar`; migration `user_part_0002`).
+- **All of Morocco** (22 December 2026): a job can be anywhere in Morocco, the Sahara included (rule 6 is now the
+  outline `MOROCCO_OUTLINE` in `geo.py`). There is no list of hays: the user places the house on a big map
+  (from all of Morocco, each touch comes closer: the town, then the street; the keyboard works too), and the server
+  names the place by the nearest of 88 towns (`CITIES`). `GET /api/v1/places` gives the towns and the outline to
+  the website; `GET /trades` has no `areas` any more. A job still goes to the maalems within 10 km.
 - **Tests**: see below.
 
 ## How to try it
@@ -70,13 +76,14 @@ cd backend
 
 ## What was tested
 
-- **Server, real PostgreSQL:** `cd backend && .venv/bin/python -m pytest tests/user_part -q` → 77 tests, a test per
+- **Server, real PostgreSQL:** `cd backend && .venv/bin/python -m pytest tests/user_part -q` → 79 tests, a test per
   rule with the bad cases (second open job, wrong price, price changed, offer gone, two accepts at the same time,
   limits of photos/voice/price changes, cancel rules, late and send again, maalem cancels, expiry, confirm, rating window,
-  same press twice, the Arabic names in jobs, lists and offers).
+  same press twice, the Arabic names in jobs, lists and offers, the place in Morocco: Las Palmas, Tindouf, Tarifa and
+  Paris refused, Casablanca to Dakhla named by their town, far maalems not told).
 - **Small unit tests:** `cd frontend && node --test "src/**/*.spec.ts"` → 23 tests (order of offers, numbers, places;
   the Arabic texts have exactly the French keys, no French word left, the Arabic plural forms, Moroccan month names).
-- **Browser, Playwright, phone screen 390×844:** `cd frontend && npx playwright test -c e2e/user-part` → 22 tests:
+- **Browser, Playwright, phone screen 390×844:** `cd frontend && npx playwright test -c e2e/user-part` → 25 tests:
   - the whole path: home → Plombier → Fuite d'eau → photo → voice message → 170 DH with the keyboard → login keeps
     the draft → sent → reload keeps price and time → 3 offers without reload → accept Said → final price 250 → accept →
     finish → 250 DH → 5 stars → closed;
@@ -86,18 +93,21 @@ cd backend
     offer taken, new offers at the bottom and sorting only on press, price changed before "Accepter", maalem late →
     send again, maalem cancels → open again 30 minutes, expired → send again, cancel with a reason, connection lost and back,
     a page that cannot load and a page that does not exist;
-  - every page at 390×844 and 1440×900, in French and in Arabic: picture saved in `frontend/e2e/user-part/screens/`
+  - every page (and the place window) at 390×844 and 1440×900, in French and in Arabic: picture saved in `frontend/e2e/user-part/screens/`
     (`mobile`, `desktop`, `ar-mobile`, `ar-desktop`), no sideways scrolling at 360 px, every field has a label,
     the Tab key reaches every button and link, and in Arabic no French word left (texts, screen-reader names, tab title);
   - Arabic: the switch and `/ar` `/fr` (kept after a reload), a whole job in Arabic (the price tape stays left to
-    right with the keyboard too), and a cancel reason chosen in Arabic reaches the server in French.
+    right with the keyboard too), and a cancel reason chosen in Arabic reaches the server in French;
+  - the place: a big map and no list in the window, a touch moves the house; with no position, the map of Morocco
+    (each touch comes closer) and the server names the town (Casablanca); in Madrid "hors du Maroc"; with the
+    keyboard: Enter places the house, − and the arrows move the map, a point outside Morocco is refused.
 - **Compared with the design** (pictures side by side) for home, new job, sent, offers arrived, offers, on the way,
   final price and finish, on phone and computer. Differences left: only test data (the photo of the leak, the
   "carte d'identité" box, review dates).
 - **Arabic, looked at page by page** on a phone and a computer: home, send a job, the place window, sent, change the
   price, offers with the maalem panel, on the way, cancel with a reason, final price, finish and rating, closed,
   cancelled, login and the "Bientôt" pages.
-- `npx ng build` ends without warnings (first load 82 kB compressed).
+- `npx ng build` ends without warnings (first load 88 kB compressed).
 
 ## Not tested (honest list)
 
@@ -106,6 +116,8 @@ cd backend
 - The Arabic texts were not read by an Arabic speaker, and no screen reader was tried in Arabic (TalkBack, VoiceOver).
 - The real login, the real maalem side and live messages: stand-ins only.
 - `make up` with the production build behind Nginx: the website was tested with `ng serve`.
+- The outline of Morocco and the 88 town centres were checked by eye on the OpenStreetMap map and with lists of
+  places (42 border and coast places inside, 26 places of the neighbours outside), not with official data.
 - The 5-minute timers with real waiting: the tests move the time in the database (`fake_maalem.py age/late/expire`).
 
 ## Choices made (small technical ones)
@@ -114,7 +126,14 @@ cd backend
   `frontend/src/app/user/`, `frontend/src/app/base/`, `backend/` (the spec says `web/src/...` and `server/`); routes are under `/api/v1`.
 - Icons: a small `Icon` component with the Lucide shapes (ISC licence) instead of the whole Lucide package
   (the package made the first load 20 MB in development).
-- No PostGIS (not in the repo's database image): a PostgreSQL `point` and a SQL function `km_between` (enough for one city).
+- No PostGIS (not in the repo's database image): a PostgreSQL `point` and a SQL function `km_between`. Enough for
+  now; with many thousands of maalems, filter by a box around the house first, or add PostGIS.
+- All of Morocco without an outside service: the outline is drawn by hand in `geo.py` (a little wide, so no border
+  or coast town is left out) and a place is named by the nearest of 88 towns, so no address is sent to a
+  geocoding company. The server names the place itself; the website gets the same towns and outline from
+  `GET /places`, so both say the same.
+- The map with no house shows all of Morocco; a touch places the house and, while the map is far, comes 4 steps
+  closer (country → town → street). Double touch does not zoom (the touch already does).
 - The job draft is in `frontend/src/app/base/jobDraft.ts` (`JobDraft` type, kept in the browser for the login).
 - The route on the map is a straight line from the maalem to the house (no road routing).
 - Offers order: first list sorted by "Arrivée"; new offers go at the bottom; the list moves only when a sort button is pressed.
@@ -135,11 +154,13 @@ Playwright), `frontend/angular.json` (proxy for `ng serve`, Leaflet allowed), `f
 
 ## Open questions
 
-1. The full list of hays with checked coordinates (now 3 approximate ones).
+1. Places are named by the nearest of 88 towns, not by hay. Is the town enough for the maalems, or do we want
+   neighbourhood names later? The town centres and the outline of Morocco are approximate: check them with real data.
+   The home page counts the free maalems of all of Morocco; the send button counts those within 10 km.
 2. Real usual prices per problem (now only "Fuite d'eau", 100–200 DH, as a test value).
 3. The values of `maalems.status` used by person 2: the user part counts a maalem as free when `status = 'approved'`, `available_until` is in the future and he has no active job.
 4. Arabic: an Arabic speaker should read `frontend/src/app/texts/ar.ts`, the problem names (migration `user_part_0002`)
-   and the hays (`geo.py`). Should the website choose Arabic by itself when the phone is in Arabic? Should cancel
+   and the towns (`geo.py`). Should the website choose Arabic by itself when the phone is in Arabic? Should cancel
    reasons be stored as codes instead of French sentences?
 5. Where the "carte d'identité vérifiée" date of a maalem comes from (person 1 or 2?).
 6. Photos and voice messages in production: they are files in `MEDIA_DIR`; a Docker volume is needed.

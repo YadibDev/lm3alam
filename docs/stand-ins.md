@@ -54,5 +54,7 @@ revert the commit "User part website: hide Bouch3ayb for now" (`git log --grep B
 ## Data the team must still give
 
 - **Usual prices:** only "Fuite d'eau" has 100 to 200 DH, as a test value (`user_part_0001_tables.py`). The others are empty, so no "usual price" is shown for them.
-- **Hays:** 3 approximate hays (`backend/app/user_part/geo.py`, `AREAS`). The full list with checked coordinates is needed.
+- **Towns and the outline of Morocco** (`backend/app/user_part/geo.py`): 88 towns with approximate centres (`CITIES`)
+  name the places, and a hand-drawn outline (`MOROCCO_OUTLINE`, a little wide on purpose) says what is in Morocco.
+  Both should be checked with real data before the launch. There are no hays any more.
 - **"Carte d'identité vérifiée"** box of the computer offers page: no data for it yet, so it is not shown.

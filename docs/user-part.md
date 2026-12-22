@@ -6,7 +6,7 @@ Read this whole file first. Then do **step 0 only** and wait for my answer.
 
 ## 1. The project in short
 
-- maalem is a website for Agadir, Morocco. It works like inDrive, but for repairs. The user shows a problem and says a price. Maalems nearby (plumber, electrician, carpenter, later mechanic) accept it or send another price, and the user chooses one.
+- maalem is a website for all of Morocco (until 22 December 2026: Agadir only). It works like inDrive, but for repairs. The user shows a problem and says a price. Maalems nearby (plumber, electrician, carpenter, later mechanic) accept it or send another price, and the user chooses one.
 - A maalem can also offer a **visit price**, for example 50 DH. He looks at the problem first, then he sends the final price.
 - No work starts before the user accepts the price in the app. Payment is in cash. Both sides rate each other.
 - Phone first. The same pages must also work on a computer.
@@ -66,7 +66,7 @@ In the header, “Mes travaux” leads to the newest active job, or to `/account
 ### Home, `/`
 Design: `home`
 
-- Show the trades from the server with the number of maalems available now. A closed trade has a dashed border and “Bientôt à Agadir”, and cannot be pressed.
+- Show the trades from the server with the number of maalems available now. A closed trade has a dashed border and “Bientôt disponible”, and cannot be pressed.
 - If the user has an active job, show the blue bar from `sent-offers-arrived` at the top. It leads to that job, and its words fit the status.
 - Links to other parts: Se connecter, Vous êtes maalem ?. (“Demandez à Bouch3ayb” is hidden for now.)
 
@@ -76,7 +76,7 @@ Design: `new-job-problem` and `new-job-price` on a phone (two steps), `new-job` 
 - **Problem:** the list for this trade comes from the server. For “Autre problème”, show a text field “Décrivez le problème” (required, 300 characters). This field is not in the design, so keep it simple.
 - **Photos:** up to 3. Before sending, make them smaller in the browser (longest side 1600 px, JPEG).
 - **Voice message:** one, up to 60 seconds. The user can record, listen and delete. Accept webm and mp4, because browsers record different types.
-- **Place:** a map with a pin. Start from the phone's position if the user allows it. If not, the user chooses a hay from a list. “Changer” opens that list and lets the user move the pin. Start with Hay Mohammadi, Dakhla and Salam, and ask me for the full list. Use Leaflet with OpenStreetMap (keep its credit line) in one component, so we can change the map later. Add one optional field “Rue, immeuble, étage” (`address_note`). It is not in the design, and the maalem sees it only after he is chosen.
+- **Place:** a map with a pin. Start from the phone's position if the user allows it. If not, the user places the house on a big map of all of Morocco (“Choisir sur la carte”): a touch puts the house there and, while the map is far, comes closer (the town, then the street); the keyboard works too. “Changer” opens the same map. There is no list of hays any more (changed on 22 December 2026). The place is named by the nearest town of a list (`CITIES` in `backend/app/user_part/geo.py`). Use Leaflet with OpenStreetMap (keep its credit line) in one component, so we can change the map later. Add one optional field “Rue, immeuble, étage” (`address_note`). It is not in the design, and the maalem sees it only after he is chosen.
 - **Price:** the tape starts in the middle of the usual price, or at 100 DH when there is no usual price. “Je ne connais pas le prix” sends no price (design: `new-job-price-unknown`).
 - **Button:** “Envoyer à 12 plombiers”, with the real number and the right trade. With 0 maalems, write “Envoyer ma demande”.
 - **No account before this button.** If the user is signed out, keep the draft, go to `/login?next=...`, and send the job after the login without asking anything again. The photos and the voice message wait in the browser: upload them after the login, just before you send the job.
@@ -199,9 +199,11 @@ To send a job:
 ```json
 {
   "trade_id": "plumber", "problem_type_id": "leak", "description": "", "media_ids": [31],
-  "area_name": "Hay Mohammadi", "lat": 30.42, "lng": -9.59, "address_note": "", "customer_price": 150
+  "lat": 30.42, "lng": -9.59, "address_note": "", "customer_price": 150
 }
 ```
+
+The server names the place (`area_name`) by the nearest town of its list; an `area_name` in the body is not used.
 
 A job and an offer look like this. Keep these names, because the others use them too.
 
@@ -210,7 +212,7 @@ A job and an offer look like this. Keep these names, because the others use them
   "id": 12, "status": "arrived",
   "trade": {"id": "plumber", "name": "Plombier"},
   "problem": {"id": "leak", "name": "Fuite d’eau"},
-  "description": "", "area_name": "Hay Mohammadi", "lat": 30.42, "lng": -9.59,
+  "description": "", "area_name": "Agadir", "lat": 30.42, "lng": -9.59,
   "media": [{"id": 31, "kind": "photo", "url": "/v1/media/31"}],
   "customer_price": 150, "price_changes_left": 3, "maalems_told": 12, "offers_count": 0,
   "expires_at": "2026-12-22T14:30:00Z", "arrives_at": "2026-12-22T14:20:00Z",
@@ -223,7 +225,7 @@ A job and an offer look like this. Keep these names, because the others use them
 ```json
 {
   "id": 88, "kind": "visit", "amount": 50, "parts_included": false, "eta_minutes": 15, "note": "",
-  "maalem": {"id": 2, "name": "Said", "photo_url": null, "area_name": "Hay Mohammadi", "rating": 4.8, "ratings_count": 41, "jobs_done": 57}
+  "maalem": {"id": 2, "name": "Said", "photo_url": null, "area_name": "Agadir", "rating": 4.8, "ratings_count": 41, "jobs_done": 57}
 }
 ```
 
@@ -232,8 +234,8 @@ When a rule says no, answer with status 409 and a short code: `{"error": "offer_
 | Code | Sentence |
 |---|---|
 | `job_already_open` | Vous avez déjà une demande ouverte. |
-| `trade_closed` | Ce métier n’est pas encore ouvert à Agadir. |
-| `outside_area` | Pour le moment, nous travaillons seulement à Agadir. |
+| `trade_closed` | Ce métier n’est pas encore ouvert. |
+| `outside_area` | Pour le moment, nous travaillons seulement au Maroc. |
 | `offer_gone` | Cette offre n’est plus disponible. Choisissez-en une autre. |
 | `price_changed` | Le prix a changé. Regardez le nouveau prix avant d’accepter. |
 | `job_gone` | Votre demande n’est plus ouverte. |
@@ -254,7 +256,7 @@ Never trust the website for these. Keep the numbers in the settings, because we 
 **Sending**
 
 5. One open job per user. It stays open 30 minutes, then it becomes `expired`. A small task on the server checks this every minute, and every request also checks `expires_at`.
-6. The user's price is empty, or from 20 to 1,000 DH. The place is within 20 km of the centre of Agadir (30.42, -9.59).
+6. The user's price is empty, or from 20 to 1,000 DH. The place is in Morocco, the Sahara included (`MOROCCO_OUTLINE` in `geo.py`; until 22 December 2026: within 20 km of Agadir).
 7. The job goes to the 20 nearest approved maalems within 10 km who do this trade, are switched on and have no active job. `maalems_told` is that number.
 8. The user can change the price 3 times while the job is open.
 
@@ -313,7 +315,7 @@ Give each stand-in a clear name and list them in `docs/stand-ins.md`, so we can 
 ## 10. What the others need from me
 
 - **Person 1:** the login page goes back to `next` when it is done, and shows a short summary of the job draft.
-- **Person 2:** the names in sections 6 and 7. Before he is chosen, a maalem gets the hay and a rounded distance, never the exact point. An offer with the status `cancelled` means that this maalem cannot offer on the same job again.
+- **Person 2:** the names in sections 6 and 7. Before he is chosen, a maalem gets the town (`area_name`) and a rounded distance, never the exact point. An offer with the status `cancelled` means that this maalem cannot offer on the same job again.
 - **Person 4:** Bouch3ayb fills in the same job draft as my form. Then the user checks it on my page and sends it.
 
 ```ts
