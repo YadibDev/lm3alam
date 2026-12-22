@@ -2,6 +2,7 @@ from fastapi import Depends, FastAPI
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.bouch3ayb.router import router as bouch3ayb_router
 from app.database import get_db
 
 app = FastAPI(
@@ -10,6 +11,7 @@ app = FastAPI(
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
 )
+app.include_router(bouch3ayb_router)
 
 
 @app.get("/api/health", tags=["health"])

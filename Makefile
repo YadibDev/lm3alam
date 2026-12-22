@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 .PHONY: help setup build up down restart ps logs logs-backend logs-db logs-nginx \
-        shell-backend shell-db test-api migrate migration ssl-dev up-prod down-prod logs-prod clean
+        shell-backend shell-db test test-level test-front exam exam-ai test-api migrate migration ssl-dev up-prod down-prod logs-prod clean
 
 COMPOSE := docker compose
 
@@ -46,6 +46,25 @@ shell-backend: ## Open a shell in the backend container
 
 shell-db: ## Open PostgreSQL interactive terminal (psql)
 	$(COMPOSE) exec db sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
+
+TEST_RUN := $(COMPOSE) run --rm --no-deps backend sh -c
+
+test: ## Run all backend tests
+	@$(TEST_RUN) "pip install -q --root-user-action=ignore -r requirements-dev.txt && pytest -p no:cacheprovider"
+
+test-level: ## Run one test level (usage: make test-level level=easy|medium|hard)
+	@test -n "$(level)" || (echo 'Usage: make test-level level=easy'; exit 1)
+	@$(TEST_RUN) "pip install -q --root-user-action=ignore -r requirements-dev.txt && pytest -p no:cacheprovider -m $(level)"
+
+test-front: ## Run all Angular tests (first run installs the packages)
+	@docker run --rm -u $$(id -u):$$(id -g) -e HOME=/tmp -e CI=1 -v "$(CURDIR)/frontend":/app -w /app node:22-alpine \
+		sh -c "[ -d node_modules/vitest ] || npm ci --no-audit --no-fund; npx ng test --no-watch --no-progress"
+
+exam: ## Score Bouch3ayb on 30 questions it was not tuned on
+	@$(TEST_RUN) "python evals/chat_exam.py"
+
+exam-ai: ## Same 30 questions with Gemini (2 minutes, uses free Gemini calls)
+	@$(TEST_RUN) "python evals/chat_exam.py --ai"
 
 test-api: ## Check the API and database health through local HTTPS
 	@curl --insecure --fail --show-error https://localhost:$${HTTPS_PORT:-8443}/api/health
