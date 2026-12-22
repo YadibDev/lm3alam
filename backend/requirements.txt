@@ -3,3 +3,6 @@ uvicorn[standard]>=0.34,<1.0
 SQLAlchemy>=2.0,<3.0
 psycopg[binary]>=3.2,<4.0
 alembic>=1.14,<2.0
+# user part: photos, uploads
+pillow>=11.0,<14.0
+python-multipart>=0.0.18,<1.0

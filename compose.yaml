@@ -22,6 +22,9 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
+      # dev: the stand-in login of the user part works (docs/stand-ins.md). Never in production.
+      APP_ENV: ${APP_ENV:-dev}
+      MEDIA_DIR: ${MEDIA_DIR:-var/media}
     depends_on:
       db:
         condition: service_healthy

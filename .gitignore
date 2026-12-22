@@ -13,3 +13,8 @@ dist/
 nginx/certs/
 certs/
 .env.production
+
+# User part: photos and voice messages saved in development, browser test output
+backend/var/
+frontend/test-results/
+frontend/playwright-report/
