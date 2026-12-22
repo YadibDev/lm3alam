@@ -3,7 +3,7 @@
 import pytest
 
 from app.user_part import auth
-from app.user_part.geo import LatLng
+from app.user_part.geo import LatLng, area_name_ar
 from app.user_part.settings import settings
 
 from .helpers import HOME, headers, make_maalem, make_offer, make_user, send_job, set_status
@@ -31,7 +31,24 @@ def test_trades_need_no_login_and_have_the_first_content(client):
     assert (leak["usual_price_low"], leak["usual_price_high"]) == (100, 200)
     assert plumber["problems"][1]["usual_price_low"] is None  # no usual price yet
     assert [p["needs_description"] for p in plumber["problems"]] == [False, False, False, False, True]
-    assert {a["name"] for a in payload["areas"]} >= {"Hay Mohammadi", "Dakhla", "Salam"}
+    assert "areas" not in payload  # the towns are in GET /places
+
+
+def test_places_gives_the_towns_and_the_outline_of_morocco(client):
+    response = client.get("/api/v1/places")
+    assert response.status_code == 200
+    assert "max-age" in response.headers["cache-control"]
+    places = response.json()
+    names = {c["name"]: c["name_ar"] for c in places["cities"]}
+    assert (names["Agadir"], names["Casablanca"], names["Dakhla"], names["Oujda"]) == (
+        "أكادير",
+        "الدار البيضاء",
+        "الداخلة",
+        "وجدة",
+    )
+    assert len(names) == len(places["cities"])  # no town twice
+    assert len(places["outline"]) > 20
+    assert all(len(point) == 2 for point in places["outline"])
 
 
 def test_available_count_only_counts_maalems_who_can_work_now(client):
@@ -101,7 +118,6 @@ def test_arabic_names_are_in_standard_arabic(client):
     assert {names[f"{t}_other"] for t in ("plumber", "electrician", "carpenter", "mechanic")} == {"مشكلة أخرى"}
     darija = ("كيطيح", "كيسخن", "ما كتخدمش", "مشكل آخر")
     assert not [n for n in names.values() if any(word in n for word in darija)]
-    assert {a["name"]: a["name_ar"] for a in payload["areas"]}["Dakhla"] == "الداخلة"
 
 
 def test_jobs_and_offers_carry_the_arabic_names(client):
@@ -109,20 +125,21 @@ def test_jobs_and_offers_carry_the_arabic_names(client):
     job = send_job(client, customer)
     assert job["trade"] == {"id": "plumber", "name": "Plombier", "name_ar": "سبّاك"}
     assert job["problem"] == {"id": "leak", "name": "Fuite d’eau", "name_ar": "تسرّب الماء"}
-    assert (job["area_name"], job["area_name_ar"]) == ("Hay Mohammadi", "الحي المحمدي")
+    assert (job["area_name"], job["area_name_ar"]) == ("Agadir", "أكادير")
 
     listed = client.get("/api/v1/jobs", headers=headers(customer)).json()
     item = listed[0] if isinstance(listed, list) else listed["jobs"][0]
     assert item["problem"]["name_ar"] == "تسرّب الماء"
-    assert item["area_name_ar"] == "الحي المحمدي"
+    assert item["area_name_ar"] == "أكادير"
 
     said = make_maalem("Said")
     make_offer(job["id"], said)
     card = client.get(f"/api/v1/jobs/{job['id']}/offers", headers=headers(customer)).json()[0]["maalem"]
-    assert (card["area_name"], card["area_name_ar"]) == ("Hay Mohammadi", "الحي المحمدي")
+    assert (card["area_name"], card["area_name_ar"]) == ("Agadir", "أكادير")
 
 
-def test_a_hay_outside_the_list_keeps_its_name_in_arabic(client):
+def test_the_server_names_the_place_from_its_point(client):
     customer = make_user()
-    job = send_job(client, customer, area_name="Tikiouine")
-    assert job["area_name_ar"] == "Tikiouine"
+    job = send_job(client, customer, area_name="Tikiouine")  # the name the website sends is not used
+    assert (job["area_name"], job["area_name_ar"]) == ("Agadir", "أكادير")
+    assert area_name_ar("Hay Mohammadi") == "Hay Mohammadi"  # an older name keeps its letters

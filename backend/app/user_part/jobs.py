@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from .errors import RuleError, not_found
 from .events import add_event, last_event
-from .geo import LatLng, km_between
+from .geo import LatLng, in_morocco, nearest_area_name
 from .media import attach_media, copy_media
 from .models import Job, JobEvent, ProblemType, Trade
 from .others import User, get_user, maalems_for_job
@@ -100,8 +100,7 @@ def check_price(price: int | None) -> None:
 
 
 def check_place(point: LatLng) -> None:
-    centre = LatLng(settings.area_lat, settings.area_lng)
-    if km_between(point, centre) > settings.area_radius_km:
+    if not in_morocco(point):
         raise RuleError("outside_area")
 
 
@@ -152,7 +151,7 @@ def create_job(db: Session, user: User, body, client_key: str | None = None) -> 
         trade_id=trade.id,
         problem_type_id=problem.id,
         description=description,
-        area_name=body.area_name.strip(),
+        area_name=nearest_area_name(point),  # the server names the place, from the point
         point=point,
         address_note=body.address_note.strip(),
         status="open",

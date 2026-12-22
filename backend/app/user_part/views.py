@@ -21,7 +21,7 @@ from .others import (
     sent_offers,
 )
 from .settings import settings
-from .geo import AREAS, area_name_ar
+from .geo import area_name_ar
 
 WITH_MAALEM = ("assigned", "arrived", "working", "finished", "closed")
 
@@ -56,7 +56,6 @@ def trades_json(db: Session, counts: dict[str, int]) -> dict:
             }
             for t in trades
         ],
-        "areas": AREAS,
         "rules": {
             "price_min": settings.price_min,
             "price_max": settings.price_max,

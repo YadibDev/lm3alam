@@ -123,7 +123,7 @@ def maalems_for_job(
 
 
 def maalem_cards(db: Session, maalem_ids: list[int]) -> dict[int, dict]:
-    """Public facts about maalems: name, photo, hay, rating, jobs done. Never the phone."""
+    """Public facts about maalems: name, photo, town, rating, jobs done. Never the phone."""
     if not maalem_ids:
         return {}
     rows = db.execute(

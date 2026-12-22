@@ -10,7 +10,7 @@ from sqlalchemy import text
 from app.database import SessionLocal
 from app.user_part.geo import LatLng
 
-HOME = LatLng(30.4116, -9.5640)  # Hay Mohammadi
+HOME = LatLng(30.4116, -9.5640)  # Hay Mohammadi, Agadir
 _phones = itertools.count(1)
 
 
@@ -73,7 +73,6 @@ def job_body(**changes) -> dict:
         "problem_type_id": "leak",
         "description": "",
         "media_ids": [],
-        "area_name": "Hay Mohammadi",
         "lat": HOME.lat,
         "lng": HOME.lng,
         "address_note": "Rue 12, 2e étage",

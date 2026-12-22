@@ -97,14 +97,33 @@ def test_rule_6_price_must_be_empty_or_between_20_and_1000(client):
     assert send_job(client, customer, customer_price=20)["customer_price"] == 20
 
 
-def test_rule_6_place_must_be_near_agadir(client):
+def test_rule_6_place_must_be_in_morocco(client):
     customer = make_user()
-    marrakech = job_body(lat=31.63, lng=-8.0, area_name="Marrakech")
-    response = client.post("/api/v1/jobs", json=marrakech, headers=headers(customer))
-    assert response.status_code == 409
-    assert response.json() == {"error": "outside_area"}
-    inezgane = job_body(lat=30.355, lng=-9.536)  # about 9 km away: fine
-    assert client.post("/api/v1/jobs", json=inezgane, headers=headers(customer)).status_code == 201
+    abroad = {"Las Palmas": (28.10, -15.42), "Tindouf": (27.67, -8.15), "Tarifa": (36.01, -5.60), "Paris": (48.86, 2.35)}
+    for name, (lat, lng) in abroad.items():
+        response = client.post("/api/v1/jobs", json=job_body(lat=lat, lng=lng), headers=headers(customer))
+        assert response.status_code == 409, name
+        assert response.json() == {"error": "outside_area"}
+
+    # Anywhere in Morocco, the Sahara too; the place gets the name of the nearest town
+    towns = {
+        "Casablanca": (33.589, -7.62),
+        "Marrakech": (31.63, -8.0),
+        "Oujda": (34.68, -1.9),
+        "Tanger": (35.77, -5.8),
+        "Laâyoune": (27.15, -13.2),
+        "Dakhla": (23.71, -15.93),
+    }
+    for town, (lat, lng) in towns.items():
+        job = send_job(client, make_user(), lat=lat, lng=lng)
+        assert job["area_name"] == town
+
+
+def test_rule_7_far_maalems_do_not_get_the_job(client):
+    make_maalem("Said")  # in Agadir
+    make_maalem("Omar", at=LatLng(33.575, -7.59))  # in Casablanca
+    job = send_job(client, make_user(), lat=33.58, lng=-7.6)
+    assert (job["area_name"], job["maalems_told"]) == ("Casablanca", 1)
 
 
 def test_closed_trade_and_wrong_problem_are_refused(client):

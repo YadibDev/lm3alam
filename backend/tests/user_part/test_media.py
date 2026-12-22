@@ -137,7 +137,6 @@ def test_media_of_somebody_else_cannot_be_attached(client):
             "trade_id": "plumber",
             "problem_type_id": "leak",
             "media_ids": [media["id"]],
-            "area_name": "Salam",
             "lat": 30.42,
             "lng": -9.577,
         },
@@ -151,7 +150,7 @@ def test_at_most_three_photos_and_one_voice(client):
     customer = make_user()
     photos = [upload(client, customer, jpeg_with_gps((20, 20)), "photo").json()["id"] for _ in range(4)]
     voices = [upload(client, customer, b"\x1a\x45\xdf\xa3" + b"\x00" * 50, "voice").json()["id"] for _ in range(2)]
-    body = {"trade_id": "plumber", "problem_type_id": "leak", "area_name": "Salam", "lat": 30.42, "lng": -9.577}
+    body = {"trade_id": "plumber", "problem_type_id": "leak", "lat": 30.42, "lng": -9.577}
     too_many = client.post("/api/v1/jobs", json={**body, "media_ids": photos}, headers=headers(customer))
     assert (too_many.status_code, too_many.json()) == (422, {"error": "too_many_media"})
     two_voices = client.post("/api/v1/jobs", json={**body, "media_ids": voices}, headers=headers(customer))

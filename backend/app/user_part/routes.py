@@ -5,7 +5,7 @@ All of them need a signed-in user, except GET /trades.
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends, File, Form, Header, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Header, Response, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select, text
@@ -16,7 +16,7 @@ from app.database import get_db
 from . import deal, jobs, media
 from .auth import current_user
 from .errors import RuleError
-from .geo import LatLng
+from .geo import LatLng, places_json
 from .models import ACTIVE_STATUSES, PAST_STATUSES, Job
 from .others import User, available_counts, photo_url
 from .settings import settings
@@ -30,7 +30,7 @@ class NewJob(BaseModel):
     problem_type_id: str = Field(max_length=40)
     description: str = Field(default="", max_length=300)
     media_ids: list[int] = Field(default_factory=list, max_length=10)
-    area_name: str = Field(min_length=1, max_length=80)
+    area_name: str = Field(default="", max_length=80)  # not used any more: the server names the place
     lat: float = Field(ge=-90, le=90)
     lng: float = Field(ge=-180, le=180)
     address_note: str = Field(default="", max_length=200)
@@ -67,6 +67,13 @@ def get_trades(lat: float | None = None, lng: float | None = None, db: Session =
     With lat and lng: how many would get a job sent from there."""
     near = LatLng(lat, lng) if lat is not None and lng is not None else None
     return trades_json(db, available_counts(db, near))
+
+
+@router.get("/places")
+def get_places(response: Response):
+    """The towns that name a place, and the outline of where maalem works (Morocco)."""
+    response.headers["Cache-Control"] = "public, max-age=3600"
+    return places_json()
 
 
 @router.post("/uploads", status_code=201)

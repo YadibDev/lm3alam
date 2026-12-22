@@ -121,7 +121,7 @@ def seed(db) -> None:
                     INSERT INTO jobs (customer_id, maalem_id, trade_id, problem_type_id, area_name, point,
                                       status, customer_price, agreed_price, amount_paid, result,
                                       created_at, expires_at, accepted_at, arrives_at, finished_at)
-                    VALUES (:c, :m, :t, :pt, 'Hay Mohammadi', :p, 'closed', 150, 150, 150, 'repaired',
+                    VALUES (:c, :m, :t, :pt, 'Agadir', :p, 'closed', 150, 150, 150, 'repaired',
                             :when, :when, :when, :when, :when)
                     RETURNING id
                     """

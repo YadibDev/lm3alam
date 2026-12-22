@@ -37,7 +37,7 @@ def test_offers_list_shows_sent_offers_without_phone(client):
     assert (visit["kind"], visit["amount"], visit["parts_included"], visit["eta_minutes"]) == ("visit", 50, False, 15)
     assert visit["maalem"]["name"] == "Said"
     assert visit["maalem"]["ratings_count"] == 0  # the website shows "Nouveau"
-    assert visit["maalem"]["area_name"] == "Hay Mohammadi"
+    assert visit["maalem"]["area_name"] == "Agadir"
     assert "phone" not in str(offers)  # rule 2
     assert "+212" not in str(offers)
 

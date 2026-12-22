@@ -37,9 +37,6 @@ class Settings:
     price_min: int
     price_max: int
     price_changes_max: int  # the user can change the price this many times
-    area_lat: float  # centre of Agadir
-    area_lng: float
-    area_radius_km: float  # a job must be this close to the centre
     dispatch_radius_km: float  # maalems this close get the job
     dispatch_max: int  # at most this many maalems get the job
 
@@ -71,9 +68,6 @@ def load_settings() -> Settings:
         price_min=_int("MAALEM_PRICE_MIN", 20),
         price_max=_int("MAALEM_PRICE_MAX", 1000),
         price_changes_max=_int("MAALEM_PRICE_CHANGES_MAX", 3),
-        area_lat=_float("MAALEM_AREA_LAT", 30.42),
-        area_lng=_float("MAALEM_AREA_LNG", -9.59),
-        area_radius_km=_float("MAALEM_AREA_RADIUS_KM", 20),
         dispatch_radius_km=_float("MAALEM_DISPATCH_RADIUS_KM", 10),
         dispatch_max=_int("MAALEM_DISPATCH_MAX", 20),
         late_minutes=_int("MAALEM_LATE_MINUTES", 20),
