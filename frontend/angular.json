@@ -96,7 +96,7 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "include": ["src/**/*.test.ts"]
+            "exclude": ["src/app/base/**", "src/app/texts/**", "src/app/user/**"]
           }
         }
       }

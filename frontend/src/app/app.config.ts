@@ -9,7 +9,7 @@ import { Session } from './base/session';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(),
+    provideHttpClient(), // the Bouch3ayb chat (person 4)
     provideRouter(routes, withComponentInputBinding(), withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
     // Tab titles in the chosen language (texts.titles).
     { provide: TitleStrategy, useClass: PageTitles },

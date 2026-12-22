@@ -81,7 +81,7 @@ cd backend
   limits of photos/voice/price changes, cancel rules, late and send again, maalem cancels, expiry, confirm, rating window,
   same press twice, the Arabic names in jobs, lists and offers, the place in Morocco: Las Palmas, Tindouf, Tarifa and
   Paris refused, Casablanca to Dakhla named by their town, far maalems not told).
-- **Small unit tests:** `cd frontend && node --test "src/**/*.spec.ts"` → 23 tests (order of offers, numbers, places;
+- **Small unit tests:** `cd frontend && node --test "src/app/{base,texts,user}/**/*.spec.ts"` → 23 tests (order of offers, numbers, places;
   the Arabic texts have exactly the French keys, no French word left, the Arabic plural forms, Moroccan month names).
 - **Browser, Playwright, phone screen 390×844:** `cd frontend && npx playwright test -c e2e/user-part` → 25 tests:
   - the whole path: home → Plombier → Fuite d'eau → photo → voice message → 170 DH with the keyboard → login keeps

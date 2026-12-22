@@ -46,7 +46,7 @@ cd backend && python -m venv .venv && .venv/bin/pip install -r requirements-dev.
 cd frontend && npm ci
 npx ng serve                                   # http://localhost:4200, /api goes to port 8000
 npx ng build                                   # must end without warnings
-node --test "src/**/*.spec.ts"                 # small unit tests
+node --test "src/app/{base,texts,user}/**/*.spec.ts"   # small unit tests (ng test runs the others)
 npx playwright install chromium                # once
 npx playwright test -c e2e/user-part           # browser tests (own server on 8100, website on 4300)
 ```
