@@ -1,15 +1,39 @@
+# Secrets and TLS keys
 .env
+.env.*
+!.env.example
+nginx/certs/
+certs/
+*.pem
+*.key
+
+# Python
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
 .venv/
 venv/
+.coverage
+htmlcov/
+
+# Angular / Node
 node_modules/
 dist/
 .angular/
-.coverage
+coverage/
+npm-debug.log*
 
-# TLS private keys and deployment secrets
-nginx/certs/
-certs/
-.env.production
+# Editors, OS and local tools
+/.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+*.log
+.claude/settings.local.json
+
+# Local drafts and backups
+/bouch3ayb-design.html
+*-backup.tar.gz
