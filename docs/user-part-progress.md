@@ -1,0 +1,124 @@
+# User part: progress
+
+Spec: `docs/user-part.md`. Stand-ins: `docs/stand-ins.md`. Branch: `user-part` (not pushed).
+
+## Where we are (22 December 2026)
+
+| Step | State |
+|---|---|
+| 1. Base and home page | done |
+| 2. Send a job | done |
+| 3. Offers and accept | done |
+| 4. Do the job (three paths) | done |
+| 5. Problem table and rules 14–18 | done |
+| 6. Join the parts | waiting: replace the stand-ins when persons 1, 2 and 4 are ready |
+
+**Next:** step 6, one stand-in at a time (`docs/stand-ins.md`). Before that, the open questions below.
+
+## What was made
+
+- **Server** (`backend/app/user_part/`): trades and problems, photos and voice messages, jobs, offers,
+  final prices, confirm and rating, cancel, send again, the end of open jobs, and one `job_events` row per action.
+  Routes in section 7 of the spec, under `/api/v1`. Errors are a word: `409 {"error": "job_already_open"}`.
+  Two fields were added to the job for the pages: `parts_included` (the accepted price includes the parts or not)
+  and `cancelled_by_maalem`.
+- **Website** (`frontend/src/app/`): `base/` (header, API client, session, price tape, map, icons, stars, page states),
+  `texts/fr.ts` (every French text), `user/home`, `user/new-job` (phone: 2 steps, computer: one page; photos,
+  voice message, place, price), `user/job` (one page `/jobs/:id` for every status: sent, no offer, on the way,
+  late, final price, working, finish and rating, closed, cancelled, expired), `user/offers` (`/jobs/:id/offers`).
+- **Tests**: see below.
+
+## How to try it
+
+```bash
+# 1. server (backend/.env from backend/.env.example)
+cd backend && .venv/bin/alembic upgrade head && .venv/bin/python scripts/seed_dev.py
+.venv/bin/uvicorn app.main:app --port 8000
+# 2. website
+cd frontend && npx ng serve        # http://localhost:4200
+```
+
+Send a job (Plombier, Fuite d'eau, 170 DH), sign in as Fatima Zahra, then play the maalem
+(`N` is the job number in the address `/jobs/N`):
+
+```bash
+cd backend
+.venv/bin/python scripts/fake_maalem.py offers N        # 3 offers appear within 3 seconds
+.venv/bin/python scripts/fake_maalem.py arrive N        # after "Accepter" on Said
+.venv/bin/python scripts/fake_maalem.py price N 250     # the final price (--no-parts, --reason "...")
+.venv/bin/python scripts/fake_maalem.py start N
+.venv/bin/python scripts/fake_maalem.py finish N        # then confirm and rate
+# problems: take N youssef · reprice N said 70 · late N 25 · cancel N · age N 6 · expire N
+```
+
+### On a real phone (position and voice need HTTPS)
+
+- **Android with a cable, easiest:** run `npx ng serve`, plug the phone, open `chrome://inspect` on the computer,
+  "Port forwarding": `4200` → `localhost:4200`. On the phone open `http://localhost:4200`: Chrome treats localhost
+  as safe, so the position and the microphone work.
+- **Any phone on the same Wi-Fi:** build the website (`cd frontend && npx ng build`), start everything with
+  `make up` (self-signed HTTPS on port 8443), add the tables and test people
+  (`make migrate`, then `docker compose exec backend python scripts/seed_dev.py`), find the computer's address
+  (`hostname -I`) and open `https://<address>:8443` on the phone. Accept the certificate warning once.
+
+## What was tested
+
+- **Server, real PostgreSQL:** `cd backend && .venv/bin/python -m pytest tests/user_part -q` → 74 tests, a test per
+  rule with the bad cases (second open job, wrong price, price changed, offer gone, two accepts at the same time,
+  limits of photos/voice/price changes, cancel rules, late and send again, maalem cancels, expiry, confirm, rating window,
+  same press twice).
+- **Small unit tests:** `cd frontend && node --test "src/**/*.spec.ts"` → 15 tests (order of offers, numbers, places).
+- **Browser, Playwright, phone screen 390×844:** `cd frontend && npx playwright test -c e2e/user-part` → 16 tests:
+  - the whole path: home → Plombier → Fuite d'eau → photo → voice message → 170 DH with the keyboard → login keeps
+    the draft → sent → reload keeps price and time → 3 offers without reload → accept Said → final price 250 → accept →
+    finish → 250 DH → 5 stars → closed;
+  - two users accept the same maalem at the same time: one wins, the other sees "Said vient de prendre un autre travail.";
+  - the price tape with a finger (real touch events), a mouse and the keyboard, − / + and its ends;
+  - every line of the problem table: second open job, no offer after 5 minutes (with and without "sous le prix habituel"),
+    offer taken, new offers at the bottom and sorting only on press, price changed before "Accepter", maalem late →
+    send again, maalem cancels → open again 30 minutes, expired → send again, cancel with a reason, connection lost and back,
+    a page that cannot load and a page that does not exist;
+  - every page at 390×844 and 1440×900: picture saved in `frontend/e2e/user-part/screens/`, no sideways scrolling at
+    360 px, every field has a label, the Tab key reaches every button and link.
+- **Compared with the design** (pictures side by side) for home, new job, sent, offers arrived, offers, on the way,
+  final price and finish, on phone and computer. Differences left: only test data (the photo of the leak, the
+  "carte d'identité" box, review dates).
+- `npx ng build` ends without warnings (first load 82 kB compressed).
+
+## Not tested (honest list)
+
+- Real phones (iPhone Safari, Android Chrome): only Chromium with a phone screen. Do the steps above on a real phone.
+- A real microphone and big camera photos: the tests use Chromium's fake microphone and a small picture.
+- Arabic and right-to-left: texts are only in French (`texts/fr.ts`); the CSS uses logical properties, not checked in RTL.
+- The real login, the real maalem side and live messages: stand-ins only.
+- `make up` with the production build behind Nginx: the website was tested with `ng serve`.
+- The 5-minute timers with real waiting: the tests move the time in the database (`fake_maalem.py age/late/expire`).
+
+## Choices made (small technical ones)
+
+- The repo already had Angular 22 + FastAPI (the spec says React + Vite), so the website is Angular; folders are
+  `frontend/src/app/user/`, `frontend/src/app/base/`, `backend/` (the spec says `web/src/...` and `server/`); routes are under `/api/v1`.
+- Icons: a small `Icon` component with the Lucide shapes (ISC licence) instead of the whole Lucide package
+  (the package made the first load 20 MB in development).
+- No PostGIS (not in the repo's database image): a PostgreSQL `point` and a SQL function `km_between` (enough for one city).
+- The job draft is in `frontend/src/app/base/jobDraft.ts` (`JobDraft` type, kept in the browser for the login).
+- The route on the map is a straight line from the maalem to the house (no road routing).
+- Offers order: first list sorted by "Arrivée"; new offers go at the bottom; the list moves only when a sort button is pressed.
+
+## Shared files changed (please check)
+
+`compose.yaml` and `compose.prod.yaml` (`APP_ENV`; production refuses to start with the stand-in login, `MEDIA_DIR`),
+`.env.example`, `backend/.env.example`, `.gitignore`, `backend/.dockerignore`, `backend/app/main.py` (adds the router),
+`backend/requirements*.txt`, Alembic setup (`backend/alembic*`), `frontend/package.json` and lock (fonts, Leaflet,
+Playwright), `frontend/angular.json` (proxy for `ng serve`, Leaflet allowed), `frontend/src/index.html`,
+`frontend/src/styles.css`, `frontend/src/app/app.*` (routes and the app shell; the starter page was removed).
+
+## Open questions
+
+1. The full list of hays with checked coordinates (now 3 approximate ones).
+2. Real usual prices per problem (now only "Fuite d'eau", 100–200 DH, as a test value).
+3. The values of `maalems.status` used by person 2: the user part counts a maalem as free when `status = 'approved'`, `available_until` is in the future and he has no active job.
+4. Arabic names of trades and problems: written once in the migration, to check by an Arabic speaker.
+5. Where the "carte d'identité vérifiée" date of a maalem comes from (person 1 or 2?).
+6. Photos and voice messages in production: they are files in `MEDIA_DIR`; a Docker volume is needed.
+7. Map pictures come from tile.openstreetmap.org: fine for tests, but heavy use needs another tile service.
