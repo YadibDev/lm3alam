@@ -22,11 +22,11 @@
 
 ## Review Focus
 
-- OAuth state replay or mismatch must fail before a session is created; owned by Task 2 and covered by callback rejection tests.
-- Unverified Google email or missing subject must be rejected; owned by Task 3 and covered by callback identity tests.
-- Expired or revoked sessions must become unauthenticated; owned by Task 4 and covered by current-user tests.
-- Missing or mismatched CSRF tokens must not revoke or mutate sessions; owned by Task 4 and covered by logout tests.
-- A duplicate Google subject from concurrent callbacks must yield one user; owned by Task 3 and covered by a repeated-subject test.
+- State mismatch, nonce mismatch, or replayed authorization code must not create another session; owned by Tasks 2 and 7 and covered by callback and full-endpoint tests.
+- A changed verified email that is already owned by another user must not update or merge accounts; owned by Task 3 and covered by the email-conflict test.
+- Expired or revoked sessions must return the exact anonymous `/api/auth/me` shape; owned by Task 4 and covered by current-user tests.
+- Anonymous or stale CSRF/logout requests must return 401, invalid CSRF must return 403, and Angular must not retry; owned by Tasks 4 and 5 and covered by endpoint/client tests.
+- Cleanup must be bounded and indexed, and Google secrets/redirect URIs must only reach the backend with deployment-matched callback URLs; owned by Tasks 1, 4, and 7 and covered by migration/config validation.
 
 ---
 
@@ -36,7 +36,7 @@
 - Modify: `backend/requirements.txt`
 - Modify: `.env.example`
 - Modify: `compose.yaml`
-- Create: `alembic.ini`
+- Create: `backend/alembic.ini`
 - Create: `backend/alembic/env.py`
 - Create: `backend/alembic/script.py.mako`
 - Create: `backend/alembic/versions/<revision>_create_auth_tables.py`
@@ -50,7 +50,7 @@
 
 - [ ] **Step 1: Add failing model and migration tests**
 
-Create tests that expect `User.google_subject` unique, `User.email` unique, `Session.user_id` foreign key to `users.id`, and `Session.revoked_at` nullable.
+Create tests that expect `User.google_subject` unique, `User.email` unique, `Session.user_id` foreign key to `users.id`, `Session.revoked_at` nullable, and `backend/alembic.ini` to resolve its `script_location` and `prepend_sys_path` both from `cd backend` and the `/app` container workdir.
 
 - [ ] **Step 2: Run the targeted tests and verify they fail**
 
@@ -60,11 +60,11 @@ Expected: the auth models or migration module are not yet importable.
 
 - [ ] **Step 3: Add Authlib and test dependencies**
 
-Add `authlib`, `itsdangerous`, `pytest`, and `httpx` to `backend/requirements.txt` with compatible bounded versions. Add Google, auth-session, and redirect variables to `.env.example` and `compose.yaml` using names from the design.
+Add `authlib`, `itsdangerous`, `pytest`, and `httpx` to `backend/requirements.txt` with compatible bounded versions. Add Google, auth-session, and redirect variables to `.env.example` and pass them only to the backend service in `compose.yaml`. Set the development redirect URI to `https://localhost:8443/api/auth/google/callback`; production `.env.production` must set `https://<production-domain>/api/auth/google/callback`. Do not add credentials or auth secrets to Angular build-time or runtime environment configuration.
 
 - [ ] **Step 4: Initialize Alembic and create the auth migration**
 
-Configure Alembic to import `app.database.Base` and create `users` plus `sessions`. `users.id` is UUID; `google_subject`, lower-cased `email`, and display name are non-null except as specified; `sessions.id`, `csrf_token`, `expires_at`, `created_at`, `revoked_at`, and `user_id` match the design. Add indexes for `sessions.user_id`, `sessions.expires_at`, and `sessions.revoked_at`.
+Create `backend/alembic.ini` because the backend image uses `/app` as its working directory and copies only `backend/`; set `script_location = %(here)s/alembic` and `prepend_sys_path = %(here)s` so `alembic` works both from the backend directory and inside the container. Configure Alembic to import `app.database.Base` and create `users` plus `sessions`. `users.id` is UUID; `google_subject`, lower-cased `email`, and display name are non-null except as specified; `sessions.id`, `csrf_token`, `expires_at`, `created_at`, `revoked_at`, and `user_id` match the design. Add an index for `sessions.user_id` and partial indexes for active-session expiry (`expires_at WHERE revoked_at IS NULL`) and revoked-session cleanup (`revoked_at WHERE revoked_at IS NOT NULL`).
 
 - [ ] **Step 5: Implement SQLAlchemy auth models**
 
@@ -78,7 +78,7 @@ Expected: PASS.
 
 - [ ] **Step 7: Commit the auth schema foundation**
 
-Run: `git add backend/requirements.txt .env.example compose.yaml alembic.ini backend/alembic backend/app/models backend/tests/test_auth_models.py backend/tests/test_migrations.py && git diff --cached --check && git commit -m "add auth database foundation"`
+Run: `git add backend/requirements.txt .env.example compose.yaml backend/alembic.ini backend/alembic backend/app/models backend/tests/test_auth_models.py backend/tests/test_migrations.py && git diff --cached --check && git commit -m "add auth database foundation"`
 
 ### Task 2: Add Google OIDC Configuration and OAuth State Handling
 
@@ -134,7 +134,7 @@ Run: `git add backend/app/auth backend/app/main.py backend/tests/test_google_aut
 
 - [ ] **Step 1: Add failing identity and account tests**
 
-Test missing `sub`, unverified email, missing email, and lowercase-email normalization. Test repeated subjects create or update one user, and concurrent repeated subjects cannot create duplicate rows.
+Test missing `sub`, unverified email, missing email, and lowercase-email normalization. Test repeated subjects create or update one user, and concurrent repeated subjects cannot create duplicate rows. Test a verified changed email updates when unused; when another user owns it, sign-in fails with no account update or merge.
 
 - [ ] **Step 2: Run tests and verify they fail**
 
@@ -144,7 +144,7 @@ Expected: FAIL with missing user-account logic.
 
 - [ ] **Step 3: Implement identity validation and account upsert**
 
-Require `sub`, `email`, and `email_verified=true`. Normalize email for storage and lookup. Insert on first subject; update name and avatar on later subjects.
+Require `sub`, `email`, and `email_verified=true`. Normalize email for storage and lookup. Insert on first subject; on later subjects update name and avatar, and update the email only if no other user owns it. If the unique-email conflict exists, reject the callback and leave both user records unchanged; do not merge accounts.
 
 - [ ] **Step 4: Connect callback to user upsert**
 
@@ -174,7 +174,7 @@ Run: `git add backend/app/auth backend/app/main.py backend/tests/test_auth_users
 
 - [ ] **Step 1: Add failing session endpoint tests**
 
-Test callback sets `lm3alam_session` with HttpOnly, Secure, SameSite=Lax, and seven-day expiry. Test `/api/auth/me` is unauthenticated without a cookie, authenticated with a live cookie, and unauthenticated after expiry or revocation. Test logout sets `revoked_at` and expires the cookie. Test `/api/auth/csrf` returns 401 without a live session. Test missing and mismatched CSRF reject logout. Test session creation deletes expired and revoked sessions.
+Test callback sets `lm3alam_session` with HttpOnly, Secure, SameSite=Lax, and seven-day expiry. Test `/api/auth/me` returns exactly `{ "authenticated": false }` anonymously and `{ "authenticated": true, "user": { "id": "<uuid>", "email": "<normalized-email>", "name": "<display-name>", "picture": "<url-or-null>" } }` for a live session, with no CSRF or provider tokens in the response. Test `/api/auth/me` is unauthenticated after expiry or revocation. Test logout sets `revoked_at` and expires the cookie. Test `/api/auth/csrf` returns 401 without a live session and `{ "csrf_token": "..." }` for one. Test missing or mismatched CSRF returns 403 and does not revoke the session; logout without a live session returns 401. Test cleanup deletes eligible expired/revoked rows but never more than 100 per invocation.
 
 - [ ] **Step 2: Run tests and verify they fail**
 
@@ -186,11 +186,11 @@ Expected: FAIL with missing session dependencies.
 
 Generate at least 32 bytes of cryptographically random URL-safe session data. Store a SHA-256 digest of that value as `Session.id`, never the raw cookie value, and store the user and CSRF token alongside it. Look up only by the digest of the request cookie. Reject expired and revoked rows.
 
-Implement `cleanup_sessions(db, now) -> None` to delete rows where `expires_at <= now` or `revoked_at is not null`. Call it before creating each new session; this requires no background worker and limits growth under normal authentication activity.
+Implement `cleanup_sessions(db, now) -> None` to select no more than 100 eligible session ids total, then delete them: expired rows (`expires_at <= now AND revoked_at IS NULL`) and revoked rows (`revoked_at IS NOT NULL`) through the partial indexes. Call it before creating each new session. Keep cleanup bounded; if it becomes costly or the table grows materially, move it to periodic maintenance in a later change rather than introducing a worker now.
 
 - [ ] **Step 4: Implement auth endpoints and dependency**
 
-Add `GET /api/auth/me`, `GET /api/auth/csrf`, and `POST /api/auth/logout`. `/api/auth/me` returns `{ "authenticated": false }` anonymously or `{ "authenticated": true, "user": {...} }` for a live session. Protected routes use `get_current_user` to return 401 when no live session exists.
+Add `GET /api/auth/me`, `GET /api/auth/csrf`, and `POST /api/auth/logout`. Follow the exact response shapes and status codes in the design. Protected routes use `get_current_user` to return 401 when no live session exists.
 
 - [ ] **Step 5: Run tests**
 
@@ -223,7 +223,7 @@ Run: `git add backend/app/auth backend/app/main.py backend/tests/test_auth_sessi
 
 - [ ] **Step 1: Add failing Angular auth tests**
 
-Test initial session loading, logout after CSRF retrieval, guard allowing a resolved authenticated user, guard redirecting an anonymous account visit to `/login`, and interceptor adding `X-CSRF-Token` to state-changing requests only.
+Test initial session loading, logout after CSRF retrieval, guard allowing a resolved authenticated user, guard redirecting an anonymous account visit to `/login`, and interceptor adding `X-CSRF-Token` to state-changing requests only. Test logout 401 clears local auth state and navigates to `/login` without retrying, and logout 403 shows an error without automatic retry.
 
 - [ ] **Step 2: Run tests and verify they fail**
 
@@ -233,7 +233,7 @@ Expected: FAIL with missing auth files or route behavior.
 
 - [ ] **Step 3: Implement AuthService and interceptor**
 
-Use Angular HttpClient and RxJS. `loadSession()` calls `/api/auth/me`; `logout()` fetches `/api/auth/csrf` first and then posts `/api/auth/logout` with `X-CSRF-Token`. State-changing methods are POST, PUT, PATCH, and DELETE.
+Use Angular HttpClient and RxJS. `loadSession()` calls `/api/auth/me`; `logout()` fetches `/api/auth/csrf` first and then posts `/api/auth/logout` with `X-CSRF-Token`. If either call returns 401, clear local auth state, navigate to `/login`, and treat the user as logged out without retrying. On 403, keep the user informed of the failed logout and do not retry automatically. State-changing methods are POST, PUT, PATCH, and DELETE.
 
 - [ ] **Step 4: Implement guard and routes**
 
@@ -291,11 +291,8 @@ Run: `git add frontend/src/app && git diff --cached --check && git commit -m "ad
 
 **Files:**
 - Create: `backend/tests/test_auth_integration.py`
-- Modify: `.env.example`
 - Modify: `README.md`
 - Modify: `PROJECT_CONTEXT.md`
-- Modify: `nginx/default.conf`
-- Modify: `nginx/production.conf`
 
 **Interfaces:**
 - Consumes: the completed auth API and frontend routes.
@@ -303,7 +300,7 @@ Run: `git add frontend/src/app && git diff --cached --check && git commit -m "ad
 
 - [ ] **Step 1: Add failing integration tests**
 
-Test complete callback success sets a session and user, callback with invalid state redirects to `/login?error=oauth`, callback with unverified email redirects to `/login?error=identity`, and expired/revoked sessions return unauthenticated or unauthorized.
+Test complete callback success sets a session and user; a callback with a state cookie that does not match the query state redirects to `/login?error=oauth`; replaying a successfully consumed authorization code cannot create another session; and a mismatched nonce is rejected before session creation. Test callback with unverified email redirects to `/login?error=identity`, an email conflict redirects to `/login?error=email_conflict`, and expired/revoked sessions return the exact anonymous response or 401 for protected endpoints.
 
 - [ ] **Step 2: Run tests and verify failure before final fixes**
 
@@ -313,7 +310,7 @@ Expected: failures identify remaining integration gaps.
 
 - [ ] **Step 3: Complete proxy and environment validation**
 
-Confirm `/api/auth/*` reaches FastAPI in local and production Nginx and that no auth secret is published as a frontend `environment` value. Document Google OAuth redirect URI values for localhost HTTPS and production.
+Confirm the existing `/api/` Nginx proxy reaches FastAPI in local and production and that Google credentials and auth secrets are passed only into the backend service, never to the Angular build or browser. Document and validate `https://localhost:8443/api/auth/google/callback` for local development and `https://<production-domain>/api/auth/google/callback` for production against the matching Google OAuth client configuration.
 
 - [ ] **Step 4: Run full backend and frontend validation**
 
@@ -327,4 +324,4 @@ Expected: backend tests pass, frontend build/tests pass, and health remains conn
 
 - [ ] **Step 5: Commit integration and docs**
 
-Run: `git add backend/tests/test_auth_integration.py .env.example README.md PROJECT_CONTEXT.md nginx/default.conf nginx/production.conf && git diff --cached --check && git commit -m "document and validate Google auth"`
+Run: `git add backend/tests/test_auth_integration.py README.md PROJECT_CONTEXT.md && git diff --cached --check && git commit -m "document and validate Google auth"`

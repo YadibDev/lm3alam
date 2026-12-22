@@ -48,8 +48,8 @@ Add Google sign-in to the Angular/FastAPI/PostgreSQL application so users can au
 1. Angular sends the browser to `GET /api/auth/google/login`.
 2. FastAPI creates a short-lived OAuth state value and nonce, stores them in short-lived HttpOnly cookies, and redirects to Google's authorization endpoint.
 3. Google redirects to `GET /api/auth/google/callback`.
-4. FastAPI validates state and nonce, exchanges the code, verifies the ID token and issuer, and requires `email_verified=true`.
-5. FastAPI finds or creates a user by Google `sub`, updating the application name, email, and avatar fields.
+4. FastAPI validates state and nonce, exchanges the authorization code, verifies the ID token and issuer, and requires `email_verified=true`. It clears the transient state and nonce cookies after the callback attempt; a reused authorization code is rejected by Google's code exchange.
+5. FastAPI finds or creates a user by Google `sub`, updating the application name, verified email, and avatar fields. A changed email is normalized and updated only when no other user owns it; a conflict rejects sign-in without changing either account or merging them.
 6. FastAPI creates a random opaque session in PostgreSQL and sets `lm3alam_session`.
 7. FastAPI redirects to `/account`.
 
@@ -63,6 +63,8 @@ The session cookie contains an opaque random identifier, not user or identity-pr
 - Logout sets `revoked_at` on the server-side session and expires the cookie.
 - Session expiry or revocation makes the session invalid immediately.
 - Expired and revoked sessions are removed by the backend during session creation as lazy cleanup.
+- Cleanup deletes at most 100 expired or revoked rows per session creation.
+- Partial indexes cover active-session expiry and revoked-session cleanup. If cleanup work or table size becomes material, move it to periodic maintenance rather than adding a worker preemptively.
 
 Each session stores a random CSRF token. `GET /api/auth/csrf` exposes that token to the authenticated frontend; mutating authenticated requests must include `X-CSRF-Token` matching the session.
 
@@ -95,7 +97,11 @@ OAuth state and nonce remain transient cookies; they are not database records.
 - `GET /api/auth/csrf`: returns the current session's CSRF token.
 - `POST /api/auth/logout`: revokes the current session and expires the cookie.
 
-`GET /api/auth/csrf` requires a live session and returns 401 for an anonymous visitor.
+`GET /api/auth/csrf` requires a live session and returns 401 for an anonymous visitor. It returns `{ "csrf_token": "..." }`.
+
+`GET /api/auth/me` returns exactly `{ "authenticated": false }` when anonymous. When authenticated it returns `{ "authenticated": true, "user": { "id": "<uuid>", "email": "<normalized-email>", "name": "<display-name>", "picture": "<url-or-null>" } }`. It never returns the CSRF token or provider tokens.
+
+`POST /api/auth/logout` returns 401 when there is no live session, and 403 when a live session has a missing or mismatched CSRF token.
 
 `get_current_user` is a FastAPI dependency that returns the authenticated user or raises an unauthorized response for protected endpoints. No routes become protected in the initial implementation beyond the auth endpoints that need a session.
 
@@ -125,11 +131,14 @@ Google credentials must be supplied through `.env` or `.env.production`; the exa
 
 - Missing or invalid OAuth state: redirect to `/login?error=oauth`.
 - Invalid or unverified Google identity: redirect to `/login?error=identity`.
+- Reused authorization code or invalid OAuth response: redirect to `/login?error=oauth`.
+- A verified Google email that conflicts with another user's normalized email: redirect to `/login?error=email_conflict`; do not update either user or link accounts.
 - Database failure: normal FastAPI error handling, with no session cookie.
-- Invalid or expired session: unauthenticated result for `/api/auth/me` and unauthorized for protected dependencies.
+- Invalid or expired session: `{ "authenticated": false }` from `/api/auth/me` and 401 from protected dependencies.
 - Anonymous `/api/auth/csrf`: 401 with no CSRF token.
+- Missing or mismatched CSRF token on logout: 403 with no session mutation.
+- If the session expires between the browser's CSRF lookup and logout, a 401 clears Angular's local auth state and is treated as already logged out; the client does not retry automatically. A 403 remains a visible logout error and does not trigger a retry loop.
 - Session cleanup: expired or revoked rows are deleted lazily during successful session creation.
-- Missing or mismatched CSRF token: unauthorized with no session mutation.
 
 ## Left to the Implementer
 
