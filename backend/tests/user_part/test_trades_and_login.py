@@ -6,7 +6,7 @@ from app.user_part import auth
 from app.user_part.geo import LatLng
 from app.user_part.settings import settings
 
-from .helpers import HOME, headers, make_maalem, make_user, send_job, set_status
+from .helpers import HOME, headers, make_maalem, make_offer, make_user, send_job, set_status
 
 
 def trade(payload: dict, trade_id: str) -> dict:
@@ -90,3 +90,39 @@ def test_dev_header_is_refused_outside_dev_even_if_started(client, monkeypatch):
     fatima = make_user()
     monkeypatch.setattr(settings, "app_env", "production")
     assert client.get("/api/v1/jobs", headers=headers(fatima)).status_code == 401
+
+
+def test_arabic_names_are_in_standard_arabic(client):
+    payload = client.get("/api/v1/trades").json()
+    assert trade(payload, "plumber")["name_ar"] == "سبّاك"
+    names = {p["id"]: p["name_ar"] for t in payload["trades"] for p in t["problems"]}
+    assert names["leak"] == "تسرّب الماء"
+    assert names["breaker"] == "القاطع الكهربائي يفصل"
+    assert {names[f"{t}_other"] for t in ("plumber", "electrician", "carpenter", "mechanic")} == {"مشكلة أخرى"}
+    darija = ("كيطيح", "كيسخن", "ما كتخدمش", "مشكل آخر")
+    assert not [n for n in names.values() if any(word in n for word in darija)]
+    assert {a["name"]: a["name_ar"] for a in payload["areas"]}["Dakhla"] == "الداخلة"
+
+
+def test_jobs_and_offers_carry_the_arabic_names(client):
+    customer = make_user()
+    job = send_job(client, customer)
+    assert job["trade"] == {"id": "plumber", "name": "Plombier", "name_ar": "سبّاك"}
+    assert job["problem"] == {"id": "leak", "name": "Fuite d’eau", "name_ar": "تسرّب الماء"}
+    assert (job["area_name"], job["area_name_ar"]) == ("Hay Mohammadi", "الحي المحمدي")
+
+    listed = client.get("/api/v1/jobs", headers=headers(customer)).json()
+    item = listed[0] if isinstance(listed, list) else listed["jobs"][0]
+    assert item["problem"]["name_ar"] == "تسرّب الماء"
+    assert item["area_name_ar"] == "الحي المحمدي"
+
+    said = make_maalem("Said")
+    make_offer(job["id"], said)
+    card = client.get(f"/api/v1/jobs/{job['id']}/offers", headers=headers(customer)).json()[0]["maalem"]
+    assert (card["area_name"], card["area_name_ar"]) == ("Hay Mohammadi", "الحي المحمدي")
+
+
+def test_a_hay_outside_the_list_keeps_its_name_in_arabic(client):
+    customer = make_user()
+    job = send_job(client, customer, area_name="Tikiouine")
+    assert job["area_name_ar"] == "Tikiouine"

@@ -30,8 +30,8 @@ def test_send_a_job(client):
     assert job["status"] == "open"
     assert job["customer_price"] == 150
     assert job["maalems_told"] == 3
-    assert job["trade"] == {"id": "plumber", "name": "Plombier"}
-    assert job["problem"] == {"id": "leak", "name": "Fuite d’eau"}
+    assert job["trade"] == {"id": "plumber", "name": "Plombier", "name_ar": "سبّاك"}
+    assert job["problem"] == {"id": "leak", "name": "Fuite d’eau", "name_ar": "تسرّب الماء"}
     assert job["address_note"] == "Rue 12, 2e étage"
     assert job["maalem"] is None
     expires = datetime.fromisoformat(job["expires_at"])

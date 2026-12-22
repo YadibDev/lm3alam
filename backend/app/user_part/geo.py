@@ -77,10 +77,15 @@ def km_between(a: LatLng, b: LatLng) -> float:
 # The hays the user can choose when the phone does not give its position.
 # Coordinates are approximate centres; the team must check them and send the full list.
 AREAS: list[dict] = [
-    {"name": "Hay Mohammadi", "lat": 30.4116, "lng": -9.5640},
-    {"name": "Dakhla", "lat": 30.4069, "lng": -9.5535},
-    {"name": "Salam", "lat": 30.4205, "lng": -9.5768},
+    {"name": "Hay Mohammadi", "name_ar": "الحي المحمدي", "lat": 30.4116, "lng": -9.5640},
+    {"name": "Dakhla", "name_ar": "الداخلة", "lat": 30.4069, "lng": -9.5535},
+    {"name": "Salam", "name_ar": "السلام", "lat": 30.4205, "lng": -9.5768},
 ]
+
+
+def area_name_ar(name: str) -> str:
+    """The Arabic name of a hay of the list, else the name as it was written."""
+    return next((a["name_ar"] for a in AREAS if a["name"] == name), name)
 
 
 def nearest_area_name(point: LatLng | None) -> str:

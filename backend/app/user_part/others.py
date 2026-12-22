@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from .geo import LatLng, nearest_area_name
+from .geo import LatLng, area_name_ar, nearest_area_name
 from .models import MAALEM_BUSY_STATUSES
 from .settings import settings
 
@@ -146,6 +146,7 @@ def maalem_cards(db: Session, maalem_ids: list[int]) -> dict[int, dict]:
             "name": (r.full_name or "").split(" ")[0],
             "photo_url": photo_url(r.photo_key),
             "area_name": nearest_area_name(r.base_point),
+            "area_name_ar": area_name_ar(nearest_area_name(r.base_point)),
             "rating": float(r.rating) if r.rating is not None else None,
             "ratings_count": r.ratings_count,
             "jobs_done": r.jobs_done,

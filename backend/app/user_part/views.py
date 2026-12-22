@@ -21,7 +21,7 @@ from .others import (
     sent_offers,
 )
 from .settings import settings
-from .geo import AREAS
+from .geo import AREAS, area_name_ar
 
 WITH_MAALEM = ("assigned", "arrived", "working", "finished", "closed")
 
@@ -126,10 +126,11 @@ def job_json(db: Session, job: Job, viewer_id: int) -> dict:
     return {
         "id": job.id,
         "status": job.status,
-        "trade": {"id": trade.id, "name": trade.name_fr},
-        "problem": {"id": problem.id, "name": problem.name_fr},
+        "trade": {"id": trade.id, "name": trade.name_fr, "name_ar": trade.name_ar},
+        "problem": {"id": problem.id, "name": problem.name_fr, "name_ar": problem.name_ar},
         "description": job.description,
         "area_name": job.area_name,
+        "area_name_ar": area_name_ar(job.area_name),
         "lat": job.point.lat,
         "lng": job.point.lng,
         "address_note": job.address_note,
@@ -212,9 +213,10 @@ def job_list_json(db: Session, job: Job) -> dict:
     return {
         "id": job.id,
         "status": job.status,
-        "trade": {"id": trade.id, "name": trade.name_fr},
-        "problem": {"id": problem.id, "name": problem.name_fr},
+        "trade": {"id": trade.id, "name": trade.name_fr, "name_ar": trade.name_ar},
+        "problem": {"id": problem.id, "name": problem.name_fr, "name_ar": problem.name_ar},
         "area_name": job.area_name,
+        "area_name_ar": area_name_ar(job.area_name),
         "customer_price": job.customer_price,
         "agreed_price": job.agreed_price,
         # with the parts or not, for the price the user accepted (null while open or for a visit)
