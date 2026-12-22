@@ -1,16 +1,24 @@
+from datetime import datetime, timezone
+
 from authlib.integrations.base_client import OAuthError
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from joserfc.errors import JoseError
-from starlette.middleware.sessions import SessionMiddleware
-from starlette.responses import RedirectResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+from starlette.middleware.sessions import SessionMiddleware
+from starlette.responses import RedirectResponse
 
+from app.auth.dependencies import require_csrf
 from app.auth.google import (
     GoogleIdentityError,
     build_google_login_redirect,
     create_google_oauth,
     validate_google_callback,
+)
+from app.auth.sessions import (
+    create_session,
+    expire_session_cookie,
+    get_session,
 )
 from app.auth.settings import GoogleAuthSettings
 from app.auth.users import EmailConflictError, find_or_create_google_user
@@ -48,11 +56,17 @@ async def google_login(request: Request):
 
 
 @app.get("/api/auth/google/callback", tags=["auth"])
-async def google_callback(request: Request, db: Session = Depends(get_db)):
+async def google_callback(
+    request: Request,
+    db: Session = Depends(get_db),
+):
     try:
         claims = await validate_google_callback(request, google_client)
-        find_or_create_google_user(db, claims)
+        user = find_or_create_google_user(db, claims)
+        response = RedirectResponse("/account", status_code=303)
+        create_session(db, user, response, auth_settings.session_days)
         db.commit()
+        return response
     except EmailConflictError:
         return RedirectResponse("/login?error=email_conflict", status_code=303)
     except OAuthError:
@@ -62,7 +76,44 @@ async def google_callback(request: Request, db: Session = Depends(get_db)):
     finally:
         request.session.clear()
 
-    raise HTTPException(
-        status_code=501,
-        detail="Authentication session creation is not configured",
-    )
+
+@app.get("/api/auth/me", tags=["auth"])
+def current_user(request: Request, db: Session = Depends(get_db)):
+    session = get_session(request, db)
+    if session is None:
+        return {"authenticated": False}
+    user = session.user
+    return {
+        "authenticated": True,
+        "user": {
+            "id": str(user.id),
+            "email": user.email,
+            "name": user.name,
+            "picture": user.picture,
+        },
+    }
+
+
+@app.get("/api/auth/csrf", tags=["auth"])
+def get_csrf_token(request: Request, db: Session = Depends(get_db)):
+    session = get_session(request, db)
+    if session is None:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    return {"csrf_token": session.csrf_token}
+
+
+@app.post("/api/auth/logout", tags=["auth"])
+def logout(
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+):
+    session = get_session(request, db)
+    if session is None:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    require_csrf(request, session)
+    session.revoked_at = datetime.now(timezone.utc)
+    db.commit()
+    expire_session_cookie(response)
+    response.status_code = 204
+    return response

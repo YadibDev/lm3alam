@@ -1,3 +1,5 @@
+import hashlib
+from http.cookies import SimpleCookie
 from urllib.parse import parse_qs, urlparse
 
 import httpx
@@ -7,6 +9,7 @@ from sqlalchemy.orm import sessionmaker
 
 from app.auth.settings import GoogleAuthSettings
 from app.database import Base, get_db
+from app.models.session import Session as AuthSession
 from app.models.user import User
 from app.main import app, google_oauth
 
@@ -154,11 +157,27 @@ async def test_valid_callback_creates_google_user(monkeypatch, tmp_path):
                 follow_redirects=False,
             )
 
-        assert response.status_code == 501
+        assert response.status_code == 303
+        assert response.headers["location"] == "/account"
+        session_cookie = next(
+            value
+            for value in response.headers.get_list("set-cookie")
+            if value.startswith("lm3alam_session=")
+        )
+        parsed_cookie = SimpleCookie()
+        parsed_cookie.load(session_cookie)
+        cookie_value = parsed_cookie["lm3alam_session"].value
+        assert parsed_cookie["lm3alam_session"]["httponly"]
+        assert parsed_cookie["lm3alam_session"]["secure"]
+        assert parsed_cookie["lm3alam_session"]["samesite"].lower() == "lax"
+        assert parsed_cookie["lm3alam_session"]["max-age"] == "604800"
         with factory() as db:
             user = db.scalar(select(User))
             assert user is not None
             assert user.email == "person@example.com"
+            session = db.scalar(select(AuthSession))
+            assert session is not None
+            assert session.id == hashlib.sha256(cookie_value.encode()).hexdigest()
     finally:
         app.dependency_overrides.pop(get_db, None)
         engine.dispose()
