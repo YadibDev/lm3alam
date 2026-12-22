@@ -22,6 +22,13 @@ export const routes: Routes = [
     title: 'job',
   },
 
+  // The page that presents maalem to new visitors
+  {
+    path: 'welcome',
+    loadComponent: () => import('./landing/landing-page').then((m) => m.LandingPage),
+    title: 'maalem',
+  },
+
   // STAND-IN for person 1's login page
   { path: 'login', loadComponent: () => import('./base/login-page').then((m) => m.LoginPage), title: 'login' },
 

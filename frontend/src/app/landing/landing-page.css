@@ -1,0 +1,311 @@
+:host {
+  display: block;
+  --wide-side: max(var(--side), calc((100% - 1200px) / 2));
+}
+
+h2 {
+  font-size: clamp(28px, 3.4vw, 42px);
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+h3 {
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 600;
+}
+.logo {
+  font-size: 32px;
+  line-height: 44px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+.amount {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+/* ---------------------------------------------------------------- first screen */
+.hero {
+  position: relative;
+  padding-bottom: 64px;
+  background: var(--tape);
+}
+.top,
+.top-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.top {
+  min-height: 76px;
+}
+.lang {
+  min-height: var(--touch);
+  padding: 0 6px;
+}
+.hero-body {
+  display: grid;
+  gap: 36px;
+  padding-block: 16px 24px;
+}
+.hero-body > * {
+  min-width: 0;
+}
+h1 {
+  font-size: clamp(38px, 5.4vw, 68px);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.intro {
+  max-width: 34em;
+  margin-top: 20px;
+  font-size: 19px;
+  line-height: 30px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+.start,
+.ask {
+  flex: 1 1 220px;
+  width: auto;
+  min-height: var(--button);
+  font-size: 17px;
+}
+
+.demo {
+  overflow: hidden;
+  border: 3px solid var(--ink); /* else the yellow tape melts into the page */
+  border-radius: var(--radius);
+  background: var(--white);
+}
+.demo h2,
+.demo h3 {
+  padding: 20px var(--side) 12px;
+  font-size: 18px;
+  line-height: 26px;
+  letter-spacing: 0;
+}
+.demo h3 {
+  padding-bottom: 4px;
+}
+.demo li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-inline: var(--side);
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+}
+.demo li:first-child {
+  border-top: 0;
+}
+.who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.demo .big {
+  font-size: 40px;
+  line-height: 40px;
+}
+.demo .dh {
+  font-size: 22px;
+}
+.note {
+  padding: 10px var(--side) 18px;
+}
+
+/* ---------------------------------------------------------------- the bands */
+.band {
+  padding-block: clamp(48px, 7vw, 96px);
+}
+.band p {
+  max-width: 36em;
+  font-size: 17px;
+  line-height: 28px;
+}
+.band h2 + p {
+  margin-top: 16px;
+}
+.white {
+  background: var(--white);
+}
+
+.steps {
+  display: grid;
+  gap: 36px;
+  margin-top: 36px;
+}
+/* each step hangs from a piece of ruler */
+.steps li {
+  padding-top: 44px;
+  background:
+    linear-gradient(var(--ink) 0 0) 0 0 / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 16px) 0 0 / 100% 14px
+      no-repeat;
+}
+.steps app-icon {
+  color: var(--ink);
+}
+.steps h3 {
+  margin: 14px 0 8px;
+}
+
+.trades {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 32px;
+}
+.trade {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 168px;
+  padding: 18px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+}
+a.trade:hover {
+  border-color: var(--blue);
+}
+.closed {
+  border-style: dashed;
+  border-color: var(--steel);
+  color: var(--muted);
+}
+.trade-name {
+  margin-top: auto;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+}
+
+.promise {
+  display: grid;
+  gap: 40px;
+  background: var(--ink);
+  color: var(--white);
+}
+.promise li {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding-block: 18px;
+  border-top: 1px solid rgb(255 255 255 / 0.25);
+}
+.promise li:first-child {
+  border-top: 0;
+}
+.promise .amount {
+  color: var(--tape);
+}
+.promise .big {
+  font-size: 72px;
+  line-height: 68px;
+}
+.promise .dh {
+  font-size: 32px;
+}
+
+.b3 {
+  display: grid;
+  gap: 24px;
+  align-items: center;
+  background: var(--blue-soft);
+}
+.b3-figure {
+  display: grid;
+  place-content: center;
+  min-height: 320px;
+}
+.questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.questions .btn {
+  white-space: normal;
+}
+
+.maalem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  background: var(--tape);
+}
+.join {
+  min-height: var(--button);
+  padding-inline: 28px;
+  font-size: 17px;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 32px;
+  /* the last links stay readable next to Bouch3ayb */
+  padding-block: 28px 132px;
+  background: var(--white);
+}
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
+footer .link {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch);
+}
+
+@media (min-width: 700px) {
+  .logo {
+    font-size: 36px;
+  }
+  .start,
+  .ask {
+    max-width: 300px;
+  }
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+  }
+  .trades {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+@media (min-width: 1024px) {
+  .hero-body {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 64px;
+  }
+  .promise,
+  .b3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 64px;
+  }
+  .trade {
+    min-height: 210px;
+    padding: 24px;
+  }
+}
