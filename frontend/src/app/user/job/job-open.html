@@ -1,0 +1,180 @@
+@let job = this.job();
+@if (noOffer()) {
+  <!-- Problem table: no offer after 5 minutes -->
+  <div class="page">
+    @if (layout.desktop()) {
+      <app-header active="jobs" />
+    }
+    <header class="step-head" [class.wide]="layout.desktop()">
+      <a routerLink="/" class="back" [attr.aria-label]="t.header.back"
+        ><app-icon name="chevron-left" [size]="28"
+      /></a>
+      <span class="grow step-title">{{ nameOf(job.problem) }}</span>
+      <span
+        class="timer"
+        [attr.aria-label]="t.sent.timeLeft + ' : ' + t.sent.minutesLong(minutesLeft())"
+      >
+        <app-icon name="hourglass" [size]="20" /><span class="num">{{
+          t.sent.minutes(minutesLeft())
+        }}</span>
+      </span>
+    </header>
+    <main class="page-main no-offer" [class.narrow]="layout.desktop()">
+      <div class="side">
+        <h1 class="title">{{ t.noOffer.title }}</h1>
+        <p>{{ noOfferText() }}</p>
+      </div>
+      @if (job.price_changes_left > 0) {
+        <app-price-picker
+          class="picker"
+          [(value)]="newPrice"
+          [usual]="job.usual_price"
+          [legend]="legend()"
+        />
+        <div class="side">
+          <button
+            type="button"
+            class="btn btn-main"
+            [disabled]="busy() || newPrice() === job.customer_price"
+            (click)="sendPrice()"
+          >
+            {{ t.noOffer.sendPrice(newPrice()) }}
+          </button>
+        </div>
+      }
+      @if (photos() < 3) {
+        <div class="side">
+          <h2 class="also">{{ t.noOffer.alsoCan }}</h2>
+          <label class="card add-photo">
+            <input
+              type="file"
+              accept="image/*"
+              class="visually-hidden"
+              (change)="addPhoto($event)"
+            />
+            <app-icon
+              [name]="busy() ? 'loader' : 'camera'"
+              [size]="26"
+              class="blue"
+              [class.spin]="busy()"
+            />
+            <span class="grow">
+              <span class="strong block">{{ t.noOffer.addPhoto }}</span>
+              <span class="muted block">{{ t.noOffer.addPhotoWhy }}</span>
+            </span>
+            <app-icon name="chevron-right" [size]="22" />
+          </label>
+        </div>
+      }
+      @if (message(); as message) {
+        <p
+          class="side message"
+          [class.ok-box]="message.ok"
+          [class.error-box]="!message.ok"
+          role="status"
+        >
+          {{ message.text }}
+        </p>
+      }
+      <div class="grow"></div>
+      <button type="button" class="btn btn-red cancel" (click)="cancel.emit()">
+        {{ t.sent.cancel }}
+      </button>
+    </main>
+  </div>
+} @else {
+  <div class="page">
+    <app-header active="jobs" />
+    <main class="page-main sent" [class.wide]="layout.desktop()">
+      <div class="left">
+        <div class="intro">
+          <h1 class="title">{{ t.sent.title }}</h1>
+          <p class="muted">{{ told() }}</p>
+        </div>
+
+        @if (!layout.desktop()) {
+          <ng-container *ngTemplateOutlet="priceBlock" />
+          <div class="summary">
+            <span>
+              <span class="strong block">{{ nameOf(job.problem) }}</span>
+              <span class="muted block">{{ areaOf(job) }}</span>
+            </span>
+            <ng-container *ngTemplateOutlet="timer" />
+          </div>
+        }
+
+        <div class="slots">
+          @if (notice()) {
+            <p class="info-box" role="status">{{ notice() }}</p>
+          }
+          @if (job.offers_count > 0) {
+            <a class="offers-bar" [routerLink]="['/jobs', job.id, 'offers']">
+              <span class="num count">{{ job.offers_count }}</span>
+              <span class="grow">
+                <span class="strong block">{{ offersTitle() }}</span>
+                <span class="block soft">{{ t.sent.compare }}</span>
+              </span>
+              <app-icon name="chevron-right" [size]="26" />
+            </a>
+          } @else {
+            <div class="slot">{{ t.sent.waiting }}</div>
+          }
+          <div class="slot" aria-hidden="true"></div>
+          @if (layout.desktop()) {
+            <div class="slot" aria-hidden="true"></div>
+          }
+        </div>
+        <div class="grow"></div>
+        <button type="button" class="btn btn-red cancel" (click)="cancel.emit()">
+          {{ t.sent.cancel }}
+        </button>
+      </div>
+
+      @if (layout.desktop()) {
+        <aside class="card right">
+          <ng-container *ngTemplateOutlet="priceBlock" />
+          <div class="what">
+            @if (photo(); as photo) {
+              <app-media-img class="photo" [url]="photo.url" [alt]="t.sent.photoOf" />
+            }
+            <span class="grow">
+              <span class="strong block what-name">{{ nameOf(job.problem) }}</span>
+              <span class="block">{{ areaOf(job) }}</span>
+            </span>
+            <button type="button" class="link" (click)="editPrice.emit()">{{ t.sent.edit }}</button>
+          </div>
+          <div class="foot">
+            <span>{{ t.sent.timeLeft }}</span>
+            <ng-container *ngTemplateOutlet="timer" />
+          </div>
+        </aside>
+      }
+    </main>
+  </div>
+}
+
+<ng-template #priceBlock>
+  <div class="price-block yellow">
+    <span class="ruler-marks" aria-hidden="true"></span>
+    <span class="strong">{{ t.sent.yourPrice }}</span>
+    @if (job.customer_price !== null) {
+      <span class="big-price"
+        ><span class="num amount">{{ job.customer_price }}</span
+        ><span class="num dh">{{ t.price.dh }}</span></span
+      >
+    } @else {
+      <span class="free">{{ t.sent.noPrice }}</span>
+    }
+  </div>
+</ng-template>
+
+<ng-template #timer>
+  <span
+    class="timer"
+    [attr.aria-label]="t.sent.timeLeft + ' : ' + t.sent.minutesLong(minutesLeft())"
+  >
+    <app-icon name="hourglass" [size]="20" /><span class="num">{{
+      t.sent.minutes(minutesLeft())
+    }}</span>
+  </span>
+</ng-template>

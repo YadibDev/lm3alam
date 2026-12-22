@@ -1,0 +1,185 @@
+.title {
+  padding: 6px 0 14px;
+  font-size: 26px;
+  line-height: 33px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.problems {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.problem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+  font-weight: 500;
+  text-align: start;
+}
+.problem.on {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+}
+.problem-icon,
+.problem-check {
+  color: var(--blue);
+}
+.describe,
+.form-error {
+  margin-top: 14px;
+}
+.show-title {
+  margin: 24px 0 10px;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.gas {
+  display: flex;
+  gap: 10px;
+}
+.step1 .gas {
+  margin-top: auto;
+  padding: 24px 0 14px;
+}
+.map-box {
+  position: relative;
+  height: 200px;
+  background: var(--strip);
+}
+.map {
+  position: absolute;
+  inset: 0;
+}
+.map-wait,
+.wait-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.map-wait {
+  height: 100%;
+}
+.pick {
+  background: var(--white);
+}
+.place-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 0 var(--side);
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+}
+.place-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.change {
+  min-height: 48px;
+}
+.place-note {
+  padding: 8px var(--side) 0;
+}
+.step2 .title {
+  padding: 24px var(--side) 14px;
+}
+.unknown {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-height: 222px;
+  margin: 0 var(--side);
+  padding: 20px;
+}
+.unknown-check {
+  padding: 10px var(--side) 0;
+  font-weight: 500;
+}
+.bottom-bar,
+.desk-send {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* computer */
+.desk {
+  padding-block: 20px 32px;
+}
+.back-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-block: 0 8px;
+  margin-inline: -12px 0;
+}
+.cols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px 56px;
+}
+.left {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 480px;
+  min-width: 0;
+}
+.desk .title {
+  padding: 0 0 20px;
+  font-size: 34px;
+  line-height: 42px;
+}
+.desk .problem {
+  min-height: 58px;
+}
+.desk .show-title {
+  margin-top: 28px;
+}
+.help-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-top: 18px;
+}
+.price-card {
+  flex: 1 1 520px;
+  align-self: flex-start;
+  min-width: 0;
+  overflow: hidden;
+}
+.desk .map-box {
+  height: 168px;
+}
+.desk .place-row {
+  min-height: 60px;
+  padding: 0 28px;
+}
+.desk .price-title {
+  padding: 24px 28px 12px;
+  font-size: 30px;
+  line-height: 37px;
+  text-align: center;
+}
+.desk .unknown {
+  margin: 0 28px;
+}
+.desk .unknown-check {
+  padding-inline: 28px;
+}
+.desk-send {
+  padding: 16px 28px 28px;
+}

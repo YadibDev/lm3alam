@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Travail : prix final</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Readex+Pro:wght@400;500;600;700&display=swap"
+    />
+    <style>
+      body {
+        margin: 0;
+      }
+      a {
+        color: #1e46b8;
+        text-decoration: none;
+      }
+      button,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      style="
+        position: relative;
+        width: 100%;
+        min-height: 100vh;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        background: #edf1f5;
+        color: #0f1b3d;
+        font-family: &quot;Readex Pro&quot;, sans-serif;
+        font-size: 16px;
+        line-height: 24px;
+      "
+    >
+      <header
+        style="
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0 32px;
+          flex-shrink: 0;
+          min-height: 76px;
+          box-sizing: border-box;
+          padding: 0 max(24px, calc((100% - 1280px) / 2));
+          background: #ffffff;
+          border-bottom: 1px solid #cbd4e0;
+        "
+      >
+        <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px"
+          ><a
+            href="/"
+            aria-label="maalem, accueil"
+            style="
+              display: flex;
+              align-items: center;
+              min-height: 44px;
+              font-size: 36px;
+              line-height: 40px;
+              font-weight: 700;
+              letter-spacing: -0.05em;
+              color: #0f1b3d;
+            "
+            >maalem</a
+          ><a
+            href="/"
+            style="
+              position: relative;
+              display: flex;
+              align-items: center;
+              gap: 8px;
+              height: 76px;
+              font-size: 17px;
+              font-weight: 500;
+              color: #0f1b3d;
+            "
+            >Accueil</a
+          ><a
+            href="/jobs/12/offers"
+            aria-current="page"
+            style="
+              position: relative;
+              display: flex;
+              align-items: center;
+              gap: 8px;
+              height: 76px;
+              font-size: 17px;
+              font-weight: 600;
+              color: #1e46b8;
+            "
+            >Mes travaux<span style="position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #1e46b8"></span></a
+          ><a
+            href="/bouch3ayb"
+            style="
+              position: relative;
+              display: flex;
+              align-items: center;
+              gap: 8px;
+              height: 76px;
+              font-size: 17px;
+              font-weight: 500;
+              color: #0f1b3d;
+            "
+            ><svg width="28" height="31" viewBox="8 6 74 82" aria-hidden="true" style="display: block; flex-shrink: 0">
+              <path d="M10 82V43C10 22 25 8 45 8s35 14 35 35v39a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5z" fill="#1E46B8"></path>
+              <circle cx="45" cy="43" r="27" fill="#FFC21A"></circle>
+              <circle cx="35" cy="37" r="3.6" fill="#0F1B3D"></circle>
+              <circle cx="55" cy="37" r="3.6" fill="#0F1B3D"></circle>
+              <path
+                d="M45 47.5c-3.5-4-9.5-4-13-.5-2.5 2.5-5.5 3.8-9 2.5 1.5 6.5 8 9.5 14 7.8 3.5-1 6-3 8-5.3 2 2.3 4.5 4.3 8 5.3 6 1.7 12.5-1.3 14-7.8-3.5 1.3-6.5 0-9-2.5-3.5-3.5-9.5-3.5-13 .5z"
+                fill="#0F1B3D"
+              ></path></svg
+            >Bouch3ayb</a
+          ></span
+        ><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 12px 0"
+          ><a
+            href="/maalem"
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              gap: 10px;
+              min-height: 48px;
+              box-sizing: border-box;
+              padding: 0 20px;
+              border-radius: 12px;
+              background: #ffc21a;
+              border: 0;
+              color: #0f1b3d;
+              font-weight: 600;
+              white-space: nowrap;
+            "
+            ><svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#0F1B3D"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"></path>
+              <path d="m18 15 4-4"></path>
+              <path
+                d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"
+              ></path></svg
+            >Passer en mode maalem</a
+          ><a href="/account" style="display: flex; align-items: center; gap: 12px; color: #0f1b3d; font-weight: 600"
+            ><span style="display: block; flex-shrink: 0; width: 44px; height: 44px; border-radius: 44px; overflow: hidden"
+              ><svg width="44" height="44" viewBox="0 0 64 64" role="img" aria-label="Portrait de Fatima">
+                <rect width="64" height="64" fill="#F7C9BC"></rect>
+                <path d="M12 64c0-13 4-18 8-22-4-20 2-32 12-32s16 12 12 32c4 4 8 9 8 22z" fill="#7A2E4D"></path>
+                <ellipse cx="32" cy="29" rx="9.5" ry="12" fill="#D3A078"></ellipse>
+                <path d="M21.5 25c1-9 5-12 10.5-12s9.5 3 10.5 12c-3-6-6-7-10.5-7s-7.5 1-10.5 7z" fill="#7A2E4D"></path></svg></span
+            >Fatima</a
+          ></span
+        >
+      </header>
+      <main style="display: flex; flex-wrap: wrap; flex-grow: 1">
+        <section style="position: relative; flex: 1.7 1 560px; min-width: 0; min-height: 420px; overflow: hidden">
+          <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: #ffc21a">
+            <div
+              aria-hidden="true"
+              style="
+                position: absolute;
+                left: -1px;
+                top: 0;
+                width: 100%;
+                height: 38px;
+                background: repeating-linear-gradient(90deg, #0f1b3d 0 4px, transparent 4px 36px);
+              "
+            ></div>
+            <div
+              aria-hidden="true"
+              style="
+                position: absolute;
+                left: -1px;
+                top: 0;
+                width: 100%;
+                height: 76px;
+                background: repeating-linear-gradient(90deg, #0f1b3d 0 6px, transparent 6px 180px);
+              "
+            ></div>
+            <div
+              style="
+                position: absolute;
+                left: 48px;
+                right: 24px;
+                bottom: 56px;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: baseline;
+                gap: 0 24px;
+              "
+            >
+              <span
+                style="
+                  font-family: &quot;Barlow Condensed&quot;, sans-serif;
+                  font-weight: 700;
+                  font-size: 400px;
+                  line-height: 384px;
+                  color: #0f1b3d;
+                  white-space: nowrap;
+                "
+                >250</span
+              ><span
+                style="
+                  font-family: &quot;Barlow Condensed&quot;, sans-serif;
+                  font-weight: 700;
+                  font-size: 150px;
+                  line-height: 144px;
+                  color: #0f1b3d;
+                  white-space: nowrap;
+                "
+                >DH</span
+              >
+            </div>
+          </div>
+        </section>
+        <section
+          style="
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 440px;
+            min-width: 0;
+            box-sizing: border-box;
+            padding: 40px clamp(24px, 4vw, 48px) 32px;
+            background: #edf1f5;
+            border-left: 1px solid #cbd4e0;
+          "
+        >
+          <div style="display: flex; align-items: center; gap: 14px">
+            <span style="display: block; flex-shrink: 0; width: 56px; height: 56px; border-radius: 56px; overflow: hidden"
+              ><svg width="56" height="56" viewBox="0 0 64 64" role="img" aria-label="Portrait de Said">
+                <rect width="64" height="64" fill="#FFE08A"></rect>
+                <path d="M6 64c1-13 10-19 26-19s25 6 26 19z" fill="#1E46B8"></path>
+                <path d="M26 38h12v9a6 6 0 0 1-12 0z" fill="#C98F62"></path>
+                <path d="M26 40c4 4 8 4 12 0v3c-4 4-8 4-12 0z" fill="#2A1D16" opacity=".22"></path>
+                <ellipse cx="32" cy="28" rx="11" ry="13.5" fill="#C98F62"></ellipse>
+                <circle cx="20.8" cy="29" r="2.6" fill="#C98F62"></circle>
+                <circle cx="43.2" cy="29" r="2.6" fill="#C98F62"></circle>
+                <path d="M20.5 21c0-8 5-12 11.5-12s11.5 4 11.5 12z" fill="#FFFFFF"></path>
+                <path d="M20.5 18.5h23v3h-23z" fill="#CBD4E0"></path>
+                <path d="M25 34.5c2-2.5 5-2.5 7-1 2-1.5 5-1.5 7 1-2 1.5-5 1.5-7 .5-2 1-5 1-7-.5z" fill="#6E6A66"></path></svg></span
+            ><span style="font-size: 18px; font-weight: 600; flex-grow: 1">Said est chez vous</span
+            ><a
+              href="tel:+212600000000"
+              aria-label="Appeler Said"
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 48px;
+                height: 48px;
+                border-radius: 24px;
+                background: #ffffff;
+                border: 1px solid #cbd4e0;
+                box-sizing: border-box;
+              "
+              ><svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#0F1B3D"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"
+                ></path></svg
+            ></a>
+          </div>
+          <div style="padding: 24px 0 24px">
+            <h1 style="margin: 0; font-size: 38px; line-height: 47px; font-weight: 600; letter-spacing: -0.015em; text-wrap: balance">
+              Acceptez-vous le prix final&nbsp;?
+            </h1>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 12px; font-size: 18px">
+            <div style="display: flex; gap: 12px">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#0B6B44"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                style="flex-shrink: 0"
+              >
+                <path d="M20 6 9 17l-5-5"></path></svg
+              ><span>Avec les pièces</span>
+            </div>
+            <div style="display: flex; gap: 12px">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#0B6B44"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                style="flex-shrink: 0"
+              >
+                <path d="M20 6 9 17l-5-5"></path></svg
+              ><span>La visite de 50&nbsp;DH est comprise</span>
+            </div>
+          </div>
+          <div
+            style="
+              margin-top: 28px;
+              padding: 16px 20px;
+              border-radius: 4px 12px 12px 12px;
+              background: #ffffff;
+              border: 1px solid #cbd4e0;
+              font-size: 17px;
+              line-height: 26px;
+            "
+          >
+            Le tuyau sous l’évier est cassé. Je dois le remplacer.
+          </div>
+          <div style="flex-grow: 1; min-height: 24px"></div>
+          <p style="margin: 0; padding-bottom: 16px; color: #46526a">Pas de travail sans votre accord.</p>
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <a
+              href="/jobs/12"
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                min-height: 56px;
+                box-sizing: border-box;
+                border-radius: 12px;
+                background: #1e46b8;
+                border: 0;
+                color: #ffffff;
+                font-size: 17px;
+                font-weight: 600;
+                text-align: center;
+              "
+              >Accepter 250&nbsp;DH</a
+            ><a
+              href="/jobs/12"
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                min-height: 56px;
+                box-sizing: border-box;
+                border-radius: 12px;
+                background: #ffffff;
+                border: 2px solid #0f1b3d;
+                color: #0f1b3d;
+                font-size: 17px;
+                font-weight: 600;
+                text-align: center;
+              "
+              >Refuser et payer la visite, 50&nbsp;DH</a
+            >
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

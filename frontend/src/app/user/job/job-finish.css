@@ -1,0 +1,155 @@
+.title {
+  padding: 8px 0 14px;
+}
+.paid,
+.closed {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--side);
+}
+.amount-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 92px;
+  padding: 0 18px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+.amount-box:focus-within {
+  border-color: var(--blue);
+  outline: 2px solid var(--blue);
+}
+.amount-input {
+  /* width 0: the box decides the size (an input is 20 letters wide by itself, far too wide at 160px) */
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  outline: none;
+  color: var(--ink);
+  font-size: 66px;
+  line-height: 70px;
+}
+.dh {
+  font-size: 36px;
+  line-height: 35px;
+}
+.note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  font-weight: 500;
+}
+.rate {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 28px;
+  padding: 28px var(--side) 0;
+  border-top: 1px solid var(--line);
+}
+.rate:empty {
+  display: none;
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.how {
+  font-size: 22px;
+  line-height: 29px;
+  font-weight: 600;
+}
+.comment {
+  height: 100px;
+  resize: none;
+}
+.closed {
+  gap: 16px;
+  padding-block: 24px 32px;
+}
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+}
+.paid-amount {
+  text-align: end;
+}
+.big-num {
+  font-size: 30px;
+  line-height: 30px;
+}
+.mine,
+.rate-later {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+
+/* computer */
+.desk .main {
+  padding: 28px var(--wide-side) 40px;
+}
+.desk .top {
+  margin-block: 0 20px;
+  margin-inline: -12px 0;
+  padding: 0;
+}
+.cols {
+  display: flex;
+  flex-direction: column;
+}
+.desk .cols {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 32px 56px;
+}
+.desk .paid {
+  flex: 1 1 440px;
+  min-width: 0;
+  padding: 0;
+}
+.desk .title {
+  padding: 0 0 24px;
+  font-size: 34px;
+  line-height: 42px;
+}
+.desk .amount-box {
+  height: 200px;
+  padding: 0 40px;
+}
+.desk .amount-input {
+  font-size: 160px;
+  line-height: 164px;
+}
+.desk .dh {
+  font-size: 76px;
+  line-height: 73px;
+}
+.desk .rate {
+  flex: 1 1 480px;
+  min-width: 0;
+  gap: 24px;
+  margin: 0;
+  padding: 32px;
+  border-top: 1px solid var(--line);
+}
+.desk .how {
+  font-size: 28px;
+  line-height: 36px;
+}
+.desk .closed {
+  width: min(640px, 100%);
+  margin-inline: auto;
+  padding-inline: 0;
+}

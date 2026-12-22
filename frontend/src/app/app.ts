@@ -1,12 +1,39 @@
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
+import { Api } from './base/api';
+import { texts } from './texts/texts';
+import { Icon } from './base/icon';
+
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
-  templateUrl: './app.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterOutlet, Icon],
+  template: `
+    @if (!api.online()) {
+      <div class="offline" role="status"><app-icon name="wifi-off" [size]="20" />{{ t.page.offline }}</div>
+    }
+    <router-outlet />
+  `,
+  styles: `
+    .offline {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px var(--side);
+      background: var(--red);
+      color: var(--white);
+      font-weight: 600;
+      text-align: center;
+    }
+  `,
 })
 export class App {
-  protected readonly title = signal('frontend');
+  protected readonly api = inject(Api);
+  protected readonly t = texts;
 }
