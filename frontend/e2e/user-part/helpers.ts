@@ -35,6 +35,44 @@ export async function devUser(request: APIRequestContext, name: string): Promise
   return user;
 }
 
+/** The pages in Arabic from the first load (the choice is kept in the browser, like the switch does). */
+export async function inArabic(page: Page): Promise<void> {
+  await page.addInitScript(() => localStorage.setItem('maalem.lang', 'ar'));
+}
+
+/** Latin words allowed in an Arabic page: the logo, the map credit, the names of the test people. */
+const LATIN_ALLOWED = new Set([
+  'maalem',
+  'OpenStreetMap',
+  ...['Fatima', 'Zahra', 'Omar', 'Benali', 'Nadia', 'Amrani', 'Karima', 'Idrissi'],
+  ...['Youssef', 'Said', 'Hassan'],
+]);
+
+/**
+ * No French left in an Arabic page: its texts, the names screen readers say, the tab title.
+ * Left out: what people wrote themselves ([dir=auto]) and what is in French on purpose ([lang=fr]).
+ */
+export async function expectNoFrench(page: Page): Promise<void> {
+  const words = await page.evaluate(() => {
+    const skipped = (el: Element | null) => !!el?.closest('[lang=fr], [dir=auto], script, style, noscript');
+    const found = new Set<string>();
+    const add = (text: string | null | undefined) => {
+      for (const word of (text ?? '').match(/[A-Za-zÀ-ÿ]{2,}/g) ?? []) found.add(word);
+    };
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!skipped(node.parentElement)) add(node.textContent);
+    }
+    for (const el of document.querySelectorAll('[aria-label], [aria-valuetext], [placeholder], [title], [alt]')) {
+      if (skipped(el)) continue;
+      for (const name of ['aria-label', 'aria-valuetext', 'placeholder', 'title', 'alt']) add(el.getAttribute(name));
+    }
+    add(document.title);
+    return [...found];
+  });
+  expect(words.filter((word) => !LATIN_ALLOWED.has(word)), `French words in ${page.url()}`).toEqual([]);
+}
+
 /** A job sent straight to the server (faster than the pages when the test is about something else). */
 export async function sendJob(request: APIRequestContext, user: DevUser, price: number | null = 150): Promise<number> {
   const response = await request.post('/api/v1/jobs', {
@@ -77,9 +115,9 @@ export function jobIdFrom(page: Page): number {
   return Number(match[1]);
 }
 
-/** No sideways scrolling. */
+/** No sideways scrolling (a phone's window grows with the page, so the page is measured against its own box). */
 export async function expectNoSideScroll(page: Page): Promise<void> {
-  const sizes = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, width: window.innerWidth }));
+  const sizes = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, width: document.documentElement.clientWidth }));
   expect(sizes.scroll, `page is ${sizes.scroll}px wide in a ${sizes.width}px screen`).toBeLessThanOrEqual(sizes.width);
 }
 
