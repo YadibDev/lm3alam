@@ -1,0 +1,28 @@
+:root {
+  /* colours */
+  --ink: #0F1B3D;        /* text */
+  --blue: #1E46B8;       /* everything the user can press */
+  --blue-dark: #16348A;  /* link under the mouse */
+  --blue-soft: #E3EAFB;  /* chosen row */
+  --tape: #FFC21A;       /* prices, and the maalem side */
+  --ground: #EDF1F5;     /* page background */
+  --strip: #DAE2EC;      /* summary strip and sort buttons */
+  --white: #FFFFFF;      /* cards and bars */
+  --line: #CBD4E0;       /* borders */
+  --steel: #A9B5C6;      /* dashed borders, end of the tape */
+  --muted: #46526A;      /* small text */
+  --green: #0B6B44;
+  --green-soft: #DDF2E7;
+  --red: #B3261E;        /* cancel, problem */
+  --red-soft: #FBE6E3;
+
+  /* words and numbers */
+  --font-text: 'Readex Pro', sans-serif;
+  --font-number: 'Barlow Condensed', sans-serif;  /* always 700: prices, minutes, km */
+
+  /* sizes */
+  --radius: 12px;
+  --button: 56px;   /* height of a main button */
+  --touch: 44px;    /* smallest thing a finger can press */
+  --side: 20px;     /* left and right space on a phone */
+}

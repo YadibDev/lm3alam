@@ -1,0 +1,164 @@
+.body {
+  padding-bottom: 14px;
+}
+.left {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 20px var(--side) 0;
+}
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 4px var(--side) 0;
+}
+.what-price {
+  color: var(--muted);
+}
+.tall {
+  min-height: 48px;
+}
+.taken {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 14px var(--side) 0;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--white);
+}
+.error-box {
+  margin: 14px var(--side) 0;
+}
+.sort-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 14px var(--side) 12px;
+}
+.sort {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  max-width: 420px;
+  padding: 4px;
+  border-radius: var(--radius);
+  background: var(--strip);
+}
+.sort button {
+  min-height: var(--touch);
+  padding: 0 4px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 600;
+}
+.sort .on {
+  background: var(--white);
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 var(--side);
+}
+.slot.list {
+  margin-top: 14px;
+}
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px var(--side) 0;
+}
+.live {
+  text-align: center;
+}
+.cancel {
+  align-self: center;
+  margin-top: 8px;
+}
+
+/* computer */
+.body.wide {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 32px 40px;
+  padding-block: 36px 40px;
+}
+.wide .left {
+  flex: 1000 1 620px;
+}
+.wide .head,
+.wide .sort-row,
+.wide .foot {
+  padding-inline: 0;
+}
+.wide .head {
+  padding-top: 0;
+}
+.wide .title {
+  font-size: 36px;
+  line-height: 45px;
+}
+.wide .timer .num {
+  font-size: 34px;
+  line-height: 33px;
+}
+.wide .summary {
+  gap: 12px 16px;
+  margin: 20px 0;
+  padding-block: 12px;
+  padding-inline: 12px 18px;
+  border-radius: var(--radius);
+  background: var(--strip);
+}
+.wide .what-price {
+  color: var(--ink);
+}
+.photo {
+  width: 92px;
+  height: 68px;
+  border-radius: 8px;
+}
+.wide .taken,
+.wide .error-box {
+  margin: 0 0 14px;
+}
+.wide .sort-row {
+  padding-top: 0;
+}
+.wide .list {
+  margin: 0;
+}
+.wide .foot {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.right {
+  flex: 1 1 400px;
+  min-width: 0;
+}
+.choose {
+  padding: 24px;
+}
+.summary .red {
+  color: var(--red);
+}

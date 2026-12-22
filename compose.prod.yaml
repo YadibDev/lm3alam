@@ -2,6 +2,9 @@ services:
   backend:
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000
     volumes: []
+    environment:
+      # The server refuses to start while the stand-in login is in the code (docs/stand-ins.md).
+      APP_ENV: production
 
   nginx:
     volumes:

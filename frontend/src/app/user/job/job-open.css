@@ -1,0 +1,179 @@
+.title {
+  font-size: 26px;
+  line-height: 33px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.intro {
+  padding: 24px var(--side) 22px;
+}
+.intro p {
+  margin-top: 6px;
+}
+.yellow {
+  height: 172px;
+  padding: 0 var(--side) 14px;
+}
+.amount {
+  font-size: 96px;
+  line-height: 92px;
+}
+.dh {
+  font-size: 40px;
+  line-height: 38px;
+}
+.free {
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 600;
+}
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 72px;
+  padding: 0 var(--side);
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+}
+.slots {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px var(--side);
+}
+.offers-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 92px;
+  padding: 12px 20px;
+  border-radius: var(--radius);
+  background: var(--blue);
+  color: var(--white);
+}
+.offers-bar:hover {
+  background: var(--blue-dark);
+}
+.count {
+  font-size: 64px;
+  line-height: 60px;
+}
+.soft {
+  color: var(--blue-soft);
+}
+.left {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.cancel {
+  align-self: center;
+  margin-bottom: 14px;
+}
+
+/* no offer yet */
+.no-offer .title {
+  padding: 14px 0 8px;
+}
+.picker {
+  margin-top: 22px;
+}
+.picker + .side {
+  margin-top: 16px;
+}
+.also {
+  margin: 28px 0 10px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.add-photo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 84px;
+  padding: 12px 16px;
+  cursor: pointer;
+}
+.add-photo:has(input:focus-visible) {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.message {
+  margin: 12px var(--side) 0;
+}
+.narrow {
+  width: min(640px, 100%);
+  margin-inline: auto;
+}
+
+/* computer */
+.sent.wide {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 40px;
+  padding-block: 36px 40px;
+}
+.wide .left {
+  flex: 1000 1 620px;
+}
+.wide .intro {
+  padding: 0 0 24px;
+}
+.wide .title {
+  font-size: 36px;
+  line-height: 45px;
+}
+.wide .intro p {
+  font-size: 19px;
+  line-height: 29px;
+}
+.wide .slots {
+  padding: 0;
+}
+.wide .slot {
+  min-height: 104px;
+}
+.wide .cancel {
+  align-self: flex-start;
+  margin-top: 16px;
+  padding: 0;
+}
+.right {
+  flex: 1 1 400px;
+  overflow: hidden;
+}
+.right .yellow {
+  height: 236px;
+  padding: 0 24px 20px;
+}
+.right .amount {
+  font-size: 150px;
+  line-height: 144px;
+}
+.right .dh {
+  font-size: 60px;
+  line-height: 58px;
+}
+.what {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+}
+.photo {
+  width: 112px;
+  height: 84px;
+  border-radius: 10px;
+}
+.what-name {
+  font-size: 18px;
+}
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 0 24px;
+  border-top: 1px solid var(--line);
+}

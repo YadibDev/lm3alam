@@ -1,0 +1,225 @@
+<!-- What a problem, the place and the price look like; used by the phone steps and the computer page. -->
+<ng-template #problemPart>
+  <h1 class="title">{{ t.newJob.whatProblem }}</h1>
+  <div class="problems" role="group" [attr.aria-label]="t.newJob.whatProblem">
+    @for (item of problems(); track item.id) {
+      <button
+        type="button"
+        class="problem"
+        [class.on]="item.id === draft().problemTypeId"
+        [attr.aria-pressed]="item.id === draft().problemTypeId"
+        (click)="chooseProblem(item)"
+      >
+        <app-icon [name]="problemIcon(item.id)" [size]="26" class="problem-icon" />
+        <span class="grow">{{ nameOf(item) }}</span>
+        @if (item.id === draft().problemTypeId) {
+          <app-icon name="check" [size]="24" [stroke]="2.5" class="problem-check" />
+        }
+      </button>
+    }
+  </div>
+  @if (problem()?.needs_description || draft().description) {
+    <div class="field describe">
+      <label for="description" class="field-label">{{ t.newJob.describe }}</label>
+      <textarea
+        id="description"
+        dir="auto"
+        class="input"
+        maxlength="300"
+        rows="3"
+        aria-describedby="description-hint"
+        [value]="draft().description"
+        (input)="describe($event)"
+      ></textarea>
+      <p id="description-hint" class="small muted">
+        {{ t.newJob.describeHint(descriptionLeft()) }}
+      </p>
+    </div>
+  }
+  @if (formError()) {
+    <p class="error-box form-error" role="alert">{{ formError() }}</p>
+  }
+
+  <h2 class="show-title">{{ t.newJob.show }}</h2>
+  <app-media-picker
+    [photos]="draft().photos"
+    [voice]="draft().voice"
+    [maxPhotos]="rules()?.max_photos ?? 3"
+    (photosChange)="setPhotos($event)"
+    (voiceChange)="setVoice($event)"
+  />
+</ng-template>
+
+<ng-template #helpPart>
+  <p class="gas small muted">
+    <app-icon name="alert" [size]="20" class="red" />
+    <span>{{ t.newJob.noGas }}</span>
+  </p>
+</ng-template>
+
+<ng-template #placePart>
+  <div class="map-box">
+    @if (draft().place; as place) {
+      <app-place-map
+        class="map"
+        [lat]="place.lat"
+        [lng]="place.lng"
+        [label]="t.newJob.mapLabel + ' : ' + placeName(place.areaName)"
+      />
+    } @else {
+      <div class="map-wait muted">
+        <span class="wait-text" role="status">
+          @if (locating()) {
+            <app-icon name="loader" class="spin" [size]="24" />
+            {{ t.newJob.locating }}
+          }
+        </span>
+        @if (!locating()) {
+          <button type="button" class="btn btn-outline pick" (click)="changePlace()">
+            <app-icon name="map-pin" [size]="22" />
+            {{ t.newJob.pickOnMap }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+  @if (draft().place) {
+    <div class="place-row">
+      <span class="place-name">
+        <app-icon name="map-pin" [size]="24" class="blue" />
+        {{ placeLabel() }}
+      </span>
+      <button type="button" class="link change" (click)="changePlace()">
+        {{ t.newJob.change }}
+      </button>
+    </div>
+  }
+  @if (placeNote()) {
+    <p class="place-note small muted" role="status">{{ placeNote() }}</p>
+  }
+</ng-template>
+
+<ng-template #pricePart>
+  <h2 class="title price-title">{{ t.newJob.howMuch }}</h2>
+  @if (unknownPrice()) {
+    <div class="unknown card">
+      <p class="strong">{{ t.newJob.unknownInfo1(trade()) }}</p>
+      <p>{{ t.newJob.unknownInfo2 }}</p>
+    </div>
+  } @else {
+    <app-price-picker
+      [value]="tapePrice()"
+      (valueChange)="setPrice($event)"
+      [usual]="usual()"
+      [legend]="legend()"
+      [min]="rules()?.price_min ?? 20"
+      [max]="rules()?.price_max ?? 1000"
+    />
+  }
+  <label class="check unknown-check">
+    <input type="checkbox" [checked]="unknownPrice()" (change)="toggleUnknown($event)" />
+    {{ t.newJob.unknownPrice }}
+  </label>
+</ng-template>
+
+<ng-template #sendPart>
+  @if (sendError(); as error) {
+    <div class="error-box send-error" role="alert">
+      <p>{{ error.text }}</p>
+      @if (error.jobLink) {
+        <a class="link" [routerLink]="error.jobLink">{{ t.errors.seeMyJob }}</a>
+      }
+    </div>
+  }
+  @if (nearCount() === 0) {
+    <p class="small muted">{{ t.newJob.nobodyNow(trade()) }}</p>
+  }
+  <button
+    type="button"
+    class="btn btn-main"
+    [disabled]="sending() || !draft().place"
+    (click)="sendJob()"
+  >
+    @if (sending()) {
+      <app-icon name="loader" class="spin" [size]="22" />
+    }
+    {{ sendLabel() }}
+  </button>
+</ng-template>
+
+@if (layout.desktop()) {
+  <div class="page">
+    <app-header />
+    <main class="wide desk">
+      <div class="back-row">
+        <a routerLink="/" class="back" [attr.aria-label]="t.header.back"
+          ><app-icon name="chevron-left" [size]="28"
+        /></a>
+        <span class="step-title">{{ tradeName() }}</span>
+      </div>
+      @if (!catalog() || loadError()) {
+        <app-page-state [error]="loadError()" (retry)="load()" />
+      } @else {
+        <div class="cols">
+          <div class="left">
+            <ng-container *ngTemplateOutlet="problemPart" />
+            <div class="help-row">
+              <ng-container *ngTemplateOutlet="helpPart" />
+            </div>
+          </div>
+          <section class="card price-card" [attr.aria-label]="t.newJob.howMuch">
+            <ng-container *ngTemplateOutlet="placePart" />
+            <ng-container *ngTemplateOutlet="pricePart" />
+            <div class="desk-send">
+              <ng-container *ngTemplateOutlet="sendPart" />
+            </div>
+          </section>
+        </div>
+      }
+    </main>
+  </div>
+} @else {
+  <div class="page phone">
+    <header class="step-head">
+      @if (phoneStep() === 1) {
+        <a routerLink="/" class="back" [attr.aria-label]="t.header.back"
+          ><app-icon name="chevron-left" [size]="28"
+        /></a>
+      } @else {
+        <button
+          type="button"
+          class="back"
+          [attr.aria-label]="t.header.back"
+          (click)="backToStep1()"
+        >
+          <app-icon name="chevron-left" [size]="28" />
+        </button>
+      }
+      <span class="step-title grow">{{ tradeName() }}</span>
+      <span class="small muted">{{ t.newJob.step(phoneStep()) }}</span>
+    </header>
+    @if (!catalog() || loadError()) {
+      <main class="page-main">
+        <app-page-state [error]="loadError()" (retry)="load()" />
+      </main>
+    } @else if (phoneStep() === 1) {
+      <main class="page-main side step1">
+        <ng-container *ngTemplateOutlet="problemPart" />
+        <ng-container *ngTemplateOutlet="helpPart" />
+      </main>
+      <div class="bottom-bar">
+        <button type="button" class="btn btn-main" (click)="next()">{{ t.newJob.continue }}</button>
+      </div>
+    } @else {
+      <main class="page-main step2">
+        <ng-container *ngTemplateOutlet="placePart" />
+        <ng-container *ngTemplateOutlet="pricePart" />
+      </main>
+      <div class="bottom-bar">
+        <ng-container *ngTemplateOutlet="sendPart" />
+      </div>
+    }
+  </div>
+}
+
+<app-place-sheet (placeChange)="setPlace($event)" />
