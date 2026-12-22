@@ -1,1 +1,119 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  color: #233143;
+  background: #f5f7f8;
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid #58a892;
+  outline-offset: 3px;
+}
+
+.auth-page {
+  display: grid;
+  min-height: calc(100vh - 4.25rem);
+  padding: 2rem 1.25rem;
+  place-items: center;
+}
+
+.auth-card {
+  background: #fff;
+  border: 1px solid #e6e9ed;
+  border-radius: 1rem;
+  box-shadow: 0 1rem 2.5rem rgb(35 49 67 / 8%);
+  max-width: 28rem;
+  padding: 2.5rem;
+  text-align: center;
+  width: 100%;
+}
+
+.eyebrow {
+  color: #176b55;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  margin: 0 0 0.75rem;
+  text-transform: uppercase;
+}
+
+.auth-card h1 {
+  font-size: clamp(1.75rem, 5vw, 2.25rem);
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+
+.description {
+  color: #637184;
+  line-height: 1.6;
+  margin: 0.75rem 0 1.75rem;
+}
+
+.primary-button {
+  align-items: center;
+  background: #176b55;
+  border: 0;
+  border-radius: 0.6rem;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: 650;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.75rem 1.25rem;
+  text-decoration: none;
+  transition: background-color 120ms ease;
+}
+
+.primary-button:hover {
+  background: #10513f;
+}
+
+.error-message {
+  background: #fff0ef;
+  border-radius: 0.5rem;
+  color: #9c2c24;
+  line-height: 1.5;
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+}
+
+.avatar {
+  border-radius: 50%;
+  height: 5rem;
+  margin-bottom: 1rem;
+  object-fit: cover;
+  width: 5rem;
+}
+
+.user-name {
+  font-size: 1.1rem;
+  font-weight: 650;
+  margin: 1.25rem 0 0;
+}
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 2rem 1.25rem;
+  }
+}
