@@ -1,0 +1,56 @@
+ Version control
+.git
+.gitignore
+# Secrets, environment files, and TLS certificates
+.env
+.env.*
+*.pem
+*.key
+*.crt
+nginx/certs/
+certs/
+# Documentation and repo-level tooling
+*.md
+Makefile
+compose*.yaml
+compose*.yml
+docker-compose*.yaml
+docker-compose*.yml
+# Angular / Node.js (frontend)
+**/node_modules/
+frontend/.angular/
+frontend/dist/
+frontend/out-tsc/
+frontend/coverage/
+frontend/tmp/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+# Python / FastAPI (backend)
+**/__pycache__/
+**/*.py[cod]
+**/*$py.class
+.venv/
+venv/
+backend/.venv/
+backend/venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+# Local data and logs
+postgres_data/
+*.db
+*.sqlite*
+*.log
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
