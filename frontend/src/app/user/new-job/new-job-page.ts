@@ -14,7 +14,7 @@ import { inAgadir, myPosition, nearestArea } from '../../base/places';
 import { PricePicker } from '../../base/price-picker';
 import { Session } from '../../base/session';
 import { Job, NewJobBody, Problem, TradesResponse } from '../../base/types';
-import { errorText, fr, problemA } from '../../texts/fr';
+import { errorText, nameOf, problemA, texts } from '../../texts/texts';
 import { MediaPicker } from './media-picker';
 import { PlaceSheet } from './place-sheet';
 
@@ -36,7 +36,8 @@ export class NewJobPage implements OnInit {
   /** `?send=1` after the login: send the kept draft without asking again. */
   readonly send = input<string | undefined>();
 
-  protected readonly t = fr;
+  protected readonly t = texts;
+  protected readonly nameOf = nameOf;
   protected readonly layout = inject(Layout);
   protected readonly session = inject(Session);
   private readonly api = inject(Api);
@@ -49,13 +50,21 @@ export class NewJobPage implements OnInit {
   protected readonly draft = this.drafts.draft;
 
   protected readonly tradeInfo = computed(() => this.catalog()?.trades.find((item) => item.id === this.trade()) ?? null);
+  protected readonly tradeName = computed(() => {
+    const trade = this.tradeInfo();
+    return trade ? nameOf(trade) : '';
+  });
+  protected readonly placeLabel = computed(() => {
+    const place = this.draft().place;
+    return place ? this.placeName(place.areaName) : texts.newJob.where;
+  });
   protected readonly problems = computed(() => this.tradeInfo()?.problems ?? []);
   protected readonly problem = computed(() => this.problems().find((item) => item.id === this.draft().problemTypeId) ?? null);
   protected readonly usual = computed(() => usualPrice(this.problem()));
   protected readonly legend = computed(() => {
     const usual = this.usual();
     const problem = this.problem();
-    return usual && problem ? fr.price.usual(problemA(problem.id), usual.low, usual.high) : null;
+    return usual && problem ? texts.price.usual(problemA(problem.id), usual.low, usual.high) : null;
   });
   protected readonly rules = computed(() => this.catalog()?.rules ?? null);
   protected readonly phoneStep = computed(() => (this.step() === '2' ? 2 : 1));
@@ -74,12 +83,18 @@ export class NewJobPage implements OnInit {
   protected readonly sending = signal(false);
   protected readonly sendError = signal<{ text: string; jobLink: string | null } | null>(null);
   protected readonly sendLabel = computed(() => {
-    if (this.sending()) return fr.newJob.sending;
+    if (this.sending()) return texts.newJob.sending;
     const count = this.nearCount();
-    return count ? fr.newJob.sendTo(this.trade(), count) : fr.newJob.sendPlain;
+    return count ? texts.newJob.sendTo(this.trade(), count) : texts.newJob.sendPlain;
   });
 
   private readonly uploaded = new WeakMap<File, number>();
+
+  /** The hay of the draft in the chosen language (the draft keeps the name sent to the server). */
+  protected placeName(name: string): string {
+    const area = this.catalog()?.areas.find((item) => item.name === name);
+    return area ? nameOf(area) : name;
+  }
 
   constructor() {
     // The tape starts in the middle of the usual price, or at 100 DH, until the user moves it.
@@ -125,10 +140,10 @@ export class NewJobPage implements OnInit {
     try {
       this.catalog.set(await this.api.get<TradesResponse>('/trades'));
       const trade = this.tradeInfo();
-      if (!trade) this.loadError.set(fr.newJob.tradeUnknown);
-      else if (!trade.is_open) this.loadError.set(fr.errors.trade_closed);
+      if (!trade) this.loadError.set(texts.newJob.tradeUnknown);
+      else if (!trade.is_open) this.loadError.set(texts.errors.trade_closed);
     } catch (error) {
-      this.loadError.set(error instanceof ApiError ? errorText(error.code) : fr.page.error);
+      this.loadError.set(error instanceof ApiError ? errorText(error.code) : texts.page.error);
     }
   }
 
@@ -202,7 +217,7 @@ export class NewJobPage implements OnInit {
     }
     const draft = this.draft();
     if (!draft.place) {
-      this.sendError.set({ text: fr.newJob.chooseArea, jobLink: null });
+      this.sendError.set({ text: texts.newJob.chooseArea, jobLink: null });
       return;
     }
     if (!this.session.signedIn()) {
@@ -254,8 +269,8 @@ export class NewJobPage implements OnInit {
 
   private problemError(): string | null {
     const problem = this.problem();
-    if (!problem) return fr.newJob.choose;
-    if (problem.needs_description && !this.draft().description.trim()) return fr.newJob.describeNeeded;
+    if (!problem) return texts.newJob.choose;
+    if (problem.needs_description && !this.draft().description.trim()) return texts.newJob.describeNeeded;
     return null;
   }
 
@@ -277,9 +292,9 @@ export class NewJobPage implements OnInit {
         this.drafts.update({ place: { areaName: area.name, lat: point.lat, lng: point.lng, note: '' } });
         return;
       }
-      this.placeNote.set(fr.newJob.positionFar);
+      this.placeNote.set(texts.newJob.positionFar);
     } catch {
-      this.placeNote.set(fr.newJob.positionRefused);
+      this.placeNote.set(texts.newJob.positionRefused);
     } finally {
       this.locating.set(false);
     }

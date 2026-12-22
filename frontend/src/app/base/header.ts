@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
-import { fr } from '../texts/fr';
+import { texts } from '../texts/texts';
 import { Avatar, Bouch3aybIcon } from './icons';
 import { Layout } from './layout';
 import { Session } from './session';
@@ -138,7 +138,8 @@ import { Icon } from './icon';
       justify-content: center;
       width: 44px;
       height: 44px;
-      margin: 0 -8px 0 -6px;
+      margin-block: 0;
+      margin-inline: -6px -8px;
     }
     .nav {
       position: relative;
@@ -181,7 +182,7 @@ import { Icon } from './icon';
 export class Header implements OnInit {
   readonly active = input<'home' | 'jobs' | 'bouch3ayb' | null>(null);
 
-  protected readonly t = fr;
+  protected readonly t = texts;
   protected readonly layout = inject(Layout);
   protected readonly session = inject(Session);
   protected readonly router = inject(Router);

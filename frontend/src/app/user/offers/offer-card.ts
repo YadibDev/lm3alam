@@ -7,7 +7,7 @@ import { Icon } from '../../base/icon';
 import { Avatar } from '../../base/icons';
 import { Layout } from '../../base/layout';
 import { Offer } from '../../base/types';
-import { fr } from '../../texts/fr';
+import { texts } from '../../texts/texts';
 
 /** One offer: who, the price, when, and "Accepter". */
 @Component({
@@ -50,7 +50,7 @@ import { fr } from '../../texts/fr';
       </span>
 
       <span class="price">
-        <span class="big-price"><span class="num amount">{{ offer.amount }}</span><span class="num dh">DH</span></span>
+        <span class="big-price"><span class="num amount">{{ offer.amount }}</span><span class="num dh">{{ t.price.dh }}</span></span>
         @if (offer.kind === 'visit') {
           <span class="chip">{{ t.offers.visit }}</span>
         }
@@ -191,12 +191,12 @@ export class OfferCard {
   readonly accept = output<void>();
   readonly pick = output<void>();
 
-  protected readonly t = fr;
+  protected readonly t = texts;
   protected readonly layout = inject(Layout);
   protected readonly note = computed(() => rating(this.offer().maalem.rating));
   protected readonly kindText = computed(() => {
     const offer = this.offer();
-    if (offer.kind === 'visit') return fr.offers.visitThen;
-    return offer.parts_included ? fr.offers.fixedWithParts : fr.offers.fixedWithoutParts;
+    if (offer.kind === 'visit') return texts.offers.visitThen;
+    return offer.parts_included ? texts.offers.fixedWithParts : texts.offers.fixedWithoutParts;
   });
 }

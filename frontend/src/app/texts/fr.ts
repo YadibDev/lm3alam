@@ -1,4 +1,5 @@
-// Every French text of the user part. Arabic comes later in texts/ar.ts with the same keys.
+// Every French text of the user part. texts/ar.ts has the same keys in Arabic.
+// Pages read them through texts/texts.ts, in the language the user chose.
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
@@ -42,7 +43,8 @@ export function problemYour(problemId: string): string {
 export const fr = {
   brand: 'maalem',
   homeLabel: 'maalem, accueil',
-  arabic: 'العربية',
+  /** Between two names: "Fuite d’eau, Dakhla". */
+  comma: ', ',
 
   header: {
     home: 'Accueil',
@@ -59,7 +61,8 @@ export const fr = {
 
   home: {
     tagline: 'Le bon maalem, au prix que vous acceptez.',
-    taglineAr: 'المعلّم المناسب، بالثمن الذي تقبله.',
+    /** The same sentence in the other language, shown under it on a computer. */
+    taglineOther: 'المعلّم المناسب، بالثمن الذي تقبله.',
     title: 'Quel maalem cherchez-vous\u00a0?',
     subtitle: 'Dites votre prix. Les maalems proches répondent, et vous choisissez.',
     available: (n: number) => `${n} ${plural(n, 'disponible', 'disponibles')}`,
@@ -71,8 +74,7 @@ export const fr = {
     youAreMaalem: 'Vous êtes maalem\u00a0?',
     getJobs: 'Recevez des travaux près de vous',
     language: 'Votre langue',
-    languageAr: 'اختر لغتك',
-    french: 'Français',
+    languageOther: 'اختر لغتك',
     activeOpen: (n: number) => (n ? `${n} ${plural(n, 'offre', 'offres')} pour votre demande` : 'Votre demande est envoyée'),
     activeAssigned: (name: string) => `${name} arrive`,
     activeArrived: (name: string) => `${name} est chez vous`,
@@ -153,7 +155,10 @@ export const fr = {
     noPrice: 'Prix libre',
     waiting: 'On attend la première offre',
     timeLeft: 'Temps pour choisir',
+    /** Short, next to a big number or a timer. */
     minutes: (n: number) => `${n} min`,
+    /** Whole, for screen readers. */
+    minutesLong: (n: number) => `${n} ${plural(n, 'minute', 'minutes')}`,
     edit: 'Modifier',
     cancel: 'Annuler ma demande',
     offersArrived: (n: number) => `${plural(n, 'offre', 'offres')} pour votre demande`,
@@ -384,12 +389,23 @@ export const fr = {
     credit: '© OpenStreetMap',
     home: 'Votre maison',
     maalem: 'Le maalem',
+    zoomIn: 'Agrandir la carte',
+    zoomOut: 'Réduire la carte',
+  },
+
+  /** Titles of the browser tab, by the `title` of each route (app.routes.ts). */
+  titles: {
+    home: 'maalem',
+    newJob: 'Nouvelle demande · maalem',
+    offers: 'Offres · maalem',
+    job: 'Ma demande · maalem',
+    login: 'Se connecter · maalem',
+    account: 'Mon compte · maalem',
+    maalemProfile: 'Maalem · maalem',
+    maalemSpace: 'Espace maalem · maalem',
+    bouch3ayb: 'Bouch3ayb · maalem',
   },
 } as const;
 
-export type ErrorCode = keyof typeof fr.errors;
-
-/** The French sentence for an error code of the server. */
-export function errorText(code: string): string {
-  return (fr.errors as Record<string, string>)[code] ?? fr.errors.generic;
-}
+/** Words that change with a number or a problem (see `Words` in texts.ts). */
+export const frWords = { workers, problemA, problemYour };

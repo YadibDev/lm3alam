@@ -100,7 +100,8 @@
   padding: 28px var(--wide-side) 40px;
 }
 .desk .top {
-  margin: 0 0 20px -12px;
+  margin-block: 0 20px;
+  margin-inline: -12px 0;
   padding: 0;
 }
 .cols {

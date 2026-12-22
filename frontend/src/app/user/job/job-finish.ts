@@ -9,7 +9,7 @@ import { Avatar } from '../../base/icons';
 import { Layout } from '../../base/layout';
 import { Stars } from '../../base/stars';
 import { Job } from '../../base/types';
-import { errorText, fr } from '../../texts/fr';
+import { errorText, nameOf, texts } from '../../texts/texts';
 
 /** "Travail terminé": the amount paid (rule 16), then the note (rule 17). Also the closed job. */
 @Component({
@@ -23,7 +23,8 @@ export class JobFinish {
   readonly job = input.required<Job>();
   readonly changed = output<Job>();
 
-  protected readonly t = fr;
+  protected readonly t = texts;
+  protected readonly nameOf = nameOf;
   protected readonly layout = inject(Layout);
   private readonly api = inject(Api);
 
@@ -39,8 +40,8 @@ export class JobFinish {
     const amount = this.amount();
     const agreed = this.agreed();
     if (amount === null || agreed === null) return null;
-    if (amount === agreed) return { kind: 'same', text: fr.finish.same };
-    return amount > agreed ? { kind: 'more', text: fr.finish.more(agreed) } : { kind: 'less', text: fr.finish.less(agreed) };
+    if (amount === agreed) return { kind: 'same', text: texts.finish.same };
+    return amount > agreed ? { kind: 'more', text: texts.finish.more(agreed) } : { kind: 'less', text: texts.finish.less(agreed) };
   });
 
   protected readonly stars = signal(0);
@@ -71,7 +72,7 @@ export class JobFinish {
   protected async confirm(): Promise<void> {
     const amount = this.amount();
     if (amount === null) {
-      this.error.set(fr.finish.amountNeeded);
+      this.error.set(texts.finish.amountNeeded);
       return;
     }
     if (this.busy()) return;
@@ -103,7 +104,7 @@ export class JobFinish {
   /** The note of a closed job (within 3 days). */
   protected async rate(): Promise<void> {
     if (this.stars() === 0) {
-      this.error.set(fr.finish.starsLabel);
+      this.error.set(texts.finish.starsLabel);
       return;
     }
     if (this.busy()) return;

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
-import { fr } from '../texts/fr';
+import { texts } from '../texts/texts';
 import { Header } from './header';
 
 /**
@@ -40,7 +40,7 @@ import { Header } from './header';
   `,
 })
 export class SoonPage {
-  protected readonly t = fr;
+  protected readonly t = texts;
   private readonly data = inject(ActivatedRoute).snapshot.data;
   protected readonly notFound = this.data['notFound'] === true;
   protected readonly active = (this.data['active'] as 'jobs' | 'bouch3ayb' | undefined) ?? null;

@@ -81,9 +81,12 @@ export function problemIcon(problemId: string): string {
 }
 
 /** A 24 × 24 line icon in the current text colour. Hidden from screen readers. */
+const FLIPPED = new Set<string>(['chevron-left', 'chevron-right']);
+
 @Component({
   selector: 'app-icon',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.icon-flip]': 'flips()' },
   template: `
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -138,6 +141,8 @@ export function problemIcon(problemId: string): string {
 })
 export class Icon {
   readonly name = input.required<IconName>();
+  /** Arrows point the other way in Arabic (styles.css, `.icon-flip`). */
+  protected readonly flips = computed(() => FLIPPED.has(this.name()));
   readonly size = input(24);
   readonly stroke = input(2);
   protected readonly parts = computed(() => ICONS[this.name()] ?? []);

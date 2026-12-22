@@ -14,7 +14,7 @@ import {
 
 import { Icon } from '../../base/icon';
 import { preparePhoto } from '../../base/photos';
-import { fr } from '../../texts/fr';
+import { texts } from '../../texts/texts';
 
 const VOICE_MAX_SECONDS = 60;
 const VOICE_TYPES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
@@ -127,7 +127,7 @@ const VOICE_TYPES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
     .remove {
       position: absolute;
       top: 4px;
-      right: 4px;
+      inset-inline-end: 4px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -173,7 +173,7 @@ export class MediaPicker {
   readonly photosChange = output<File[]>();
   readonly voiceChange = output<File | null>();
 
-  protected readonly t = fr;
+  protected readonly t = texts;
   protected readonly preparing = signal(false);
   protected readonly message = signal<string | null>(null);
   protected readonly recording = signal(false);
@@ -217,7 +217,7 @@ export class MediaPicker {
     if (!chosen.length) return;
     this.message.set(null);
     const room = this.maxPhotos() - this.photos().length;
-    if (chosen.length > room) this.message.set(fr.newJob.photosMax(this.maxPhotos()));
+    if (chosen.length > room) this.message.set(texts.newJob.photosMax(this.maxPhotos()));
     this.preparing.set(true);
     const ready: File[] = [];
     try {
@@ -225,7 +225,7 @@ export class MediaPicker {
         try {
           ready.push(await preparePhoto(file));
         } catch {
-          this.message.set(fr.newJob.photoFailed);
+          this.message.set(texts.newJob.photoFailed);
         }
       }
     } finally {
@@ -242,13 +242,13 @@ export class MediaPicker {
   protected async startRecording(): Promise<void> {
     this.message.set(null);
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-      this.message.set(fr.newJob.micMissing);
+      this.message.set(texts.newJob.micMissing);
       return;
     }
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      this.message.set(fr.newJob.micRefused);
+      this.message.set(texts.newJob.micRefused);
       return;
     }
     const type = VOICE_TYPES.find((candidate) => MediaRecorder.isTypeSupported(candidate));

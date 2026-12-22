@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, outpu
 import { Api, ApiError } from '../../base/api';
 import { PricePicker } from '../../base/price-picker';
 import { Job } from '../../base/types';
-import { errorText, fr, problemA } from '../../texts/fr';
+import { errorText, problemA, texts } from '../../texts/texts';
 
 /** "Modifier": a new price for an open job, 3 times at most (rule 8). */
 @Component({
@@ -49,14 +49,14 @@ import { errorText, fr, problemA } from '../../texts/fr';
 export class PriceSheet {
   readonly changed = output<Job>();
 
-  protected readonly t = fr;
+  protected readonly t = texts;
   protected readonly job = signal<Job | null>(null);
   protected readonly price = signal(100);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly legend = computed(() => {
     const job = this.job();
-    return job?.usual_price ? fr.price.usual(problemA(job.problem.id), job.usual_price.low, job.usual_price.high) : null;
+    return job?.usual_price ? texts.price.usual(problemA(job.problem.id), job.usual_price.low, job.usual_price.high) : null;
   });
 
   private readonly api = inject(Api);

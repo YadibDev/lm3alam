@@ -125,7 +125,8 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  margin: 0 0 8px -12px;
+  margin-block: 0 8px;
+  margin-inline: -12px 0;
 }
 .cols {
   display: flex;

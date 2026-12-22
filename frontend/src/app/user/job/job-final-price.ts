@@ -7,7 +7,7 @@ import { Icon } from '../../base/icon';
 import { Avatar } from '../../base/icons';
 import { Layout } from '../../base/layout';
 import { Job } from '../../base/types';
-import { errorText, fr } from '../../texts/fr';
+import { errorText, texts } from '../../texts/texts';
 
 /** A final price (after a visit) or a new price to accept or refuse (rules 9, 11, 12, 13). */
 @Component({
@@ -25,7 +25,7 @@ import { errorText, fr } from '../../texts/fr';
         @if (layout.desktop()) {
           <section class="price-block giant" [attr.aria-label]="t.price.label">
             <span class="ruler-marks" aria-hidden="true"></span>
-            <span class="big-price"><span class="num amount">{{ price.amount }}</span><span class="num dh">DH</span></span>
+            <span class="big-price"><span class="num amount">{{ price.amount }}</span><span class="num dh">{{ t.price.dh }}</span></span>
           </section>
         }
         <main class="panel">
@@ -44,7 +44,7 @@ import { errorText, fr } from '../../texts/fr';
           @if (!layout.desktop()) {
             <div class="price-block yellow">
               <span class="ruler-marks" aria-hidden="true"></span>
-              <span class="big-price"><span class="num amount">{{ price.amount }}</span><span class="num dh">DH</span></span>
+              <span class="big-price"><span class="num amount">{{ price.amount }}</span><span class="num dh">{{ t.price.dh }}</span></span>
             </div>
           }
           <ul class="checks">
@@ -63,7 +63,7 @@ import { errorText, fr } from '../../texts/fr';
               @if (!layout.desktop()) {
                 <app-avatar [url]="job.maalem?.photo_url ?? null" [name]="name()" [size]="48" />
               }
-              <p class="bubble">{{ price.reason }}</p>
+              <p class="bubble" dir="auto">{{ price.reason }}</p>
             </div>
           }
           <div class="grow"></div>
@@ -175,7 +175,8 @@ import { errorText, fr } from '../../texts/fr';
     .giant {
       flex: 1.7 1 560px;
       min-height: 420px;
-      padding: 0 24px 56px 48px;
+      padding-block: 0 56px;
+      padding-inline: 48px 24px;
     }
     .giant .ruler-marks {
       height: 76px;
@@ -195,7 +196,7 @@ import { errorText, fr } from '../../texts/fr';
       flex: 1 1 440px;
       min-width: 0;
       padding: 40px clamp(24px, 4vw, 48px) 32px;
-      border-left: 1px solid var(--line);
+      border-inline-start: 1px solid var(--line);
     }
     .desk .who {
       gap: 14px;
@@ -239,7 +240,7 @@ export class JobFinalPrice {
   readonly job = input.required<Job>();
   readonly changed = output<Job>();
 
-  protected readonly t = fr;
+  protected readonly t = texts;
   protected readonly layout = inject(Layout);
   private readonly api = inject(Api);
 

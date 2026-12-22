@@ -10,7 +10,7 @@ import { Avatar } from '../../base/icons';
 import { Layout } from '../../base/layout';
 import { PlaceMap } from '../../base/place-map';
 import { Job } from '../../base/types';
-import { errorText, fr, workers } from '../../texts/fr';
+import { errorText, nameOf, texts, workers } from '../../texts/texts';
 
 const LATE_MINUTES = 20;
 const STEPS: Record<string, number> = { assigned: 0, arrived: 1, working: 2, finished: 3 };
@@ -29,7 +29,7 @@ export class JobWay {
   readonly cancel = output<void>();
   readonly changed = output<Job>();
 
-  protected readonly t = fr;
+  protected readonly t = texts;
   protected readonly layout = inject(Layout);
   private readonly api = inject(Api);
   private readonly problemSheet = viewChild.required<ElementRef<HTMLDialogElement>>('problemSheet');
@@ -58,9 +58,9 @@ export class JobWay {
   protected readonly deal = computed(() => {
     const job = this.job();
     if (job.agreed_price !== null) {
-      return { title: fr.job.fixedAccepted(job.agreed_price), text: fr.job.fixedExplain(this.name(), job.parts_included ?? false) };
+      return { title: texts.job.fixedAccepted(job.agreed_price), text: texts.job.fixedExplain(this.name(), job.parts_included ?? false) };
     }
-    if (job.visit_price !== null) return { title: fr.job.visitAccepted(job.visit_price), text: fr.job.visitExplain(this.name()) };
+    if (job.visit_price !== null) return { title: texts.job.visitAccepted(job.visit_price), text: texts.job.visitExplain(this.name()) };
     return null;
   });
 
@@ -102,7 +102,7 @@ export class JobWay {
   /** "Partager": the phone's share menu, or WhatsApp. */
   protected async share(): Promise<void> {
     const job = this.job();
-    const text = fr.job.shareText(this.name(), job.trade.name.toLowerCase(), this.arrivesAt());
+    const text = texts.job.shareText(this.name(), nameOf(job.trade).toLowerCase(), this.arrivesAt());
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ text });

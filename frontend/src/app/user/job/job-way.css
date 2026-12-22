@@ -16,7 +16,7 @@
 .round {
   position: absolute;
   top: 44px;
-  left: 16px;
+  inset-inline-start: 16px;
   z-index: 1000;
   border: 1px solid var(--line);
   border-radius: 50%;
@@ -157,7 +157,7 @@
   min-width: 0;
   padding: 40px clamp(24px, 4vw, 48px) 32px;
   border-top: 0;
-  border-left: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
 }
 .desk .eta-label {
   font-size: 22px;

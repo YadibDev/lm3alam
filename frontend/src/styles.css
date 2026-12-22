@@ -24,7 +24,8 @@
   --red-soft: #fbe6e3;
 
   --font-text: 'Readex Pro', sans-serif;
-  --font-number: 'Barlow Condensed', sans-serif;
+  /* Arabic words inside numbers ("30 دقيقة") fall back to Readex Pro */
+  --font-number: 'Barlow Condensed', 'Readex Pro', sans-serif;
 
   --radius: 12px;
   --button: 56px;
@@ -115,6 +116,24 @@ img {
 
 [hidden] {
   display: none !important;
+}
+
+/* ---------------------------------------------------------------- Arabic, right to left */
+
+/* Arabic letters are joined: never space them (the Latin logo keeps its spacing). */
+html[lang='ar'] body :not(.logo) {
+  letter-spacing: 0 !important;
+}
+
+/* Arrows point the other way. */
+[dir='rtl'] .icon-flip {
+  transform: scaleX(-1);
+}
+
+/* "درهم" after a big price is a whole word, not "DH": smaller than the number. */
+html[lang='ar'] .num.dh {
+  zoom: 0.62;
+  font-weight: 600;
 }
 
 /* ---------------------------------------------------------------- words and numbers */
@@ -306,7 +325,9 @@ button.link {
 
 .ruler-marks {
   position: absolute;
-  inset: 0 0 auto -1px;
+  inset: 0 0 auto;
+  /* 1px past the start edge, where it is hidden: on the left it would scroll a right-to-left page */
+  margin-inline-start: -1px;
   height: 28px;
   pointer-events: none;
   background:
@@ -315,7 +336,7 @@ button.link {
 }
 
 .ruler-marks.down {
-  inset: auto 0 0 -1px;
+  inset: auto 0 0;
   transform: scaleY(-1);
 }
 

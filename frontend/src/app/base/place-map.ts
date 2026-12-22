@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import type * as Leaflet from 'leaflet';
 
-import { fr } from '../texts/fr';
+import { texts } from '../texts/texts';
 
 export interface LatLngValue {
   lat: number;
@@ -32,7 +32,8 @@ const HOUSE =
 @Component({
   selector: 'app-place-map',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<div class="map" role="img" [attr.aria-label]="label()"></div>
+  // Leaflet places its tiles and buttons left to right: the map stays so in Arabic.
+  template: `<div class="map" dir="ltr" role="img" [attr.aria-label]="label()"></div>
     @if (failed()) {
       <p class="failed small muted">{{ t.page.error }}</p>
     }`,
@@ -61,10 +62,10 @@ export class PlaceMap {
   readonly maalem = input<LatLngValue | null>(null);
   readonly maalemPhoto = input<string | null>(null);
   readonly zoom = input(15);
-  readonly label = input<string>(fr.newJob.mapLabel);
+  readonly label = input<string>(texts.newJob.mapLabel);
   readonly moved = output<LatLngValue>();
 
-  protected readonly t = fr;
+  protected readonly t = texts;
   protected readonly failed = signal(false);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly ready = signal<typeof Leaflet | null>(null);
@@ -101,7 +102,7 @@ export class PlaceMap {
       this.map = L.map(element, {
         center: [this.lat(), this.lng()],
         zoom: this.zoom(),
-        zoomControl: movable,
+        zoomControl: false, // added below, with names in the language of the page
         attributionControl: true,
         scrollWheelZoom: false,
         dragging: movable,
@@ -113,6 +114,7 @@ export class PlaceMap {
       this.map.attributionControl.setPrefix(false);
       L.tileLayer(TILES, { maxZoom: 19, attribution: CREDIT }).addTo(this.map);
       if (movable) {
+        L.control.zoom({ zoomInTitle: texts.map.zoomIn, zoomOutTitle: texts.map.zoomOut }).addTo(this.map);
         this.map.on('click', (event: Leaflet.LeafletMouseEvent) => {
           this.moved.emit({ lat: event.latlng.lat, lng: event.latlng.lng });
         });
@@ -143,8 +145,8 @@ export class PlaceMap {
         }),
         draggable: this.movable(),
         keyboard: false,
-        title: fr.map.home,
-        alt: fr.map.home,
+        title: texts.map.home,
+        alt: texts.map.home,
       }).addTo(map);
       this.home.on('dragend', () => {
         const at = this.home!.getLatLng();
@@ -165,8 +167,8 @@ export class PlaceMap {
             iconAnchor: [28, 66],
           }),
           keyboard: false,
-          title: fr.map.maalem,
-          alt: fr.map.maalem,
+          title: texts.map.maalem,
+          alt: texts.map.maalem,
         }).addTo(map);
         this.route = L.polyline(
           [

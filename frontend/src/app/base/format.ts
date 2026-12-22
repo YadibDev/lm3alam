@@ -3,7 +3,18 @@
 const ZONE = 'Africa/Casablanca';
 
 const clock = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: ZONE });
-const shortDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: ZONE });
+const dates = (locale: string) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: ZONE });
+let shortDate = dates('fr-FR');
+
+/**
+ * Months follow the language of the pages ("12 déc.", "12 دجنبر"). Numbers and
+ * hours stay the same in both languages: Latin digits, like in Morocco.
+ * Called by texts/texts.ts.
+ */
+export function setFormatLanguage(language: 'fr' | 'ar'): void {
+  shortDate = dates(language === 'ar' ? 'ar-MA' : 'fr-FR');
+}
+
 const oneDecimal = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const whole = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
 
@@ -22,7 +33,7 @@ export function timeOfDay(iso: string | Date): string {
   return clock.format(typeof iso === 'string' ? new Date(iso) : iso);
 }
 
-/** "12 déc." */
+/** "12 déc." or "12 دجنبر" */
 export function dayAndMonth(iso: string): string {
   return shortDate.format(new Date(iso));
 }

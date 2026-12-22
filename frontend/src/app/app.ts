@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 import { Api } from './base/api';
-import { fr } from './texts/fr';
+import { texts } from './texts/texts';
 import { Icon } from './base/icon';
 
 @Component({
@@ -35,5 +35,5 @@ import { Icon } from './base/icon';
 })
 export class App {
   protected readonly api = inject(Api);
-  protected readonly t = fr;
+  protected readonly t = texts;
 }

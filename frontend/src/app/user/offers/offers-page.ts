@@ -11,7 +11,7 @@ import { MediaImg } from '../../base/media-img';
 import { PageState } from '../../base/page-state';
 import { Session } from '../../base/session';
 import { Job, Offer } from '../../base/types';
-import { errorText, fr, problemYour } from '../../texts/fr';
+import { areaOf, errorText, nameOf, problemYour, texts } from '../../texts/texts';
 import { CancelSheet } from '../job/cancel-sheet';
 import { PriceSheet } from '../job/price-sheet';
 import { watchJob } from '../job/watch-job';
@@ -31,7 +31,9 @@ export class OffersPage {
   /** Route parameter. */
   readonly id = input.required<string>();
 
-  protected readonly t = fr;
+  protected readonly t = texts;
+  protected readonly nameOf = nameOf;
+  protected readonly areaOf = areaOf;
   protected readonly layout = inject(Layout);
   private readonly api = inject(Api);
   private readonly router = inject(Router);
@@ -65,7 +67,7 @@ export class OffersPage {
     const job = this.watch.job();
     const n = this.shown().length;
     if (!job) return '';
-    return this.layout.desktop() ? fr.offers.title(n, problemYour(job.problem.id)) : fr.offers.count(n);
+    return this.layout.desktop() ? texts.offers.title(n, problemYour(job.problem.id)) : texts.offers.count(n);
   });
   protected readonly photo = computed(() => this.watch.job()?.media.find((item) => item.kind === 'photo') ?? null);
 

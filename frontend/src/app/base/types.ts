@@ -20,6 +20,7 @@ export interface Trade {
 
 export interface Area {
   name: string;
+  name_ar: string;
   lat: number;
   lng: number;
 }
@@ -76,10 +77,11 @@ export interface PendingPrice {
 export interface Job {
   id: number;
   status: JobStatus;
-  trade: { id: string; name: string };
-  problem: { id: string; name: string };
+  trade: { id: string; name: string; name_ar: string };
+  problem: { id: string; name: string; name_ar: string };
   description: string;
   area_name: string;
+  area_name_ar: string;
   lat: number;
   lng: number;
   address_note: string;
@@ -128,6 +130,7 @@ export interface MaalemCard {
   name: string;
   photo_url: string | null;
   area_name: string;
+  area_name_ar: string;
   rating: number | null;
   ratings_count: number;
   jobs_done: number;
@@ -147,9 +150,10 @@ export interface Offer {
 export interface JobListItem {
   id: number;
   status: JobStatus;
-  trade: { id: string; name: string };
-  problem: { id: string; name: string };
+  trade: { id: string; name: string; name_ar: string };
+  problem: { id: string; name: string; name_ar: string };
   area_name: string;
+  area_name_ar: string;
   customer_price: number | null;
   agreed_price: number | null;
   visit_price: number | null;

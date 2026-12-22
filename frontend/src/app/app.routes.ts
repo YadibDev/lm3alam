@@ -1,35 +1,51 @@
 import { Routes } from '@angular/router';
 
 import { SoonPage } from './base/soon-page';
+import { setLanguage } from './texts/texts';
 
 export const routes: Routes = [
-  // person 3: the normal user
-  { path: '', loadComponent: () => import('./user/home/home-page').then((m) => m.HomePage), title: 'maalem' },
+  // person 3: the normal user. A `title` is a key of texts.titles (base/page-titles.ts).
+  { path: '', loadComponent: () => import('./user/home/home-page').then((m) => m.HomePage), title: 'home' },
   {
     path: 'new/:trade',
     loadComponent: () => import('./user/new-job/new-job-page').then((m) => m.NewJobPage),
-    title: 'Nouvelle demande · maalem',
+    title: 'newJob',
   },
   {
     path: 'jobs/:id/offers',
     loadComponent: () => import('./user/offers/offers-page').then((m) => m.OffersPage),
-    title: 'Offres · maalem',
+    title: 'offers',
   },
   {
     path: 'jobs/:id',
     loadComponent: () => import('./user/job/job-page').then((m) => m.JobPage),
-    title: 'Ma demande · maalem',
+    title: 'job',
   },
 
   // STAND-IN for person 1's login page
-  { path: 'login', loadComponent: () => import('./base/login-page').then((m) => m.LoginPage), title: 'Se connecter · maalem' },
+  { path: 'login', loadComponent: () => import('./base/login-page').then((m) => m.LoginPage), title: 'login' },
 
   // STAND-INS: pages of the others (docs/stand-ins.md)
-  { path: 'account', component: SoonPage, data: { active: 'jobs' }, title: 'Mon compte · maalem' },
-  { path: 'maalems/:id', component: SoonPage, title: 'Maalem · maalem' },
-  { path: 'maalem', component: SoonPage, title: 'Espace maalem · maalem' },
-  { path: 'maalem/**', component: SoonPage, title: 'Espace maalem · maalem' },
-  { path: 'bouch3ayb', component: SoonPage, data: { active: 'bouch3ayb' }, title: 'Bouch3ayb · maalem' },
-  { path: 'ar', component: SoonPage, title: 'العربية · maalem' },
-  { path: '**', component: SoonPage, data: { notFound: true }, title: 'maalem' },
+  { path: 'account', component: SoonPage, data: { active: 'jobs' }, title: 'account' },
+  { path: 'maalems/:id', component: SoonPage, title: 'maalemProfile' },
+  { path: 'maalem', component: SoonPage, title: 'maalemSpace' },
+  { path: 'maalem/**', component: SoonPage, title: 'maalemSpace' },
+  { path: 'bouch3ayb', component: SoonPage, data: { active: 'bouch3ayb' }, title: 'bouch3ayb' },
+
+  // A link to a language (/ar, /fr) chooses it and opens the home page.
+  {
+    path: 'ar',
+    redirectTo: () => {
+      setLanguage('ar');
+      return '/';
+    },
+  },
+  {
+    path: 'fr',
+    redirectTo: () => {
+      setLanguage('fr');
+      return '/';
+    },
+  },
+  { path: '**', component: SoonPage, data: { notFound: true }, title: 'home' },
 ];

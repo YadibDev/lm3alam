@@ -11,7 +11,7 @@
         (click)="chooseProblem(item)"
       >
         <app-icon [name]="problemIcon(item.id)" [size]="26" class="problem-icon" />
-        <span class="grow">{{ item.name }}</span>
+        <span class="grow">{{ nameOf(item) }}</span>
         @if (item.id === draft().problemTypeId) {
           <app-icon name="check" [size]="24" [stroke]="2.5" class="problem-check" />
         }
@@ -23,6 +23,7 @@
       <label for="description" class="field-label">{{ t.newJob.describe }}</label>
       <textarea
         id="description"
+        dir="auto"
         class="input"
         maxlength="300"
         rows="3"
@@ -61,7 +62,7 @@
 <ng-template #placePart>
   <div class="map-box">
     @if (draft().place; as place) {
-      <app-place-map class="map" [lat]="place.lat" [lng]="place.lng" [label]="t.newJob.mapLabel + ' : ' + place.areaName" />
+      <app-place-map class="map" [lat]="place.lat" [lng]="place.lng" [label]="t.newJob.mapLabel + ' : ' + placeName(place.areaName)" />
     } @else {
       <div class="map-wait muted" role="status">
         @if (locating()) {
@@ -74,7 +75,7 @@
   <div class="place-row">
     <span class="place-name">
       <app-icon name="map-pin" [size]="24" class="blue" />
-      {{ draft().place?.areaName ?? t.newJob.where }}
+      {{ placeLabel() }}
     </span>
     <button type="button" class="link change" (click)="changePlace()">{{ t.newJob.change }}</button>
   </div>
@@ -132,7 +133,7 @@
     <main class="wide desk">
       <div class="back-row">
         <a routerLink="/" class="back" [attr.aria-label]="t.header.back"><app-icon name="chevron-left" [size]="28" /></a>
-        <span class="step-title">{{ tradeInfo()?.name }}</span>
+        <span class="step-title">{{ tradeName() }}</span>
       </div>
       @if (!catalog() || loadError()) {
         <app-page-state [error]="loadError()" (retry)="load()" />
@@ -165,7 +166,7 @@
           <app-icon name="chevron-left" [size]="28" />
         </button>
       }
-      <span class="step-title grow">{{ tradeInfo()?.name }}</span>
+      <span class="step-title grow">{{ tradeName() }}</span>
       <span class="small muted">{{ t.newJob.step(phoneStep()) }}</span>
     </header>
     @if (!catalog() || loadError()) {

@@ -10,7 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 
-import { fr } from '../texts/fr';
+import { texts } from '../texts/texts';
 import { Layout } from './layout';
 import { Icon } from './icon';
 
@@ -27,11 +27,12 @@ const STEP = 10;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Icon],
   template: `
-    <div class="row">
+    <!-- The tape, its pointer and − / + read left to right in both languages, like a ruler. -->
+    <div class="row" dir="ltr">
       <button type="button" class="step" [attr.aria-label]="t.price.minus" [disabled]="value() <= min()" (click)="add(-10)">
         <app-icon name="minus" [size]="30" [stroke]="2.5" />
       </button>
-      <span class="amount" aria-hidden="true">
+      <span class="amount" dir="auto" aria-hidden="true">
         <span class="num big">{{ value() }}</span><span class="num dh">{{ t.price.dh }}</span>
       </span>
       <button type="button" class="step" [attr.aria-label]="t.price.plus" [disabled]="value() >= max()" (click)="add(10)">
@@ -40,6 +41,7 @@ const STEP = 10;
     </div>
     <div
       class="box"
+      dir="ltr"
       [class.dragging]="dragging()"
       [style.--step]="scale() * 10 + 'px'"
       [style.--long]="scale() * 50 + 'px'"
@@ -239,7 +241,7 @@ export class PricePicker {
   /** The text next to the blue mark, for example "Prix habituel pour une fuite : 100 à 200 DH". */
   readonly legend = input<string | null>(null);
 
-  protected readonly t = fr;
+  protected readonly t = texts;
   private readonly layout = inject(Layout);
   private readonly range = viewChild.required<ElementRef<HTMLInputElement>>('range');
 

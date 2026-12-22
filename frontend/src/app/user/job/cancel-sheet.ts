@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, ElementRef, inject, output, signal,
 
 import { Api, ApiError, newKey } from '../../base/api';
 import { Job } from '../../base/types';
-import { errorText, fr } from '../../texts/fr';
+import { fr } from '../../texts/fr';
+import { errorText, texts } from '../../texts/texts';
 
 const OTHER = 'other';
 
@@ -17,9 +18,9 @@ const OTHER = 'other';
         @if (job.cancel_needs_reason) {
           <fieldset class="reasons">
             <legend class="strong">{{ t.cancel.why }}</legend>
-            @for (reason of reasons; track reason) {
+            @for (reason of t.cancel.reasons; track $index) {
               <label class="check reason">
-                <input type="radio" name="cancel-reason" [checked]="choice() === reason" (change)="choose(reason)" />
+                <input type="radio" name="cancel-reason" [checked]="choice() === sent[$index]" (change)="choose(sent[$index])" />
                 {{ reason }}
               </label>
             }
@@ -30,7 +31,7 @@ const OTHER = 'other';
             @if (choice() === other) {
               <div class="field">
                 <label for="cancel-other" class="visually-hidden">{{ t.cancel.otherLabel }}</label>
-                <input id="cancel-other" class="input" maxlength="200" [placeholder]="t.cancel.otherLabel" (input)="typed($event)" />
+                <input id="cancel-other" class="input" dir="auto" maxlength="200" [placeholder]="t.cancel.otherLabel" (input)="typed($event)" />
               </div>
             }
           </fieldset>
@@ -74,8 +75,9 @@ const OTHER = 'other';
 export class CancelSheet {
   readonly cancelled = output<Job>();
 
-  protected readonly t = fr;
-  protected readonly reasons = fr.cancel.reasons;
+  protected readonly t = texts;
+  /** The fixed reasons go to the server in French in both languages, so they read the same for everyone. */
+  protected readonly sent = fr.cancel.reasons;
   protected readonly other = OTHER;
   protected readonly job = signal<Job | null>(null);
   protected readonly choice = signal<string | null>(null);
@@ -110,7 +112,7 @@ export class CancelSheet {
     if (!job || this.busy()) return;
     const reason = this.choice() === OTHER ? this.otherText().trim() : (this.choice() ?? '');
     if (job.cancel_needs_reason && !reason) {
-      this.error.set(fr.cancel.reasonNeeded);
+      this.error.set(texts.cancel.reasonNeeded);
       return;
     }
     this.busy.set(true);

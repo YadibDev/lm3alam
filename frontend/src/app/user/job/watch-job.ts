@@ -5,7 +5,7 @@ import { clockOffset } from '../../base/format';
 import { onJobChanged } from '../../base/job-changes';
 import { Session } from '../../base/session';
 import { Job } from '../../base/types';
-import { errorText, fr } from '../../texts/fr';
+import { errorText, texts } from '../../texts/texts';
 
 const FINAL = new Set(['closed', 'cancelled', 'expired']);
 
@@ -53,7 +53,7 @@ export function watchJob(jobId: Signal<number>): JobWatch {
     } catch (problem) {
       // A lost connection keeps the last job on screen (the red bar says it); anything else is shown.
       const code = problem instanceof ApiError ? problem.code : 'generic';
-      if (code !== 'network' || !job()) error.set(errorText(code === 'not_found' ? 'not_found' : code) || fr.page.error);
+      if (code !== 'network' || !job()) error.set(errorText(code === 'not_found' ? 'not_found' : code) || texts.page.error);
     } finally {
       busy = false;
     }

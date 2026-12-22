@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { fr } from '../texts/fr';
+import { texts } from '../texts/texts';
 import { Icon } from './icon';
 
 /** What a page shows while it loads, or when it cannot load (with "Réessayer"). */
@@ -42,5 +42,5 @@ export class PageState {
   /** null while loading; the French sentence when the page cannot load. */
   readonly error = input<string | null>(null);
   readonly retry = output<void>();
-  protected readonly t = fr;
+  protected readonly t = texts;
 }

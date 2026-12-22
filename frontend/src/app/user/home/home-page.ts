@@ -8,7 +8,7 @@ import { Layout } from '../../base/layout';
 import { PageState } from '../../base/page-state';
 import { Session } from '../../base/session';
 import { JobListItem, Trade, TradesResponse } from '../../base/types';
-import { errorText, fr } from '../../texts/fr';
+import { errorText, language, Language, LANGUAGE_NAMES, nameOf, setLanguage, texts } from '../../texts/texts';
 import { Icon } from '../../base/icon';
 
 /** Route `/`: choose a trade. */
@@ -20,7 +20,13 @@ import { Icon } from '../../base/icon';
   styleUrl: './home-page.css',
 })
 export class HomePage implements OnInit {
-  protected readonly t = fr;
+  protected readonly t = texts;
+  protected readonly nameOf = nameOf;
+  protected readonly language = language;
+  protected readonly languages: Language[] = ['fr', 'ar'];
+  protected readonly names = LANGUAGE_NAMES;
+  /** The language the user can switch to. */
+  protected readonly other = computed<Language>(() => (language() === 'fr' ? 'ar' : 'fr'));
   protected readonly layout = inject(Layout);
   protected readonly session = inject(Session);
   private readonly api = inject(Api);
@@ -38,13 +44,17 @@ export class HomePage implements OnInit {
     void this.load();
   }
 
+  protected choose(next: Language): void {
+    setLanguage(next);
+  }
+
   async load(): Promise<void> {
     this.error.set(null);
     try {
       const catalog = await this.api.get<TradesResponse>('/trades');
       this.trades.set(catalog.trades);
     } catch (error) {
-      this.error.set(error instanceof ApiError ? errorText(error.code) : fr.page.error);
+      this.error.set(error instanceof ApiError ? errorText(error.code) : texts.page.error);
     }
   }
 }
@@ -57,14 +67,14 @@ function activeText(job: JobListItem): string {
   const name = job.maalem_name ?? '';
   switch (job.status) {
     case 'open':
-      return fr.home.activeOpen(job.offers_count);
+      return texts.home.activeOpen(job.offers_count);
     case 'assigned':
-      return fr.home.activeAssigned(name);
+      return texts.home.activeAssigned(name);
     case 'arrived':
-      return job.has_pending_price ? fr.home.activePrice : fr.home.activeArrived(name);
+      return job.has_pending_price ? texts.home.activePrice : texts.home.activeArrived(name);
     case 'working':
-      return job.has_pending_price ? fr.home.activePrice : fr.home.activeWorking(name);
+      return job.has_pending_price ? texts.home.activePrice : texts.home.activeWorking(name);
     default:
-      return fr.home.activeFinished;
+      return texts.home.activeFinished;
   }
 }

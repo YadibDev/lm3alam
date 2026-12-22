@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { errorText, fr } from '../texts/fr';
+import { errorText, nameOf, texts } from '../texts/texts';
 import { Api, ApiError } from './api';
 import { Header } from './header';
 import { Avatar } from './icons';
 import { JobDrafts } from './jobDraft';
 import { PageState } from './page-state';
 import { Session } from './session';
-import { Trade, TradesResponse } from './types';
+import { Area, Trade, TradesResponse } from './types';
 
 interface TestUser {
   id: number;
@@ -111,7 +111,7 @@ export function safeNext(next: string | null | undefined): string {
   `,
 })
 export class LoginPage implements OnInit {
-  protected readonly t = fr;
+  protected readonly t = texts;
   protected readonly session = inject(Session);
   private readonly api = inject(Api);
   private readonly drafts = inject(JobDrafts);
@@ -121,6 +121,7 @@ export class LoginPage implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly busy = signal(false);
   private readonly trades = signal<Trade[]>([]);
+  private readonly areas = signal<Area[]>([]);
 
   /** "Plombier · Fuite d’eau · 170 DH · 1 photo · message vocal" */
   protected readonly summary = computed(() => {
@@ -128,10 +129,18 @@ export class LoginPage implements OnInit {
     if (!draft.tradeId) return null;
     const trade = this.trades().find((item) => item.id === draft.tradeId);
     const problem = trade?.problems.find((item) => item.id === draft.problemTypeId);
-    const parts = [trade?.name ?? '', problem?.name ?? '', draft.customerPrice ? `${draft.customerPrice} DH` : fr.login.noPrice];
-    if (draft.photos.length) parts.push(fr.login.draftPhotos(draft.photos.length));
-    if (draft.voice) parts.push(fr.login.draftVoice);
-    if (draft.place) parts.push(draft.place.areaName);
+    const parts = [
+      trade ? nameOf(trade) : '',
+      problem ? nameOf(problem) : '',
+      draft.customerPrice ? `${draft.customerPrice} ${texts.price.dh}` : texts.login.noPrice,
+    ];
+    if (draft.photos.length) parts.push(texts.login.draftPhotos(draft.photos.length));
+    if (draft.voice) parts.push(texts.login.draftVoice);
+    if (draft.place) {
+      const name = draft.place.areaName;
+      const area = this.areas().find((item) => item.name === name);
+      parts.push(area ? nameOf(area) : name);
+    }
     return parts.filter(Boolean).join(' · ');
   });
 
@@ -148,9 +157,10 @@ export class LoginPage implements OnInit {
         this.api.get<TradesResponse>('/trades'),
       ]);
       this.trades.set(catalog.trades);
+      this.areas.set(catalog.areas);
       this.users.set(users);
     } catch (error) {
-      this.error.set(error instanceof ApiError ? errorText(error.code) : fr.page.error);
+      this.error.set(error instanceof ApiError ? errorText(error.code) : texts.page.error);
     }
   }
 

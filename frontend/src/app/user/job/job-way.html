@@ -38,7 +38,10 @@
             @if (job.status === 'assigned') {
               @if (minutes() > 0) {
                 <p class="eta-label">{{ t.job.arrivesIn(name()) }}</p>
-                <p class="num eta">{{ t.sent.minutes(minutes()) }}</p>
+                <p class="num eta">
+                  <span aria-hidden="true">{{ t.sent.minutes(minutes()) }}</span>
+                  <span class="visually-hidden">{{ t.sent.minutesLong(minutes()) }}</span>
+                </p>
               } @else {
                 <h1 class="eta-label">{{ t.job.arrivingNow(name()) }}</h1>
               }
@@ -62,7 +65,7 @@
           <div class="call-row">
             <ng-container *ngTemplateOutlet="callButton" />
             @if (phone()) {
-              <span class="num phone">{{ phoneText() }}</span>
+              <span class="num phone" dir="ltr">{{ phoneText() }}</span>
             }
           </div>
         }

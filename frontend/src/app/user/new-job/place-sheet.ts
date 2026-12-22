@@ -5,7 +5,7 @@ import { JobDraft } from '../../base/jobDraft';
 import { PlaceMap } from '../../base/place-map';
 import { inAgadir, myPosition, nearestArea, Point } from '../../base/places';
 import { Area } from '../../base/types';
-import { fr } from '../../texts/fr';
+import { nameOf, texts } from '../../texts/texts';
 
 type Place = NonNullable<JobDraft['place']>;
 
@@ -30,7 +30,7 @@ type Place = NonNullable<JobDraft['place']>;
           @for (area of areas(); track area.name) {
             <label class="area" [class.on]="place.areaName === area.name">
               <input type="radio" name="area" [checked]="place.areaName === area.name" (change)="pick(area)" />
-              {{ area.name }}
+              {{ nameOf(area) }}
             </label>
           }
         </fieldset>
@@ -41,6 +41,7 @@ type Place = NonNullable<JobDraft['place']>;
           <input
             id="address-note"
             class="input"
+            dir="auto"
             maxlength="200"
             autocomplete="street-address"
             aria-describedby="address-note-hint"
@@ -99,7 +100,8 @@ export class PlaceSheet {
   readonly areas = input<Area[]>([]);
   readonly placeChange = output<Place>();
 
-  protected readonly t = fr;
+  protected readonly t = texts;
+  protected readonly nameOf = nameOf;
   protected readonly isOpen = signal(false);
   protected readonly edited = signal<Place | null>(null);
   protected readonly locating = signal(false);
@@ -120,7 +122,7 @@ export class PlaceSheet {
 
   protected moved(point: Point): void {
     if (!inAgadir(point)) {
-      this.note.set(fr.errors.outside_area);
+      this.note.set(texts.errors.outside_area);
       return;
     }
     this.note.set(null);
@@ -139,9 +141,9 @@ export class PlaceSheet {
     try {
       const point = await myPosition();
       if (inAgadir(point)) this.moved(point);
-      else this.note.set(fr.newJob.positionFar);
+      else this.note.set(texts.newJob.positionFar);
     } catch {
-      this.note.set(fr.newJob.positionRefused);
+      this.note.set(texts.newJob.positionRefused);
     } finally {
       this.locating.set(false);
     }

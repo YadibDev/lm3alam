@@ -6,7 +6,7 @@ import { Header } from '../../base/header';
 import { PageState } from '../../base/page-state';
 import { Session } from '../../base/session';
 import { Job } from '../../base/types';
-import { errorText, fr } from '../../texts/fr';
+import { areaOf, errorText, nameOf, texts } from '../../texts/texts';
 import { CancelSheet } from './cancel-sheet';
 import { JobFinalPrice } from './job-final-price';
 import { JobFinish } from './job-finish';
@@ -41,7 +41,7 @@ type View = 'open' | 'way' | 'price' | 'finish' | 'ended';
           <div class="page">
             <app-header active="jobs" />
             <main class="page-main side ended">
-              <h1 class="page-title">{{ job.problem.name }}, {{ job.area_name }}</h1>
+              <h1 class="page-title">{{ nameOf(job.problem) }}{{ t.comma }}{{ areaOf(job) }}</h1>
               <p>{{ endedText() }}</p>
               @if (againError()) {
                 <p class="error-box" role="alert">{{ againError() }}</p>
@@ -78,7 +78,9 @@ export class JobPage {
   /** Route parameter. */
   readonly id = input.required<string>();
 
-  protected readonly t = fr;
+  protected readonly t = texts;
+  protected readonly nameOf = nameOf;
+  protected readonly areaOf = areaOf;
   private readonly api = inject(Api);
   private readonly router = inject(Router);
   private readonly session = inject(Session);
@@ -104,8 +106,8 @@ export class JobPage {
 
   protected readonly endedText = computed(() => {
     const job = this.watch.job();
-    if (job?.status === 'expired') return fr.ended.expired;
-    return job?.cancelled_by_maalem ? fr.ended.cancelledByMaalem : fr.ended.cancelled;
+    if (job?.status === 'expired') return texts.ended.expired;
+    return job?.cancelled_by_maalem ? texts.ended.cancelledByMaalem : texts.ended.cancelled;
   });
 
   protected readonly busy = signal(false);

@@ -10,7 +10,7 @@
       <div class="left">
         <div class="head">
           <h1 class="page-title title">{{ title() }}</h1>
-          <span class="timer" [attr.aria-label]="t.offers.timeLeft + ' : ' + t.sent.minutes(minutesLeft())">
+          <span class="timer" [attr.aria-label]="t.offers.timeLeft + ' : ' + t.sent.minutesLong(minutesLeft())">
             <app-icon name="hourglass" [size]="layout.desktop() ? 26 : 20" /><span class="num">{{ t.sent.minutes(minutesLeft()) }}</span>
           </span>
         </div>
@@ -20,9 +20,9 @@
             <app-media-img class="photo" [url]="photo.url" [alt]="t.sent.photoOf" />
           }
           <span class="grow">
-            <span class="strong block">{{ job.problem.name }}, {{ job.area_name }}</span>
+            <span class="strong block">{{ nameOf(job.problem) }}{{ t.comma }}{{ areaOf(job) }}</span>
             <span class="small block what-price">
-              {{ job.customer_price === null ? t.offers.noPrice : t.offers.yourPrice + ' ' + job.customer_price + ' DH' }}
+              {{ job.customer_price === null ? t.offers.noPrice : t.offers.yourPrice + ' ' + job.customer_price + ' ' + t.price.dh }}
             </span>
           </span>
           <button type="button" class="link tall" (click)="priceSheet.open(job)">{{ t.offers.edit }}</button>

@@ -31,16 +31,12 @@
   gap: 2px;
 }
 
-.ar {
+.to-lang {
   display: flex;
   align-items: center;
   min-height: 44px;
   padding: 0 10px;
   font-weight: 600;
-}
-
-.ruler-marks.down {
-  inset: auto 0 0 0;
 }
 
 .tagline {
@@ -86,7 +82,8 @@ a.trade:hover {
   color: var(--muted);
 }
 
-.trade-text {
+.trade-text,
+.maalem-text {
   display: flex;
   flex-direction: column;
 }
@@ -106,7 +103,8 @@ a.trade:hover {
   align-items: center;
   gap: 16px;
   margin: 12px var(--side) 0;
-  padding: 11px 14px 11px 16px;
+  padding-block: 11px;
+  padding-inline: 16px 14px;
   border-radius: var(--radius);
   background: var(--blue-soft);
 }
@@ -152,11 +150,6 @@ a.trade:hover {
   background: var(--tape);
 }
 
-.maalem-text {
-  display: flex;
-  flex-direction: column;
-}
-
 /* ---------------------------------------------------------------- computer */
 .desk {
   display: flex;
@@ -170,15 +163,20 @@ a.trade:hover {
   flex-direction: column;
   flex: 1 1 500px;
   min-width: 0;
-  padding: 88px 40px 56px clamp(84px, 9vw, 128px);
+  padding-block: 88px 56px;
+  padding-inline: clamp(84px, 9vw, 128px) 40px;
   background:
     repeating-linear-gradient(180deg, var(--ink) 0 6px, transparent 6px 180px) 0 0 / 84px 100% no-repeat,
     repeating-linear-gradient(180deg, var(--ink) 0 4px, transparent 4px 36px) 0 0 / 44px 100% no-repeat,
     var(--tape);
 }
+/* the ruler marks stay on the outer edge */
+:host-context([dir='rtl']) .welcome {
+  background-position: 100% 0, 100% 0;
+}
 
 .welcome .logo {
-  margin-left: -6px;
+  margin-inline-start: -6px;
   font-size: min(104px, 17vw);
   line-height: 1.08;
 }
@@ -189,7 +187,7 @@ a.trade:hover {
   line-height: 49px;
 }
 
-.tagline-ar {
+.tagline2 {
   margin-top: 28px;
   font-size: 36px;
   line-height: 58px;

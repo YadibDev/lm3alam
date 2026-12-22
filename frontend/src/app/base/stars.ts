@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 
-import { fr } from '../texts/fr';
+import { texts } from '../texts/texts';
 
 const STAR = 'M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z';
 
@@ -75,10 +75,10 @@ const STAR = 'M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4
 export class Stars {
   readonly value = model(0);
   readonly readonly = input(false);
-  readonly label = input<string>(fr.finish.starsLabel);
+  readonly label = input<string>(texts.finish.starsLabel);
   readonly name = input('stars');
   readonly size = input(44);
-  protected readonly t = fr;
+  protected readonly t = texts;
   protected readonly star = STAR;
   protected readonly five = [1, 2, 3, 4, 5];
 }
