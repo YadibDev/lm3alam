@@ -98,33 +98,6 @@ a.trade:hover {
   line-height: 20px;
 }
 
-.b3 {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: 12px var(--side) 0;
-  padding-block: 11px;
-  padding-inline: 16px 14px;
-  border-radius: var(--radius);
-  background: var(--blue-soft);
-}
-
-.b3-text {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  font-weight: 600;
-}
-
-.b3-link,
-.b3-chevron {
-  color: var(--blue);
-}
-
-.b3:hover .b3-link {
-  color: var(--blue-dark);
-}
-
 .phone-main {
   padding-bottom: 20px;
 }
@@ -306,21 +279,4 @@ a.trade:hover {
 .desk .count {
   font-size: 16px;
   line-height: 24px;
-}
-
-.desk .b3 {
-  flex-wrap: wrap;
-  gap: 12px 22px;
-  margin: 16px 0 0;
-  padding: 14px 24px;
-}
-
-.desk .b3-title {
-  font-size: 20px;
-  line-height: 28px;
-}
-
-.desk .b3-link {
-  font-size: 17px;
-  line-height: 25px;
 }

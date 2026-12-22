@@ -30,7 +30,6 @@ export const routes: Routes = [
   { path: 'maalems/:id', component: SoonPage, title: 'maalemProfile' },
   { path: 'maalem', component: SoonPage, title: 'maalemSpace' },
   { path: 'maalem/**', component: SoonPage, title: 'maalemSpace' },
-  { path: 'bouch3ayb', component: SoonPage, data: { active: 'bouch3ayb' }, title: 'bouch3ayb' },
 
   // A link to a language (/ar, /fr) chooses it and opens the home page.
   {

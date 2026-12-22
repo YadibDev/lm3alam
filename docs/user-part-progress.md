@@ -12,6 +12,7 @@ Spec: `docs/user-part.md`. Stand-ins: `docs/stand-ins.md`. Branch: `user-part` (
 | 4. Do the job (three paths) | done |
 | 5. Problem table and rules 14–18 | done |
 | Arabic pages (right to left) | done, texts to check by an Arabic speaker |
+| Bouch3ayb links | hidden for now (asked on 22 December 2026) |
 | 6. Join the parts | waiting: replace the stand-ins when persons 1, 2 and 4 are ready |
 
 **Next:** step 6, one stand-in at a time (`docs/stand-ins.md`). Before that, the open questions below.

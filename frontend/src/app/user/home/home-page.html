@@ -39,17 +39,6 @@
   }
 </ng-template>
 
-<ng-template #bouch3ayb>
-  <a routerLink="/bouch3ayb" class="b3">
-    <app-bouch3ayb-icon [width]="layout.desktop() ? 60 : 44" />
-    <span class="b3-text">
-      <span class="b3-title">{{ layout.desktop() ? t.home.notSureDesktop : t.home.notSurePhone }}</span>
-      <span class="b3-link">{{ t.home.askBouch3ayb }}</span>
-    </span>
-    <app-icon name="chevron-right" [size]="layout.desktop() ? 28 : 24" class="b3-chevron" />
-  </a>
-</ng-template>
-
 @if (layout.desktop()) {
   <div class="desk">
     <section class="welcome">
@@ -94,7 +83,6 @@
         <p class="subtitle muted">{{ t.home.subtitle }}</p>
         <ng-container *ngTemplateOutlet="activeBar" />
         <ng-container *ngTemplateOutlet="grid" />
-        <ng-container *ngTemplateOutlet="bouch3ayb" />
       </div>
     </main>
   </div>
@@ -121,7 +109,6 @@
     <main class="phone-main">
       <h1>{{ t.home.title }}</h1>
       <ng-container *ngTemplateOutlet="grid" />
-      <ng-container *ngTemplateOutlet="bouch3ayb" />
     </main>
     <div class="grow"></div>
     <a routerLink="/maalem" class="maalem-bar">

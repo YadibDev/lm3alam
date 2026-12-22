@@ -40,18 +40,9 @@
   line-height: 24px;
   font-weight: 600;
 }
-.b3 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-}
 .gas {
   display: flex;
   gap: 10px;
-}
-.step1 .b3 {
-  margin-top: 14px;
 }
 .step1 .gas {
   margin-top: auto;

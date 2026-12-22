@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } 
 import { RouterLink } from '@angular/router';
 
 import { Api, ApiError } from '../../base/api';
-import { Avatar, Bouch3aybIcon, TradeIcon } from '../../base/icons';
+import { Avatar, TradeIcon } from '../../base/icons';
 import { Layout } from '../../base/layout';
 import { PageState } from '../../base/page-state';
 import { Session } from '../../base/session';
@@ -15,7 +15,7 @@ import { Icon } from '../../base/icon';
 @Component({
   selector: 'app-home-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, RouterLink, TradeIcon, Bouch3aybIcon, Avatar, PageState, Icon],
+  imports: [NgTemplateOutlet, RouterLink, TradeIcon, Avatar, PageState, Icon],
   templateUrl: './home-page.html',
   styleUrl: './home-page.css',
 })

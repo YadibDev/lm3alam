@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 
 import { Api, ApiError } from '../../base/api';
 import { minutesUntil } from '../../base/format';
 import { Header } from '../../base/header';
 import { Icon } from '../../base/icon';
-import { Avatar, Bouch3aybIcon } from '../../base/icons';
+import { Avatar } from '../../base/icons';
 import { Layout } from '../../base/layout';
 import { MediaImg } from '../../base/media-img';
 import { PageState } from '../../base/page-state';
@@ -23,7 +23,7 @@ import { keepOrder, SortKey, sortOffers } from './order';
 @Component({
   selector: 'app-offers-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Header, Icon, Avatar, Bouch3aybIcon, MediaImg, PageState, OfferCard, MaalemPanel, CancelSheet, PriceSheet],
+  imports: [Header, Icon, Avatar, MediaImg, PageState, OfferCard, MaalemPanel, CancelSheet, PriceSheet],
   templateUrl: './offers-page.html',
   styleUrl: './offers-page.css',
 })

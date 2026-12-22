@@ -5,7 +5,6 @@ import { Router, RouterLink } from '@angular/router';
 import { Api, ApiError } from '../../base/api';
 import { Header } from '../../base/header';
 import { Icon, problemIcon } from '../../base/icon';
-import { Bouch3aybIcon } from '../../base/icons';
 import { emptyDraft, JobDraft, JobDrafts } from '../../base/jobDraft';
 import { Layout } from '../../base/layout';
 import { PageState } from '../../base/page-state';
@@ -24,7 +23,7 @@ const DESCRIPTION_MAX = 300;
 @Component({
   selector: 'app-new-job-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, RouterLink, Header, Icon, Bouch3aybIcon, PageState, PlaceMap, PricePicker, MediaPicker, PlaceSheet],
+  imports: [NgTemplateOutlet, RouterLink, Header, Icon, PageState, PlaceMap, PricePicker, MediaPicker, PlaceSheet],
   templateUrl: './new-job-page.html',
   styleUrl: './new-job-page.css',
 })

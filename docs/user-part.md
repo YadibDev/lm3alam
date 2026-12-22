@@ -21,7 +21,7 @@ Read this whole file first. Then do **step 0 only** and wait for my answer.
 | 1 | Login, account, public profile of a maalem | `/login`, `/account`, `/maalems/:id` | `users`, `login_codes` |
 | 2 | Everything the maalem does | `/maalem/...` | `maalems`, `maalem_trades`, `offers`, `price_changes` |
 | **3 (me)** | **Everything the user does** | `/`, `/new/:trade`, `/jobs/:id`, `/jobs/:id/offers` | `trades`, `problem_types`, `jobs`, `job_media`, `ratings` |
-| 4 | Bouch3ayb, the chat assistant | `/bouch3ayb` | his own |
+| 4 | Bouch3ayb, the chat assistant (hidden for now, 22 December 2026) | `/bouch3ayb` | his own |
 
 `job_events` is the history of every job and belongs to everybody. Write one row in it for each action.
 
@@ -68,7 +68,7 @@ Design: `home`
 
 - Show the trades from the server with the number of maalems available now. A closed trade has a dashed border and “Bientôt à Agadir”, and cannot be pressed.
 - If the user has an active job, show the blue bar from `sent-offers-arrived` at the top. It leads to that job, and its words fit the status.
-- Links to other parts: Se connecter, Vous êtes maalem ?, Demandez à Bouch3ayb.
+- Links to other parts: Se connecter, Vous êtes maalem ?. (“Demandez à Bouch3ayb” is hidden for now.)
 
 ### New job, `/new/:trade`
 Design: `new-job-problem` and `new-job-price` on a phone (two steps), `new-job` on a computer (one page)

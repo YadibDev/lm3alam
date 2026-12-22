@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit } f
 import { Router, RouterLink } from '@angular/router';
 
 import { texts } from '../texts/texts';
-import { Avatar, Bouch3aybIcon } from './icons';
+import { Avatar } from './icons';
 import { Layout } from './layout';
 import { Session } from './session';
 import { Icon } from './icon';
@@ -11,7 +11,7 @@ import { Icon } from './icon';
 @Component({
   selector: 'app-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Avatar, Bouch3aybIcon, Icon],
+  imports: [RouterLink, Avatar, Icon],
   template: `
     @if (layout.desktop()) {
       <header class="wide desk">
@@ -26,9 +26,6 @@ import { Icon } from './icon';
               }
             </a>
           }
-          <a routerLink="/bouch3ayb" class="nav" [class.on]="active() === 'bouch3ayb'">
-            <app-bouch3ayb-icon [width]="28" />{{ t.header.bouch3ayb }}
-          </a>
         </nav>
         <span class="group right">
           @if (session.me(); as me) {
@@ -54,9 +51,6 @@ import { Icon } from './icon';
               }
             </a>
           }
-          <a routerLink="/bouch3ayb" class="b3" [attr.aria-label]="t.header.askBouch3ayb">
-            <app-bouch3ayb-icon [width]="32" />
-          </a>
           @if (session.me(); as me) {
             <a routerLink="/account" class="me" [attr.aria-label]="t.header.account">
               <app-avatar [url]="me.photo_url" [name]="me.first_name" [size]="40" />
@@ -132,15 +126,6 @@ import { Icon } from './icon';
       font-size: 20px;
       line-height: 20px;
     }
-    .b3 {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 44px;
-      height: 44px;
-      margin-block: 0;
-      margin-inline: -6px -8px;
-    }
     .nav {
       position: relative;
       display: flex;
@@ -180,7 +165,7 @@ import { Icon } from './icon';
   `,
 })
 export class Header implements OnInit {
-  readonly active = input<'home' | 'jobs' | 'bouch3ayb' | null>(null);
+  readonly active = input<'home' | 'jobs' | null>(null);
 
   protected readonly t = texts;
   protected readonly layout = inject(Layout);

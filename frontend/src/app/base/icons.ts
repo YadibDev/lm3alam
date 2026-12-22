@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-// The four trades and Bouch3ayb, drawn like design/icons/*.svg.
+// The four trades, drawn like design/icons/*.svg.
 // A closed trade is drawn in grey.
 
 @Component({
@@ -67,36 +67,6 @@ export class TradeIcon {
   readonly size = input(80);
   protected readonly stroke = computed(() => (this.closed() ? '#7C889C' : '#0F1B3D'));
   protected readonly fill = computed(() => (this.closed() ? '#A9B5C6' : '#1E46B8'));
-}
-
-@Component({
-  selector: 'app-bouch3ayb-icon',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <svg [attr.width]="width()" [attr.height]="height()" viewBox="8 6 74 82" aria-hidden="true">
-      <path d="M10 82V43C10 22 25 8 45 8s35 14 35 35v39a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5z" fill="#1E46B8" />
-      <circle cx="45" cy="43" r="27" fill="#FFC21A" />
-      <circle cx="35" cy="37" r="3.6" fill="#0F1B3D" />
-      <circle cx="55" cy="37" r="3.6" fill="#0F1B3D" />
-      <path
-        d="M45 47.5c-3.5-4-9.5-4-13-.5-2.5 2.5-5.5 3.8-9 2.5 1.5 6.5 8 9.5 14 7.8 3.5-1 6-3 8-5.3 2 2.3 4.5 4.3 8 5.3 6 1.7 12.5-1.3 14-7.8-3.5 1.3-6.5 0-9-2.5-3.5-3.5-9.5-3.5-13 .5z"
-        fill="#0F1B3D"
-      />
-    </svg>
-  `,
-  styles: `
-    :host {
-      display: block;
-      flex-shrink: 0;
-    }
-    svg {
-      display: block;
-    }
-  `,
-})
-export class Bouch3aybIcon {
-  readonly width = input(44);
-  protected readonly height = computed(() => Math.round((this.width() * 82) / 74));
 }
 
 /** A person's round photo, or the first letter of the name. */

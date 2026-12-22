@@ -5,8 +5,8 @@ import { texts } from '../texts/texts';
 import { Header } from './header';
 
 /**
- * STAND-IN for the pages of the others (account, maalem profile, maalem side,
- * Bouch3ayb, Arabic) and for unknown addresses.
+ * STAND-IN for the pages of the others (account, maalem profile, maalem side)
+ * and for unknown addresses.
  */
 @Component({
   selector: 'app-soon-page',
@@ -43,5 +43,5 @@ export class SoonPage {
   protected readonly t = texts;
   private readonly data = inject(ActivatedRoute).snapshot.data;
   protected readonly notFound = this.data['notFound'] === true;
-  protected readonly active = (this.data['active'] as 'jobs' | 'bouch3ayb' | undefined) ?? null;
+  protected readonly active = (this.data['active'] as 'jobs' | undefined) ?? null;
 }
