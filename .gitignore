@@ -18,3 +18,4 @@ certs/
 backend/var/
 frontend/test-results/
 frontend/playwright-report/
+frontend/e2e/user-part/screens/
