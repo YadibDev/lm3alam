@@ -1,0 +1,15 @@
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+dist/
+.angular/
+.coverage
+
+# TLS private keys and deployment secrets
+nginx/certs/
+certs/
+.env.production
