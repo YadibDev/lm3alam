@@ -122,6 +122,7 @@ One address for the whole job. The status from the server decides what it shows:
 | The maalem cancels after he was chosen | Say it. The job is open again for 30 new minutes, and new offers can come |
 | The job expired | One button sends it again with the same photos and price |
 | The connection is lost | A small bar “Connexion perdue. On réessaie.”, then load the job again |
+| The connection is lost while a job is sent | Keep the request and say “Connexion perdue. On réessaie.”. It leaves by itself when the connection is back (tries at 2, 4, 8, then every 15 s), with the same Idempotency-Key: never two jobs |
 
 Every page also needs a loading state and an error state with a button to try again.
 

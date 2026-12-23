@@ -214,6 +214,54 @@ test('the connection is lost, then comes back', async ({ page, request }) => {
   await expect(page.getByText('Connexion perdue. On réessaie.')).toHaveCount(0, { timeout: 8000 });
 });
 
+/** The open jobs of the user: what the server really has, whatever the page showed. */
+async function openJobs(request: APIRequestContext): Promise<number[]> {
+  const response = await request.get('/api/v1/jobs?state=active', { headers: user.headers });
+  const jobs = (await response.json()) as { id: number; status: string }[];
+  return jobs.filter((job) => job.status === 'open').map((job) => job.id);
+}
+
+test('a request sent without connection waits, then leaves when the connection is back', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/new/plumber');
+  await page.getByRole('button', { name: /Fuite d.eau/ }).click();
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await page.context().setOffline(true);
+  await page.getByRole('button', { name: /Envoyer/ }).click();
+  await expect(page.locator('.send-error')).toHaveText('Connexion perdue. On réessaie.');
+  await expect(page).toHaveURL(/\/new\/plumber/); // the request is kept, nothing to type again
+  expect(await openJobs(request)).toEqual([]);
+
+  await page.context().setOffline(false); // nobody presses anything
+  await expect(page).toHaveURL(/\/jobs\/\d+$/, { timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: 'Votre demande est envoyée' })).toBeVisible();
+  expect(await openJobs(request)).toEqual([Number(/\/jobs\/(\d+)$/.exec(page.url())![1])]);
+});
+
+test('the answer to a request is lost: it is sent again, and the server keeps one job', async ({
+  page,
+  request,
+}) => {
+  let first = true;
+  await page.route('**/api/v1/jobs', async (route) => {
+    if (route.request().method() !== 'POST' || !first) return route.continue();
+    first = false;
+    await route.fetch(); // the server makes the job...
+    return route.abort('internetdisconnected'); // ...but the answer never comes back
+  });
+  await page.goto('/new/plumber');
+  await page.getByRole('button', { name: /Fuite d.eau/ }).click();
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await page.getByRole('button', { name: /Envoyer/ }).click();
+  await expect(page.locator('.send-error')).toHaveText('Connexion perdue. On réessaie.');
+
+  await expect(page).toHaveURL(/\/jobs\/\d+$/, { timeout: 20_000 });
+  const shown = Number(/\/jobs\/(\d+)$/.exec(page.url())![1]);
+  expect(await openJobs(request)).toEqual([shown]); // the same job, not a second one
+});
+
 test('a page that cannot load says so and can try again', async ({ page, request }) => {
   const jobId = await sendJob(request, user);
   await page.route('**/api/v1/jobs/*', (route) => route.fulfill({ status: 500, body: '{}' }));

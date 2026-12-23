@@ -141,10 +141,10 @@
   <button
     type="button"
     class="btn btn-main"
-    [disabled]="sending() || !draft().place"
+    [disabled]="busy() || !draft().place"
     (click)="sendJob()"
   >
-    @if (sending()) {
+    @if (busy()) {
       <app-icon name="loader" class="spin" [size]="22" />
     }
     {{ sendLabel() }}

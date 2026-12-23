@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   input,
@@ -30,6 +31,9 @@ import { MediaPicker } from './media-picker';
 import { PlaceSheet } from './place-sheet';
 
 const DESCRIPTION_MAX = 300;
+/** A request that met a lost connection tries again after 2 s, then 4 s, 8 s, 15 s, 15 s... */
+const RESEND_FIRST_MS = 2000;
+const RESEND_MAX_MS = 15000;
 
 /** Route `/new/:trade`: the problem, photos and voice, the place and the price. Phone: 2 steps. */
 @Component({
@@ -111,14 +115,20 @@ export class NewJobPage implements OnInit {
   protected readonly nearCount = signal<number | null>(null);
 
   protected readonly sending = signal(false);
+  /** The connection was lost while sending: the request is kept and leaves again by itself. */
+  protected readonly waiting = signal(false);
+  protected readonly busy = computed(() => this.sending() || this.waiting());
   protected readonly sendError = signal<{ text: string; jobLink: string | null } | null>(null);
   protected readonly sendLabel = computed(() => {
-    if (this.sending()) return texts.newJob.sending;
+    if (this.busy()) return texts.newJob.sending;
     const count = this.nearCount();
     return count ? texts.newJob.sendTo(this.trade(), count) : texts.newJob.sendPlain;
   });
 
   private readonly uploaded = new WeakMap<File, number>();
+  private resendDelay = RESEND_FIRST_MS;
+  private stopResend = (): void => {};
+  private readonly stopResendOnLeave = inject(DestroyRef).onDestroy(() => this.stopResend());
 
   /** The town of the draft in the chosen language (the draft keeps the name as the server writes it). */
   protected placeName(name: string): string {
@@ -247,7 +257,8 @@ export class NewJobPage implements OnInit {
 
   async sendJob(): Promise<void> {
     if (this.sending()) return;
-    this.sendError.set(null);
+    this.stopResend();
+    if (!this.waiting()) this.sendError.set(null); // the "connection lost" line stays while it tries again
     const problemError = this.problemError();
     if (problemError) {
       this.formError.set(problemError);
@@ -270,6 +281,7 @@ export class NewJobPage implements OnInit {
     }
 
     this.sending.set(true);
+    let lost = false;
     try {
       const mediaIds: number[] = [];
       for (const photo of draft.photos) mediaIds.push(await this.uploadOnce(photo, 'photo'));
@@ -286,11 +298,19 @@ export class NewJobPage implements OnInit {
         customer_price: this.unknownPrice() ? null : this.tapePrice(),
       };
       const job = await this.api.post<Job>('/jobs', body, { idempotencyKey: this.drafts.sendKey });
+      this.waiting.set(false);
+      this.resendDelay = RESEND_FIRST_MS;
       await this.drafts.clear();
       void this.session.refreshJobs();
       await this.router.navigateByUrl(`/jobs/${job.id}`, { replaceUrl: true });
     } catch (error) {
       const code = error instanceof ApiError ? error.code : 'generic';
+      if (code === 'network') {
+        lost = true;
+        this.sendError.set({ text: errorText(code), jobLink: null });
+        return;
+      }
+      this.waiting.set(false);
       if (code === 'not_signed_in') {
         this.session.signOut();
         this.sending.set(false);
@@ -305,7 +325,27 @@ export class NewJobPage implements OnInit {
       this.sendError.set({ text: errorText(code), jobLink });
     } finally {
       this.sending.set(false);
+      if (lost) this.sendWhenBack();
     }
+  }
+
+  /**
+   * The connection is lost: the request is kept, and leaves again as soon as the browser says it is
+   * back, or at the next try (2 s, 4 s, 8 s, then every 15 s: a phone can say "online" while the
+   * server cannot be reached). It goes with the same Idempotency-Key, so a request that did arrive
+   * (only its answer was lost) gives back the same job, never a second one.
+   */
+  private sendWhenBack(): void {
+    this.waiting.set(true);
+    const again = () => void this.sendJob();
+    const timer = setTimeout(again, this.resendDelay);
+    this.resendDelay = Math.min(this.resendDelay * 2, RESEND_MAX_MS);
+    window.addEventListener('online', again);
+    this.stopResend = () => {
+      clearTimeout(timer);
+      window.removeEventListener('online', again);
+      this.stopResend = () => {};
+    };
   }
 
   private problemError(): string | null {
