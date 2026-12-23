@@ -36,7 +36,9 @@ for (const [screen, size] of Object.entries({ phone: PHONE, computer: COMPUTER }
     // the page follows the chosen language at once
     await page.getByLabel('العربية').check();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await page.getByLabel('رقم الهاتف').fill('0612345678');
+    // a real click and the keyboard: `fill` works even when a click does not reach the field
+    await page.getByLabel('رقم الهاتف').click();
+    await page.keyboard.type('0612345678');
     await page.screenshot({ path: `test-results/welcome-ar-${screen}.png`, fullPage: true });
     await page.getByRole('button', { name: 'حفظ ومتابعة' }).click();
 

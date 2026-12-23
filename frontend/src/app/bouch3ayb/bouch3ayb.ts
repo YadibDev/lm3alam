@@ -41,7 +41,7 @@ function savedPlace(): Point {
   host: {
     '(window:resize)': 'measure()',
     '(document:keydown.escape)': 'close()',
-    '(document:pointerdown)': "touch = $event.pointerType === 'touch'",
+    '(document:pointerdown)': "touch = $event.pointerType === 'touch'; true",
   },
 })
 export class Bouch3ayb {
