@@ -17,7 +17,7 @@
   position: absolute;
   top: 44px;
   inset-inline-start: 16px;
-  z-index: 1000;
+  z-index: 1;
   border: 1px solid var(--line);
   border-radius: 50%;
   background: var(--white);

@@ -47,6 +47,7 @@ const HOUSE =
   styles: `
     :host {
       position: relative;
+      isolation: isolate; /* the layers of Leaflet (z-index 400 to 1000) stay under the chat */
       display: block;
       background: var(--strip);
     }
