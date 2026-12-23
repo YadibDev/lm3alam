@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { dayAndMonth, rating } from '../../base/format';
 import { Avatar } from '../../base/icons';
 import { Stars } from '../../base/stars';
+import { Minutes } from '../../base/minutes';
 import { Offer } from '../../base/types';
 import { areaOf, texts, workers } from '../../texts/texts';
 
@@ -10,7 +11,7 @@ import { areaOf, texts, workers } from '../../texts/texts';
 @Component({
   selector: 'app-maalem-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Avatar, Stars],
+  imports: [Minutes, Avatar, Stars],
   template: `
     @let offer = this.offer();
     <aside class="card panel" [attr.aria-label]="offer.maalem.name">
@@ -34,7 +35,7 @@ import { areaOf, texts, workers } from '../../texts/texts';
         </span>
         <span class="stat">
           <span class="num">
-            <span aria-hidden="true">{{ t.sent.minutes(offer.eta_minutes) }}</span>
+            <span aria-hidden="true"><app-minutes [n]="offer.eta_minutes" /></span>
             <span class="visually-hidden">{{ t.sent.minutesLong(offer.eta_minutes) }}</span>
           </span>
           <span class="small muted">{{ t.offers.toArrive }}</span>

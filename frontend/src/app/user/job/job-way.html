@@ -4,7 +4,7 @@
     <app-header active="jobs" />
   }
   <div class="body">
-    <section class="map-box">
+    <section class="map-box" [attr.aria-label]="t.job.mapLabel">
       <app-place-map
         class="map"
         [lat]="job.lat"
@@ -45,9 +45,9 @@
           <div class="grow">
             @if (job.status === 'assigned') {
               @if (minutes() > 0) {
-                <p class="eta-label">{{ t.job.arrivesIn(name()) }}</p>
+                <h1 class="eta-label">{{ t.job.arrivesIn(name()) }}</h1>
                 <p class="num eta">
-                  <span aria-hidden="true">{{ t.sent.minutes(minutes()) }}</span>
+                  <span aria-hidden="true"><app-minutes [n]="minutes()" /></span>
                   <span class="visually-hidden">{{ t.sent.minutesLong(minutes()) }}</span>
                 </p>
               } @else {
@@ -114,7 +114,7 @@
   </div>
 </div>
 
-<!-- The maalem side cannot say it yet: the user says he arrived, then that the work is over. -->
+<!-- The user may say it too, when the maalem forgets: arrived, then the work is over. -->
 <ng-template #moveButton>
   @if (job.status === 'assigned') {
     <button type="button" class="btn btn-ink big" [disabled]="busy()" (click)="arrived()">

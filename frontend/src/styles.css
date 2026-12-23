@@ -1,10 +1,26 @@
 /* Global look of the website. Colours and sizes come from design/tokens.css. */
-@import '@fontsource/readex-pro/400.css';
-@import '@fontsource/readex-pro/500.css';
-@import '@fontsource/readex-pro/600.css';
-@import '@fontsource/readex-pro/700.css';
-@import '@fontsource/barlow-condensed/700.css';
 @import 'leaflet/dist/leaflet.css';
+
+/* One file for every weight, once per alphabet (public/fonts/). */
+@font-face {
+  font-family: 'Readex Pro';
+  src: url('/fonts/readex-pro.woff2') format('woff2');
+  font-weight: 160 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Readex Pro';
+  src: url('/fonts/readex-pro-arabic.woff2') format('woff2');
+  font-weight: 160 700;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('/fonts/barlow-condensed-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
 
 :root {
   --ink: #0f1b3d;
@@ -261,6 +277,13 @@ html[lang='ar'] .num.dh {
   color: var(--blue-dark);
 }
 
+/* a link alone on its line: high enough for a finger */
+.tall {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+}
+
 button.link {
   border: 0;
   padding: 0;
@@ -331,8 +354,10 @@ button.link {
   height: 28px;
   pointer-events: none;
   background:
-    repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 80px) 0 0 / 100% 28px no-repeat,
-    repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 16px) 0 0 / 100% 14px no-repeat;
+    repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 80px) 0 0 / 100% 28px
+      no-repeat,
+    repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 16px) 0 0 / 100% 14px
+      no-repeat;
 }
 
 .ruler-marks.down {

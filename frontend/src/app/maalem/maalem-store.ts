@@ -5,6 +5,7 @@ import {
   Application,
   ApplicationsPage,
   Filter,
+  FinalPrice,
   JobDetail,
   MaalemMe,
   MyOffer,
@@ -107,6 +108,19 @@ export class MaalemStore {
     return waiting
       ? this.api.patch<MyOffer>(`/maalem/offers/${waiting.id}`, terms)
       : this.api.post<MyOffer>(`/maalem/jobs/${jobId}/offers`, terms);
+  }
+
+  /** The chosen maalem moves the job on. Each answers the job as it is now. */
+  work(jobId: number, step: 'arrived' | 'start' | 'finish' | 'cancel'): Promise<JobDetail> {
+    return this.api.post<JobDetail>(`/maalem/jobs/${jobId}/${step}`);
+  }
+
+  sendPrice(jobId: number, price: FinalPrice): Promise<JobDetail> {
+    return this.api.post<JobDetail>(`/maalem/jobs/${jobId}/price`, price);
+  }
+
+  takePriceBack(jobId: number): Promise<JobDetail> {
+    return this.api.delete<JobDetail>(`/maalem/jobs/${jobId}/price`);
   }
 
   withdraw(offerId: number): Promise<MyOffer> {

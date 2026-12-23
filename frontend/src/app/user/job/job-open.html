@@ -14,9 +14,9 @@
         class="timer"
         [attr.aria-label]="t.sent.timeLeft + ' : ' + t.sent.minutesLong(minutesLeft())"
       >
-        <app-icon name="hourglass" [size]="20" /><span class="num">{{
-          t.sent.minutes(minutesLeft())
-        }}</span>
+        <app-icon name="hourglass" [size]="20" /><span class="num"
+          ><app-minutes [n]="minutesLeft()"
+        /></span>
       </span>
     </header>
     <main class="page-main no-offer" [class.narrow]="layout.desktop()">
@@ -141,7 +141,9 @@
               <span class="strong block what-name">{{ nameOf(job.problem) }}</span>
               <span class="block">{{ areaOf(job) }}</span>
             </span>
-            <button type="button" class="link" (click)="editPrice.emit()">{{ t.sent.edit }}</button>
+            <button type="button" class="link tall" (click)="editPrice.emit()">
+              {{ t.sent.edit }}
+            </button>
           </div>
           <div class="foot">
             <span>{{ t.sent.timeLeft }}</span>
@@ -173,8 +175,8 @@
     class="timer"
     [attr.aria-label]="t.sent.timeLeft + ' : ' + t.sent.minutesLong(minutesLeft())"
   >
-    <app-icon name="hourglass" [size]="20" /><span class="num">{{
-      t.sent.minutes(minutesLeft())
-    }}</span>
+    <app-icon name="hourglass" [size]="20" /><span class="num"
+      ><app-minutes [n]="minutesLeft()"
+    /></span>
   </span>
 </ng-template>

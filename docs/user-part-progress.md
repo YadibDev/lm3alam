@@ -41,7 +41,7 @@ Spec: `docs/user-part.md`. Stand-ins: `docs/stand-ins.md`. Branch: `user-part` (
 - **First page** (23 December 2026): `/` shows the page of person 4 that presents maalem (`landing/`, copied
   from their branch) to visitors; someone signed in goes straight to the home page, now at `/home`
   (`base/visitor-guard.ts`). The "Accueil" and back links of the user pages lead to `/home`.
-- **The user moves the job on** (23 December 2026): the maalem side has no buttons for it yet, so after accepting an
+- **The user moves the job on** (23 December 2026): the maalem has buttons for each step (`docs/maalem-part.md`), and the user may do it too: after accepting an
   offer the user presses "Youssef est arrivé", then "Le travail est terminé" (a question first), then gives the
   amount paid and the stars on the finish page (`POST /jobs/:id/arrived`, `/finished`). The maalem's page follows
   live: the same four steps, "Vous êtes chez le client.", then "Le client a payé 180 DH.", and three new
@@ -146,11 +146,17 @@ cd backend
 - The route on the map is a straight line from the maalem to the house (no road routing).
 - Offers order: first list sorted by "Arrivée"; new offers go at the bottom; the list moves only when a sort button is pressed.
 - Arabic: Modern Standard Arabic with simple words; Latin digits (as on Moroccan price tags); "درهم" written in full;
-  minutes as "15 د" next to big numbers (the whole word for screen readers); Moroccan month names ("12 دجنبر").
+  minutes in full, smaller than the number ("15 دقيقة", `base/minutes.ts`); Moroccan month names ("12 دجنبر").
   The price tape, the map and phone numbers stay left to right. Names of people keep their place in a sentence
   (invisible isolate marks); what people wrote is shown as they wrote it. French stays the first language (no
   automatic choice from the browser). The fixed cancel reasons are still sent to the server in French, so the
   data does not depend on the language of the page.
+
+## Limits against abuse
+
+Too many gives 429 and a clear sentence. Change them in the environment of the server (`user_part/settings.py`):
+`MAALEM_JOBS_PER_HOUR` (6), `MAALEM_UPLOADS_PER_HOUR` (40), `MAALEM_UNUSED_MEDIA_HOURS` (24: photos never sent with
+a job are deleted). Bouch3ayb: 20 questions a minute and 200 an hour per address (`bouch3ayb/router.py`).
 
 ## Shared files changed (please check)
 

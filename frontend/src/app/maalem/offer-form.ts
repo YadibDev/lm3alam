@@ -54,7 +54,7 @@ const FIXED = 100;
 
     <div class="foot">
       <div class="when">
-        <h3 id="eta-title">{{ words().arrive }}</h3>
+        <h2 id="eta-title">{{ words().arrive }}</h2>
         <div class="etas" role="group" aria-labelledby="eta-title">
           @for (minutes of etas; track minutes) {
             <button
@@ -63,7 +63,7 @@ const FIXED = 100;
               (click)="eta.set(minutes)"
             >
               <span class="num">{{ minutes }}</span>
-              <span class="num unit">{{ words().min }}</span>
+              <span class="num unit">{{ words().min(minutes) }}</span>
             </button>
           }
         </div>
@@ -119,6 +119,18 @@ const FIXED = 100;
       margin-inline-start: 3px;
       font-size: 20px;
     }
+    @media (max-width: 349px) {
+      .etas .unit {
+        font-size: 15px;
+      }
+    }
+    /* the Arabic word is long: it goes under the number */
+    :host-context([lang='ar']) .etas .unit {
+      display: block;
+      margin: 0;
+      font-size: 14px;
+      line-height: 20px;
+    }
     .given {
       justify-content: center;
       padding: 4px 0 14px;
@@ -131,7 +143,7 @@ const FIXED = 100;
     .pad {
       padding: 10px var(--side) 0;
     }
-    h3 {
+    h2 {
       margin-bottom: 10px;
       font-size: 17px;
       font-weight: 600;

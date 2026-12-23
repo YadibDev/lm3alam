@@ -11,7 +11,7 @@ import {
 } from './helpers';
 
 /**
- * The maalem side cannot move a job forward yet, so the user does it: "Youssef est arrivé",
+ * The user may move the job on too, when the maalem forgets: "Youssef est arrivé",
  * then "Le travail est terminé" (with a question first), then the amount paid and the stars.
  */
 test('the user says the maalem arrived, then that the work is over, then rates', async ({
@@ -121,7 +121,7 @@ test('the maalem sees on his page what the user marks', async ({ page, request }
   await expect(page.getByText('J’arrive en')).toBeVisible();
 
   await say(`jobs/${jobId}/arrived`);
-  await expect(page.getByText('Vous êtes chez le client.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Vous êtes chez le client' })).toBeVisible();
   await expect(now).toContainText('Sur place');
   await expect(page.getByText('J’arrive en')).toHaveCount(0);
 
@@ -130,7 +130,7 @@ test('the maalem sees on his page what the user marks', async ({ page, request }
   await expect(now).toContainText('Terminé');
 
   await say(`jobs/${jobId}/confirm`, { amount_paid: 180 });
-  await expect(page.getByText('Travail terminé. Le client a payé 180 DH.')).toBeVisible();
+  await expect(page.getByText('Vous avez reçu 180 DH.')).toBeVisible();
   await expect(page.locator('.progress .step.done')).toHaveCount(4);
 
   await page.getByRole('link', { name: 'Retour' }).click(); // on a phone the bell is on the list

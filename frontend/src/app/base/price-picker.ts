@@ -133,7 +133,7 @@ const STEP = 10;
       gap: 8px;
     }
     .big {
-      font-size: 80px;
+      font-size: var(--big, 80px); /* smaller in a narrow box */
       line-height: 77px;
     }
     .dh {

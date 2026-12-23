@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { LanguageButton } from '../base/language-button';
 import { Logo } from '../base/logo';
 import { language, texts } from '../texts/texts';
 
@@ -8,11 +9,14 @@ import { language, texts } from '../texts/texts';
 @Component({
   selector: 'app-auth-frame',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Logo],
+  imports: [LanguageButton, RouterLink, Logo],
   styleUrl: './auth-frame.css',
   template: `
     <header class="tape">
-      <a routerLink="/" class="logo" [attr.aria-label]="t.homeLabel"><app-logo /></a>
+      <div class="top">
+        <a routerLink="/" class="logo" [attr.aria-label]="t.homeLabel"><app-logo /></a>
+        <app-language-button />
+      </div>
       <p class="tagline">{{ t.home.tagline }}</p>
       <p class="tagline2" [attr.lang]="other()" [attr.dir]="other() === 'ar' ? 'rtl' : 'ltr'">
         {{ t.home.taglineOther }}

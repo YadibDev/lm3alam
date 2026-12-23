@@ -45,7 +45,7 @@
 
 @if (layout.desktop()) {
   <div class="desk">
-    <section class="welcome">
+    <header class="welcome">
       <span class="logo"><app-logo /></span>
       <p class="tagline">{{ t.home.tagline }}</p>
       <p class="tagline2" [attr.lang]="other()" [attr.dir]="other() === 'ar' ? 'rtl' : 'ltr'">
@@ -73,7 +73,7 @@
           }
         </div>
       </div>
-    </section>
+    </header>
     <main class="desk-main">
       <div class="desk-top">
         @if (session.me(); as me) {
@@ -94,6 +94,9 @@
       <div class="desk-body">
         <h1>{{ t.home.title }}</h1>
         <p class="subtitle muted">{{ t.home.subtitle }}</p>
+        @if (!session.me()) {
+          <a routerLink="/" class="link tall how">{{ t.home.how }}</a>
+        }
         <ng-container *ngTemplateOutlet="activeBar" />
         <ng-container *ngTemplateOutlet="grid" />
       </div>
@@ -126,19 +129,24 @@
       <p class="tagline">{{ t.home.tagline }}</p>
       <div class="ruler-marks down"></div>
     </header>
-    <ng-container *ngTemplateOutlet="activeBar" />
-    <main class="phone-main">
-      <h1>{{ t.home.title }}</h1>
-      <ng-container *ngTemplateOutlet="grid" />
+    <main class="page-main">
+      <ng-container *ngTemplateOutlet="activeBar" />
+      <div class="phone-main">
+        <h1>{{ t.home.title }}</h1>
+        <ng-container *ngTemplateOutlet="grid" />
+        @if (!session.me()) {
+          <a routerLink="/" class="link tall how">{{ t.home.how }}</a>
+        }
+      </div>
+      <div class="grow"></div>
+      <a routerLink="/maalem" class="maalem-bar">
+        <span class="hammer"><app-icon name="hammer" [size]="24" /></span>
+        <span class="grow maalem-text">
+          <span class="strong">{{ t.home.youAreMaalem }}</span>
+          <span class="small muted">{{ t.home.getJobs }}</span>
+        </span>
+        <app-icon name="chevron-right" [size]="24" />
+      </a>
     </main>
-    <div class="grow"></div>
-    <a routerLink="/maalem" class="maalem-bar">
-      <span class="hammer"><app-icon name="hammer" [size]="24" /></span>
-      <span class="grow maalem-text">
-        <span class="strong">{{ t.home.youAreMaalem }}</span>
-        <span class="small muted">{{ t.home.getJobs }}</span>
-      </span>
-      <app-icon name="chevron-right" [size]="24" />
-    </a>
   </div>
 }

@@ -98,6 +98,14 @@ a.trade:hover {
   line-height: 20px;
 }
 
+.desk-body .how {
+  margin: -20px 0 16px;
+}
+
+.phone-main .how {
+  margin: 12px var(--side) 0;
+}
+
 .phone-main {
   padding-bottom: 20px;
 }
@@ -290,5 +298,11 @@ a.trade:hover {
   }
   .hero-links {
     gap: 8px;
+  }
+}
+/* the logo, the language, the bell and the photo stay on one line */
+@media (max-width: 339px) {
+  .hero-top .logo {
+    font-size: 24px;
   }
 }

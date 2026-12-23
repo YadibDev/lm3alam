@@ -22,7 +22,7 @@ from app.user_part.settings import settings
 from .current import Maalem
 from .models import Offer
 
-# The groups of "Mes candidatures".
+# The groups of "Mes offres".
 STATES = {
     "pending": ("sent",),
     "accepted": ("accepted",),
@@ -193,7 +193,7 @@ def refuse_offer(db: Session, customer_id: int, offer_id: int) -> None:
     db.commit()
 
 
-# ---------------------------------------------------------------- "Mes candidatures"
+# ---------------------------------------------------------------- "Mes offres"
 
 
 def offer_of_maalem(db: Session, maalem_id: int, offer_id: int) -> Offer:

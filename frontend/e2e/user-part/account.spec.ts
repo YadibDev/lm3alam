@@ -35,7 +35,7 @@ for (const [screen, size] of Object.entries({ phone: PHONE, computer: COMPUTER }
       await page.screenshot({ path: 'test-results/account-short-phone.png', fullPage: true });
       await page.getByRole('button', { name: 'Voir tous mes travaux' }).click();
     }
-    expect(await jobs.count()).toBeGreaterThan(5);
+    await expect(jobs.nth(5)).toBeVisible(); // more than five: the list redraws after the press
     await expectNoSideScroll(page);
     await expectKeyboardReachesAll(page);
     await page.screenshot({ path: `test-results/account-${screen}.png` });

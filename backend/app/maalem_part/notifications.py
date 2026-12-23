@@ -23,6 +23,7 @@ OFFER_ACCEPTED = "offer_accepted"
 OFFER_REFUSED = "offer_refused"
 OFFER_NOT_CHOSEN = "offer_not_chosen"
 JOB_CANCELLED = "job_cancelled"
+PRICE_ANSWERS = ("price_accepted", "price_refused")  # the customer answered the final price
 # for the customer: what happened on their job -> the notification
 FOR_CUSTOMER = {
     "offer_sent": "offer_new",
@@ -33,7 +34,7 @@ FOR_CUSTOMER = {
     "expired": "job_expired",
 }
 
-# for the chosen maalem: the customer moved the job on (the maalem side has no buttons for it yet)
+# for the chosen maalem: the customer moved the job on (they may do it when the maalem forgets)
 FOR_MAALEM = {
     "arrived_by_customer": "customer_says_arrived",
     "finished_by_customer": "customer_says_finished",
@@ -73,6 +74,8 @@ def _on_job_event(_mapper, connection, job_event: JobEvent) -> None:
         rows += [row(maalem, JOB_NEW) for maalem in data.get("maalem_ids", []) if maalem not in refused]
     if kind == "accepted":
         rows.append(row(data["maalem_id"], OFFER_ACCEPTED, data["offer_id"]))
+    if kind in PRICE_ANSWERS:
+        rows.append(row(connection.scalar(_MAALEM, {"job": job}), kind))
     if kind == "offer_refused":
         rows.append(row(data["maalem_id"], OFFER_REFUSED, data["offer_id"]))
     if kind in ("accepted", "cancelled", "expired"):  # the offers that waited have their answer
@@ -85,7 +88,8 @@ def _on_job_event(_mapper, connection, job_event: JobEvent) -> None:
         rows.append(row(connection.scalar(_CUSTOMER, {"job": job}), "maalem_cancelled"))
     if kind in FOR_CUSTOMER:
         rows.append(row(connection.scalar(_CUSTOMER, {"job": job}), FOR_CUSTOMER[kind], data.get("offer_id")))
-    if kind in FOR_MAALEM and (maalem := connection.scalar(_MAALEM, {"job": job})):
+    after_refusal = data.get("result") == "visit_only"  # `price_refused` already says it
+    if kind in FOR_MAALEM and not after_refusal and (maalem := connection.scalar(_MAALEM, {"job": job})):
         rows.append(row(maalem, FOR_MAALEM[kind]))
     _write(connection, rows)
     people = set(connection.scalars(_PEOPLE, {"job": job}))

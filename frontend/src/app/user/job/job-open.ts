@@ -15,6 +15,7 @@ import { Api, ApiError } from '../../base/api';
 import { minutesSince, minutesUntil } from '../../base/format';
 import { Header } from '../../base/header';
 import { Icon } from '../../base/icon';
+import { Minutes } from '../../base/minutes';
 import { Layout } from '../../base/layout';
 import { MediaImg } from '../../base/media-img';
 import { preparePhoto } from '../../base/photos';
@@ -26,7 +27,7 @@ import { areaOf, errorText, nameOf, problemA, problemYour, texts } from '../../t
 @Component({
   selector: 'app-job-open',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, RouterLink, Header, Icon, MediaImg, PricePicker],
+  imports: [Minutes, NgTemplateOutlet, RouterLink, Header, Icon, MediaImg, PricePicker],
   templateUrl: './job-open.html',
   styleUrl: './job-open.css',
 })

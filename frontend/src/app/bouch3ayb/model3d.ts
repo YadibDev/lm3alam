@@ -2,7 +2,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  afterNextRender,
+  afterRenderEffect,
   effect,
   inject,
   input,
@@ -10,6 +10,14 @@ import {
   viewChild,
 } from '@angular/core';
 import type { Model, Mood } from './model';
+
+/** The person saves data, or the network is slow: the flat drawing is enough. */
+function slowConnection(): boolean {
+  const { connection } = navigator as {
+    connection?: { saveData?: boolean; effectiveType?: string };
+  };
+  return !!connection?.saveData || /2g|3g/.test(connection?.effectiveType ?? '');
+}
 
 /** Draws Bouch3ayb in 3D. Until it is ready, or without WebGL, it shows the flat drawing put inside it. */
 @Component({
@@ -44,32 +52,24 @@ export class Model3d {
   readonly shift = input(0);
   readonly visible = input(true);
   readonly calmFps = input(0);
+  /** The 3D files are big (600 KB): they come only once this is true. */
+  readonly load = input(true);
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   protected readonly model = signal<Model | null>(null);
 
+  private gone = false;
+
   constructor() {
-    let gone = false;
     inject(DestroyRef).onDestroy(() => {
-      gone = true;
+      this.gone = true;
       this.model()?.dispose();
     });
-    afterNextRender(async () => {
-      if (!('WebGL2RenderingContext' in window)) return;
-      try {
-        const { createModel } = await import('./model');
-        if (gone) return;
-        this.model.set(
-          createModel(this.canvas().nativeElement, {
-            width: this.width(),
-            height: this.height(),
-            scale: this.scale(),
-            label: this.label(),
-          }),
-        );
-      } catch (error) {
-        console.warn('Bouch3ayb stays flat: the 3D model did not load.', error);
-      }
+    let asked = false;
+    afterRenderEffect(() => {
+      if (!this.load() || asked) return;
+      asked = true;
+      void this.create();
     });
     effect(() => this.model()?.size(this.width(), this.height(), this.scale()));
     effect(() => this.model()?.setSide(this.side()));
@@ -83,6 +83,24 @@ export class Model3d {
       model.visible = this.visible();
       model.calmFps = this.calmFps();
     });
+  }
+
+  private async create(): Promise<void> {
+    if (!('WebGL2RenderingContext' in window) || slowConnection()) return;
+    try {
+      const { createModel } = await import('./model');
+      if (this.gone) return;
+      this.model.set(
+        createModel(this.canvas().nativeElement, {
+          width: this.width(),
+          height: this.height(),
+          scale: this.scale(),
+          label: this.label(),
+        }),
+      );
+    } catch (error) {
+      console.warn('Bouch3ayb stays flat: the 3D model did not load.', error);
+    }
   }
 
   /** A small swing while the user drags it. */

@@ -50,6 +50,11 @@ class Settings:
     photo_max_side: int
     voice_max_bytes: int
 
+    # Against abuse, for each user
+    jobs_per_hour: int  # each job sent notifies up to dispatch_max maalems
+    uploads_per_hour: int
+    unused_media_hours: int  # an upload no job uses is deleted after this
+
     # Background task that expires and closes jobs
     background_loop: bool
     loop_seconds: int
@@ -75,6 +80,9 @@ def load_settings() -> Settings:
         photo_max_bytes=_int("MAALEM_PHOTO_MAX_BYTES", 12 * 1024 * 1024),
         photo_max_side=_int("MAALEM_PHOTO_MAX_SIDE", 1600),
         voice_max_bytes=_int("MAALEM_VOICE_MAX_BYTES", 3 * 1024 * 1024),
+        jobs_per_hour=_int("MAALEM_JOBS_PER_HOUR", 6),
+        uploads_per_hour=_int("MAALEM_UPLOADS_PER_HOUR", 40),
+        unused_media_hours=_int("MAALEM_UNUSED_MEDIA_HOURS", 24),
         background_loop=_bool("MAALEM_BACKGROUND_LOOP", True),
         loop_seconds=_int("MAALEM_LOOP_SECONDS", 60),
     )

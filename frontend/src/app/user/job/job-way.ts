@@ -16,6 +16,7 @@ import { Api, ApiError, newKey } from '../../base/api';
 import { minutesSince, minutesUntil, phoneNumber, timeOfDay } from '../../base/format';
 import { Header } from '../../base/header';
 import { Icon } from '../../base/icon';
+import { Minutes } from '../../base/minutes';
 import { JobSteps, STEP_OF } from '../../base/job-steps';
 import { Avatar } from '../../base/icons';
 import { Layout } from '../../base/layout';
@@ -29,7 +30,7 @@ const LATE_MINUTES = 20;
 @Component({
   selector: 'app-job-way',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, RouterLink, Header, Icon, Avatar, PlaceMap, JobSteps],
+  imports: [Minutes, NgTemplateOutlet, RouterLink, Header, Icon, Avatar, PlaceMap, JobSteps],
   templateUrl: './job-way.html',
   styleUrl: './job-way.css',
 })
@@ -121,7 +122,7 @@ export class JobWay {
     if (await this.move('finished')) this.finishSheet().nativeElement.close();
   }
 
-  /** The maalem side cannot say it yet, so the user says it (POST /jobs/:id/arrived, /finished). */
+  /** The user may say it too, when the maalem forgets (POST /jobs/:id/arrived, /finished). */
   private async move(step: 'arrived' | 'finished'): Promise<boolean> {
     if (this.busy()) return false;
     this.busy.set(true);

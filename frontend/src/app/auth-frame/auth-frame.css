@@ -11,6 +11,19 @@
   background: var(--tape);
 }
 
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* blue on yellow is hard to read when small */
+app-language-button {
+  --blue: var(--ink);
+  --blue-dark: var(--ink);
+}
+
 .logo {
   display: inline-block;
   font-size: 37px;

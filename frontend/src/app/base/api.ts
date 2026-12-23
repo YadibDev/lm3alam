@@ -14,6 +14,9 @@ export class ApiError extends Error {
   }
 }
 
+/** When the answer has no `error` word: from the proxy, or a check of the framework. */
+const CODES: Record<number, string> = { 413: 'file_too_big', 422: 'invalid', 429: 'too_many' };
+
 interface Options {
   idempotencyKey?: string;
   form?: FormData;
@@ -43,6 +46,10 @@ export class Api {
 
   patch<T>(path: string, body: unknown): Promise<T> {
     return this.request<T>('PATCH', path, body);
+  }
+
+  delete<T>(path: string): Promise<T> {
+    return this.request<T>('DELETE', path);
   }
 
   upload<T>(kind: 'photo' | 'voice', file: File): Promise<T> {
@@ -116,7 +123,7 @@ export class Api {
     this.online.set(true);
 
     if (!response.ok) {
-      let code = response.status === 422 ? 'invalid' : 'generic';
+      let code = CODES[response.status] ?? 'generic';
       try {
         const data = await response.json();
         if (typeof data?.error === 'string') code = data.error;
