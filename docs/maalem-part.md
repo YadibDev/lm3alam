@@ -11,6 +11,7 @@ notifications. Backend: `backend/app/maalem_part/`. Website: `frontend/src/app/m
   cancelled and the job opened again. A refused offer is final.
 - An offer waits (`sent`) until **the customer of the job** accepts or refuses it. Then it cannot change.
 - The name, phone and address of the customer are sent only to the chosen maalem, until the job closes
+  ("Gains" keeps the first name).
 - "Disponible" ends at 21:00, Morocco time.
 
 | `offers.status` | "Mes candidatures" |
@@ -30,6 +31,7 @@ notifications. Backend: `backend/app/maalem_part/`. Website: `frontend/src/app/m
 | `POST /maalem/jobs/{id}/offers` | `{kind, amount, parts_included, eta_minutes}`; 409 `already_applied`, `job_closed`, `maalem_busy`, `not_available` |
 | `GET /maalem/offers?state=pending\|accepted\|rejected&before=&limit=` | "Mes candidatures" |
 | `GET`, `PATCH /maalem/offers/{id}`, `POST /maalem/offers/{id}/withdraw` | one offer; change or withdraw it while it waits |
+| `GET /maalem/earnings?before=&limit=` | "Gains": received in the last 7 days, rating, own cancellations in 30 days, closed jobs |
 | `POST /offers/{id}/refuse` | the customer refuses (accept and the list of offers are in the user part) |
 | `GET /notifications?before=&limit=`, `GET /notifications/unread-count` | of the person signed in |
 | `POST /notifications/{id}/read`, `POST /notifications/read-all` `{up_to}` | |

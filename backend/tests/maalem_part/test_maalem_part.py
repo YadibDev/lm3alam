@@ -449,3 +449,58 @@ def test_who_cannot_become_a_maalem(client):
     assert become(client, omar, lat=48.85, lng=2.35).json() == {"error": "outside_area"}
     assert become(client, make_user("Sans numéro")).json() == {"error": "profile_incomplete"}
     assert client.get("/api/v1/maalem/me", headers=headers(omar)).json() == {"error": "not_maalem"}
+
+
+# ---------------------------------------------------------------- "Gains"
+
+
+def close_job(customer: int, maalem: int, amount: int, days_ago: float = 0, result: str = "repaired") -> int:
+    job = one(
+        "INSERT INTO jobs (customer_id, maalem_id, trade_id, problem_type_id, area_name, point, status,"
+        " agreed_price, amount_paid, result, expires_at, finished_at)"
+        " SELECT :c, :m, 'plumber', 'leak', 'Agadir', base_point, 'closed', :a, :a, :r, now(), now()"
+        " FROM maalems WHERE user_id = :m RETURNING id",
+        c=customer, m=maalem, a=amount, r=result,
+    )["id"]
+    sql(
+        "INSERT INTO job_events (job_id, kind, data, created_at)"
+        " VALUES (:j, 'closed', '{}', now() - make_interval(hours => :h))",
+        j=job, h=int(days_ago * 24),
+    )
+    return job
+
+
+def test_the_earnings_of_a_maalem(client, people):
+    fatima, said = people
+    old = close_job(fatima, said, 900, days_ago=8)
+    visit = close_job(fatima, said, 50, days_ago=5, result="visit_only")
+    new = close_job(fatima, said, 250)
+    close_job(fatima, make_maalem("Hassan"), 777)  # somebody else's
+    sql("INSERT INTO ratings (job_id, from_user, to_user, stars) VALUES (:j, :f, :t, 4)", j=new, f=fatima, t=said)
+    for kind, actor, days in (("cancelled", said, 1), ("cancelled", fatima, 1), ("cancelled", said, 40)):
+        sql(
+            "INSERT INTO job_events (job_id, actor_id, kind, data, created_at)"
+            " VALUES (:j, :a, :k, '{}', now() - make_interval(days => :d))",
+            j=old, a=actor, k=kind, d=days,
+        )
+
+    page = call(client, "GET", "/maalem/earnings", said).json()
+    assert (page["week"], page["rating"], page["ratings_count"], page["cancellations"]) == (300, 4.0, 1, 1)
+    assert [(j["id"], j["amount"], j["stars"], j["visit_only"]) for j in page["jobs"]] == [
+        (new, 250, 4, False),
+        (visit, 50, None, True),
+        (old, 900, None, False),
+    ]
+    assert page["jobs"][0]["customer"] == "Fatima"  # the first name only
+    assert page["next"] is None
+
+    # in pages: the order is the closing day, not the id
+    first = call(client, "GET", "/maalem/earnings?limit=2", said).json()
+    second = call(client, "GET", f"/maalem/earnings?limit=2&before={first['next']}", said).json()
+    assert [j["id"] for j in first["jobs"] + second["jobs"]] == [new, visit, old] and second["next"] is None
+    error(call(client, "GET", "/maalem/earnings", fatima), "not_maalem", 403)
+
+
+def test_a_new_maalem_has_no_earnings_yet(client):
+    page = call(client, "GET", "/maalem/earnings", make_maalem("New")).json()
+    assert page == {"week": 0, "rating": None, "ratings_count": 0, "cancellations": 0, "jobs": [], "next": None}

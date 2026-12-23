@@ -43,7 +43,6 @@ Only for development and the tests; never in production.
 | Route | Owner |
 |---|---|
 | `/maalems/:id` (maalem profile, opened from an offer on a phone) | person 1 |
-| `/maalem/earnings` and the other `/maalem/**` pages (the jobs near a maalem are real: `docs/maalem-part.md`) | person 2 |
 
 `/ar` and `/fr` are not "Bientôt" pages any more: they choose the language and open the home page.
 

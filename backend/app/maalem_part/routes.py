@@ -17,6 +17,7 @@ from app.user_part.models import JobMedia
 
 from . import notifications, offers
 from .current import Maalem, current_maalem, get_maalem, register_maalem, set_available
+from .earnings import earnings_json
 from .views import job_detail_json, jobs_json, maalem_json, notifications_json, offer_json, offers_json
 
 router = APIRouter(prefix="/api/v1", tags=["maalem side"])
@@ -145,6 +146,17 @@ def patch_offer(
 @router.post("/maalem/offers/{offer_id}/withdraw")
 def post_withdraw(offer_id: int, maalem: Maalem = Depends(current_maalem), db: Session = Depends(get_db)):
     return offer_json(offers.withdraw_offer(db, maalem.id, offer_id))
+
+
+@router.get("/maalem/earnings")
+def get_earnings(
+    before: int | None = None,
+    limit: int = Query(default=20, ge=1, le=50),
+    maalem: Maalem = Depends(current_maalem),
+    db: Session = Depends(get_db),
+):
+    """ "Gains": received this week, the rating, and the closed jobs, newest first. Next page: `before` = `next`."""
+    return earnings_json(db, maalem.id, before, limit)
 
 
 # ---------------------------------------------------------------- the customer answers

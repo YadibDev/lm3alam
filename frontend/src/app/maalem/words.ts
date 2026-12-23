@@ -1,3 +1,4 @@
+import { dayAndMonth } from '../base/format';
 import { errorText, Language, language } from '../texts/texts';
 import { OfferState } from './types';
 
@@ -96,6 +97,16 @@ const fr = {
   } as Record<OfferState | 'refused', string>,
   noneHere: 'Aucune candidature dans cette catégorie.',
   more: 'Voir plus',
+
+  week: 'Reçu en espèces cette semaine',
+  ratedBy: (n: number) => (n === 1 ? 'note sur 1 avis' : `note sur ${n} avis`),
+  cancelled: (n: number) => `${n > 1 ? 'annulations' : 'annulation'} sur 30 jours`,
+  yourJobs: 'Vos travaux',
+  columns: ['Travail', 'Client', 'Jour', 'Note', 'Reçu'],
+  visitOnly: 'Visite seulement',
+  noEarnings: 'Vos travaux terminés et l’argent reçu s’affichent ici.',
+  today: 'Aujourd’hui',
+  yesterday: 'Hier',
 
   signIn: 'Je suis déjà maalem\u00a0: me connecter',
   becomeText: 'Recevez les travaux près de vous et proposez votre prix.',
@@ -227,6 +238,16 @@ const ar: typeof fr = {
   noneHere: 'لا توجد عروض في هذه الفئة.',
   more: 'عرض المزيد',
 
+  week: 'ما قبضته نقدًا هذا الأسبوع',
+  ratedBy: (n) => `التقييم (${n})`,
+  cancelled: () => 'إلغاء خلال 30 يومًا',
+  yourJobs: 'أشغالك',
+  columns: ['العمل', 'الزبون', 'اليوم', 'التقييم', 'المبلغ'],
+  visitOnly: 'زيارة فقط',
+  noEarnings: 'ستظهر هنا أشغالك المنتهية والمبالغ التي قبضتها.',
+  today: 'اليوم',
+  yesterday: 'أمس',
+
   signIn: 'أنا معلّم مسجّل: تسجيل الدخول',
   becomeText: 'توصّل بالأشغال القريبة منك واقترح ثمنك.',
   yourTrades: 'حِرفك',
@@ -259,3 +280,19 @@ const WORDS: Record<Language, typeof fr> = { fr, ar };
 export const words = () => WORDS[language()];
 
 export const problemText = (code: string) => words().errors[code] ?? errorText(code);
+
+const ZONE = 'Africa/Casablanca';
+const dayNumber = (time: number) =>
+  Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone: ZONE }).format(time)) / 86_400_000;
+
+/** "Aujourd’hui", "Hier", "Lundi", then "12 déc.": the day in Morocco. */
+export function dayLabel(iso: string, now = Date.now()): string {
+  const time = Date.parse(iso);
+  const days = dayNumber(now) - dayNumber(time);
+  if (days <= 0) return words().today;
+  if (days === 1) return words().yesterday;
+  if (days > 6) return dayAndMonth(iso);
+  const locale = language() === 'ar' ? 'ar-MA' : 'fr-FR';
+  const name = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: ZONE }).format(time);
+  return name[0].toUpperCase() + name.slice(1);
+}

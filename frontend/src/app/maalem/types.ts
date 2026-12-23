@@ -9,6 +9,25 @@ export interface MaalemMe {
   available_until: string | null;
 }
 
+/** "Gains". */
+export interface Earnings {
+  week: number;
+  rating: number | null;
+  ratings_count: number;
+  cancellations: number;
+  jobs: {
+    id: number;
+    trade_id: string;
+    problem: { name: string; name_ar: string };
+    visit_only: boolean;
+    customer: string;
+    closed_at: string;
+    stars: number | null;
+    amount: number;
+  }[];
+  next: number | null;
+}
+
 export type OfferState = 'pending' | 'accepted' | 'rejected' | 'withdrawn' | 'cancelled';
 /** The filters of "Mes candidatures"; null is "Toutes". */
 export type Filter = 'pending' | 'accepted' | 'rejected' | null;

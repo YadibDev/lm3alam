@@ -58,10 +58,15 @@ const pages: Routes = [
     }),
   ),
 
+  {
+    path: 'maalem/earnings',
+    loadComponent: () => import('./maalem/earnings-page').then((m) => m.EarningsPage),
+    title: 'maalemSpace',
+  },
+  { path: 'maalem/**', redirectTo: '/maalem' }, // stay on the maalem side
+
   // STAND-INS: pages of the others (docs/stand-ins.md)
   { path: 'maalems/:id', component: SoonPage, title: 'maalemProfile' },
-  { path: 'maalem/earnings', component: SoonPage, title: 'maalemSpace' },
-  { path: 'maalem/**', component: SoonPage, title: 'maalemSpace' },
 
   // A link to a language (/ar, /fr) chooses it and opens the home page.
   {
