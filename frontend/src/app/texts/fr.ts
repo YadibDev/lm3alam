@@ -203,6 +203,8 @@ export const fr = {
     fixedWithoutParts: 'Prix fixe, sans les pièces',
     visitThen: 'Puis un prix final à accepter',
     accept: 'Accepter',
+    refuse: 'Refuser',
+    refuseSure: (name: string) => `Refuser l’offre de ${name}\u00a0?`,
     acceptVisit: (n: number) => `Accepter la visite, ${n} DH`,
     acceptFixed: (n: number) => `Accepter, ${n} DH`,
     liveNote: 'Les nouvelles offres s’affichent ici toutes seules.',

@@ -157,6 +157,23 @@ export class OffersPage {
     }
   }
 
+  /** "Refuser": the offer disappears here, and the maalem sees the answer. */
+  protected async refuse(offer: Offer): Promise<void> {
+    if (this.busy() || !confirm(texts.offers.refuseSure(offer.maalem.name))) return;
+    this.busy.set(true);
+    this.message.set(null);
+    try {
+      await this.api.post(`/offers/${offer.id}/refuse`);
+      // Taken away first, so the page does not say that the maalem took another job.
+      this.offers.update((offers) => offers?.filter((item) => item.id !== offer.id) ?? null);
+    } catch (problem) {
+      this.message.set(errorText(problem instanceof ApiError ? problem.code : 'generic'));
+    } finally {
+      this.busy.set(false);
+    }
+    await this.loadOffers(this.watch.job()!.id);
+  }
+
   protected jobChanged(job: Job): void {
     this.watch.set(job);
   }

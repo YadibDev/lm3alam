@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.responses import RedirectResponse
 
-from app import user_part
+from app import maalem_part, user_part
 from app.auth.dependencies import require_csrf
 from app.auth.google import (
     GoogleIdentityError,
@@ -60,6 +60,7 @@ app.add_middleware(
 app.include_router(bouch3ayb_router)
 
 user_part.install(app)  # person 3: /api/v1 requests of the normal user
+maalem_part.install(app)  # person 2: /api/v1/maalem and /api/v1/notifications
 
 
 @app.get("/api/health", tags=["health"])

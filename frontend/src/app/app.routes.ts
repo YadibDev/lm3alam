@@ -48,9 +48,19 @@ const pages: Routes = [
     title: 'account',
   },
 
+  // The maalem side: jobs near the maalem and their offers. On a phone, `:id` is a page of its own.
+  ...(['maalem', 'maalem/jobs/:id', 'maalem/applications', 'maalem/applications/:id'] as const).map(
+    (path) => ({
+      path,
+      loadComponent: () => import('./maalem/maalem-page').then((m) => m.MaalemPage),
+      data: { tab: path.includes('applications') ? 'applications' : 'jobs' },
+      title: 'maalemSpace',
+    }),
+  ),
+
   // STAND-INS: pages of the others (docs/stand-ins.md)
   { path: 'maalems/:id', component: SoonPage, title: 'maalemProfile' },
-  { path: 'maalem', component: SoonPage, title: 'maalemSpace' },
+  { path: 'maalem/earnings', component: SoonPage, title: 'maalemSpace' },
   { path: 'maalem/**', component: SoonPage, title: 'maalemSpace' },
 
   // A link to a language (/ar, /fr) chooses it and opens the home page.

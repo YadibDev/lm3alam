@@ -89,6 +89,9 @@ import { texts } from '../../texts/texts';
       <button type="button" class="btn btn-main accept" [disabled]="busy()" (click)="accept.emit()">
         {{ t.offers.accept }}
       </button>
+      <button type="button" class="link refuse" [disabled]="busy()" (click)="refuse.emit()">
+        {{ t.offers.refuse }}
+      </button>
     </article>
   `,
   styles: `
@@ -178,6 +181,11 @@ import { texts } from '../../texts/texts';
       min-width: 118px;
       min-height: 48px;
     }
+    .refuse {
+      grid-column: 2;
+      min-height: 44px;
+      color: var(--red);
+    }
     .desk {
       display: flex;
       flex-wrap: wrap;
@@ -221,6 +229,7 @@ export class OfferCard {
   readonly chosen = input(false);
   readonly busy = input(false);
   readonly accept = output<void>();
+  readonly refuse = output<void>();
   readonly pick = output<void>();
 
   protected readonly t = texts;

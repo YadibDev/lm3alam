@@ -1,0 +1,158 @@
+:host {
+  display: block;
+  /* What the maalem presses is dark, not blue (design). */
+  --blue: var(--ink);
+  --blue-dark: #24335f;
+}
+.stranger {
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  max-width: 420px;
+  margin: auto;
+  padding: var(--side);
+  text-align: center;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px var(--side) 130px; /* the last card stays free of Bouch3ayb */
+}
+.head,
+.section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+h1 {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+}
+h2 {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.tools {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  padding: 4px;
+  border-radius: 13px;
+  background: var(--strip);
+}
+.tabs a {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  text-align: center;
+}
+.tabs [aria-current] {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.live {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: #e7f7f1;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+}
+.informed {
+  display: flex;
+  gap: 10px;
+  padding: 11px 13px;
+  border: 1px solid #f1d27a;
+  border-radius: var(--radius);
+  background: #fff7dd;
+  font-size: 14px;
+  line-height: 20px;
+}
+.pause {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding-top: 20px;
+}
+.pause h2 {
+  font-size: 26px;
+  line-height: 33px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.filters button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--white);
+  font-size: 14px;
+  font-weight: 600;
+}
+.filters [aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--white);
+}
+
+.toast {
+  position: fixed;
+  inset: auto 0 24px;
+  z-index: 30;
+  display: grid;
+  justify-items: center;
+  padding: 0 var(--side);
+  pointer-events: none;
+}
+.toast span {
+  padding: 12px 18px;
+  border-radius: var(--radius);
+  background: var(--green);
+  color: var(--white);
+  font-weight: 600;
+}
+.toast .failed {
+  background: var(--red);
+}
+
+@media (min-width: 1024px) {
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 470px) minmax(0, 1fr);
+    align-items: start;
+    gap: 40px;
+    padding: 28px var(--wide-side) 60px;
+  }
+  .list {
+    padding: 0;
+  }
+  h1 {
+    font-size: 28px;
+    line-height: 36px;
+  }
+  .choose {
+    min-height: 240px;
+  }
+}

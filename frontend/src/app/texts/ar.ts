@@ -324,6 +324,8 @@ export const ar: Texts = {
     fixedWithoutParts: 'ثمن ثابت، بدون قطع الغيار',
     visitThen: 'ثم ثمن نهائي توافق عليه أو ترفضه',
     accept: 'قبول',
+    refuse: 'رفض',
+    refuseSure: (name) => `هل ترفض عرض ${keep(name)}؟`,
     acceptVisit: (n) => `قبول الزيارة، ${n} درهم`,
     acceptFixed: (n) => `قبول، ${n} درهم`,
     liveNote: 'تظهر العروض الجديدة هنا تلقائيًا.',

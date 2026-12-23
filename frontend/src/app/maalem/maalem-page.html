@@ -1,0 +1,135 @@
+@if (stranger()) {
+  <main class="page stranger">
+    <h1 class="page-title">{{ t.header.becomeMaalem }}</h1>
+    <p class="muted">{{ t.soon.title }}. {{ t.soon.text }}</p>
+    <a routerLink="/login" [queryParams]="{ next: '/maalem' }" class="btn btn-main">{{
+      words().signIn
+    }}</a>
+    <a routerLink="/" class="btn btn-outline full">{{ t.page.home }}</a>
+  </main>
+} @else if (store.me(); as me) {
+  @if (layout.desktop() || !id()) {
+    <app-maalem-header (flip)="flip($event)" />
+  }
+  <main class="body">
+    @if (layout.desktop() || !id()) {
+      <div class="list">
+        <div class="head">
+          <div>
+            <h1>{{ words().jobs }}</h1>
+            <p class="small muted">{{ words().intro }}</p>
+          </div>
+          <div class="tools">
+            <button
+              type="button"
+              class="tool"
+              [attr.aria-label]="words().refresh"
+              [title]="words().refresh"
+              [attr.aria-busy]="refreshing()"
+              [disabled]="refreshing()"
+              (click)="refresh()"
+            >
+              <app-icon name="refresh-cw" [size]="21" [class.spin]="refreshing()" />
+            </button>
+            <app-bell />
+          </div>
+        </div>
+
+        <nav class="tabs" [attr.aria-label]="words().jobs">
+          <a routerLink="/maalem" [attr.aria-current]="tab() === 'jobs' ? 'page' : null">{{
+            words().nearby
+          }}</a>
+          <a
+            routerLink="/maalem/applications"
+            [attr.aria-current]="tab() === 'applications' ? 'page' : null"
+            >{{ words().applications }}</a
+          >
+        </nav>
+
+        @if (tab() === 'jobs') {
+          @if (me.is_busy) {
+            <div class="pause">
+              <h2>{{ words().busyTitle }}</h2>
+              <p class="muted">{{ words().busyText }}</p>
+              <a routerLink="/maalem/applications" class="btn btn-ink-outline">{{
+                words().seeAccepted
+              }}</a>
+            </div>
+          } @else if (!me.is_available) {
+            <div class="pause">
+              <h2>{{ words().pausedTitle }}</h2>
+              <p class="muted">{{ words().pausedText }}</p>
+            </div>
+          } @else if (store.jobs(); as jobs) {
+            <div class="section">
+              <div>
+                <h2>{{ words().available }}</h2>
+                <p class="small muted">{{ words().around(jobs.length) }}</p>
+              </div>
+              <span class="live">{{ words().live }}</span>
+            </div>
+            <p class="informed">
+              <app-icon name="bell" [size]="20" />
+              <span
+                ><strong>{{ words().informedTitle }}</strong> {{ words().informed }}</span
+              >
+            </p>
+            @for (job of jobs; track job.id) {
+              <app-job-card [job]="job" [now]="now()" [chosen]="selected() === job.id" />
+            } @empty {
+              <p class="slot">{{ words().noJobs }}</p>
+            }
+          } @else {
+            <app-page-state [error]="error()" (retry)="start()" />
+          }
+        } @else {
+          <div>
+            <h2>{{ words().applications }}</h2>
+            <p class="small muted">{{ words().follow }}</p>
+          </div>
+          <div class="filters" role="group" [attr.aria-label]="words().filters">
+            @for (item of filters(); track item.filter) {
+              <button
+                type="button"
+                [attr.aria-pressed]="store.filter() === item.filter"
+                (click)="show(item.filter)"
+              >
+                {{ item.text }}
+              </button>
+            }
+          </div>
+          @if (store.applications(); as applications) {
+            @for (offer of applications; track offer.id) {
+              <app-application-card
+                [application]="offer"
+                [now]="now()"
+                [chosen]="selected() === offer.job_id"
+              />
+            } @empty {
+              <p class="slot">{{ words().noneHere }}</p>
+            }
+            @if (store.next()) {
+              <button type="button" class="btn btn-ink-outline" (click)="more()">
+                {{ words().more }}
+              </button>
+            }
+          } @else {
+            <app-page-state [error]="error()" (retry)="start()" />
+          }
+        }
+      </div>
+    }
+    @if (selected(); as job) {
+      <app-job-panel [jobId]="job" [now]="now()" [back]="base()" (changed)="changed()" />
+    } @else if (layout.desktop()) {
+      <p class="slot choose">{{ words().choose }}</p>
+    }
+  </main>
+} @else {
+  <app-page-state [error]="error()" (retry)="start()" />
+}
+<div class="toast" role="status">
+  @if (toast(); as toast) {
+    <span [class.failed]="toast.failed">{{ toast.text }}</span>
+  }
+</div>

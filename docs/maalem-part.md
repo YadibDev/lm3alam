@@ -1,0 +1,45 @@
+# The maalem side: jobs near you
+
+What a maalem sees at `/maalem`: the open jobs near them, their offers ("Mes candidatures") and
+notifications. Backend: `backend/app/maalem_part/`. Website: `frontend/src/app/maalem/`.
+
+## Rules (all checked by the server)
+
+- A maalem sees a job when it is open, of one of their trades, within the radius (`dispatch_radius_km`),
+  not their own, and they are approved, "Disponible" and without an active job.
+- One offer per job. Sending again is possible only after withdrawing it, or when the chosen maalem
+  cancelled and the job opened again. A refused offer is final.
+- An offer waits (`sent`) until **the customer of the job** accepts or refuses it. Then it cannot change.
+- The name, phone and address of the customer are sent only to the chosen maalem, until the job closes.
+- "Disponible" ends at 21:00, Morocco time.
+
+| `offers.status` | "Mes candidatures" |
+|---|---|
+| `sent` | En attente |
+| `accepted` | Acceptée |
+| `refused` (this offer), `not_chosen` (another one, or the job ended) | Refusée |
+| `withdrawn`, `cancelled` | Retirée, Annulée (only in "Toutes") |
+
+## Requests (`/api/v1`, also in `/docs` of the server)
+
+| Request | |
+|---|---|
+| `GET /maalem/me`, `PATCH /maalem/availability` | the maalem; the switch `{is_available}` |
+| `GET /maalem/jobs`, `GET /maalem/jobs/{id}` | jobs near them; one with its photos |
+| `GET /maalem/jobs/{id}/media/{media_id}` | a photo or the voice message |
+| `POST /maalem/jobs/{id}/offers` | `{kind, amount, parts_included, eta_minutes}`; 409 `already_applied`, `job_closed`, `maalem_busy`, `not_available` |
+| `GET /maalem/offers?state=pending\|accepted\|rejected&before=&limit=` | "Mes candidatures" |
+| `GET`, `PATCH /maalem/offers/{id}`, `POST /maalem/offers/{id}/withdraw` | one offer; change or withdraw it while it waits |
+| `POST /offers/{id}/refuse` | the customer refuses (accept and the list of offers are in the user part) |
+| `GET /notifications?before=&limit=`, `GET /notifications/unread-count` | of the person signed in |
+| `POST /notifications/{id}/read`, `POST /notifications/read-all` `{up_to}` | |
+
+## Database
+
+Migration `maalem_part_0001`: `offers.created_at`, the status `refused`, the table `notifications`.
+
+## Login
+
+`current_maalem` stands on `current_user` (`user_part/auth.py`), which reads the session. Nothing makes a
+signed-in user a maalem yet (person 2): the test maalems come from `scripts/seed_dev.py`. To act as one in
+development: `python scripts/test_session.py Said` in `backend/` prints the `lm3alam_session` cookie.
