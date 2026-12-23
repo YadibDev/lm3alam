@@ -128,6 +128,11 @@ def test_uploads_nobody_used_are_deleted_after_a_day(client, db):
     assert len(set(files()) - before) == 2  # the fresh one, and the one of the two jobs
     assert client.get(f"/api/v1/media/{used}", headers=headers(fatima)).status_code == 200
 
+    def keys(table: str) -> set[str]:
+        return {row["storage_key"] for row in sql(f"SELECT storage_key FROM {table}")}
+
+    assert keys("job_media_files") == keys("job_media")  # the bytes of the old one are gone too
+
 
 def test_the_past_jobs_do_not_ask_the_database_for_each_job(client):
     from sqlalchemy import event

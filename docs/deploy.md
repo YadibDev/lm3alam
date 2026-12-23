@@ -322,7 +322,7 @@ To go back to an earlier version: `git log --oneline -5`, then `git checkout <co
 | Certificate | `/etc/letsencrypt/` (certbot's), copied into `~/lm3alam/certs/` |
 | Renewal scripts | `/etc/letsencrypt/renewal-hooks/{pre,deploy,post}/maalem.sh` |
 | Database | Docker volume `lm3alam_postgres_data` |
-| Photos and voice messages | Docker volume `lm3alam_media_data` |
+| Photos and voice messages | The database (table `job_media_files`), with a copy in the Docker volume `lm3alam_media_data` |
 | Backups and their log | `~/backups/` |
 
 ## Before real users

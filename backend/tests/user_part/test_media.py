@@ -103,6 +103,39 @@ def test_rule_4_files_are_stored_outside_any_public_folder(client):
     assert "public" not in str(settings.media_dir)
 
 
+def test_photo_and_voice_come_back_when_the_disk_is_wiped(client):
+    """Render's free server starts with an empty disk: the files come back from the database."""
+    customer = make_user("Fatima")
+    told = make_maalem("Said")
+    photo = upload(client, customer, jpeg_with_gps((50, 50)), "photo").json()
+    voice = upload(client, customer, b"\x1a\x45\xdf\xa3" + b"\x00" * 200, "voice").json()
+    job = send_job(client, customer, media_ids=[photo["id"], voice["id"]])
+    before = {m["id"]: client.get(m["url"], headers=headers(customer)).content for m in (photo, voice)}
+
+    for path in settings.media_dir.iterdir():
+        path.unlink()
+
+    for m in (photo, voice):
+        again = client.get(m["url"], headers=headers(customer))
+        assert (again.status_code, again.content) == (200, before[m["id"]])
+    maalem_side = client.get(f"/api/v1/maalem/jobs/{job['id']}/media/{photo['id']}", headers=headers(told))
+    assert (maalem_side.status_code, maalem_side.content) == (200, before[photo["id"]])
+    key = sql("SELECT storage_key FROM job_media WHERE id = :id", id=photo["id"])[0]["storage_key"]
+    assert (settings.media_dir / key).is_file()
+
+
+def test_an_upload_without_bytes_opens_from_disk_and_a_lost_one_is_not_found(client):
+    """Uploads from before the database kept the bytes are only on the disk."""
+    customer = make_user()
+    media = upload(client, customer, jpeg_with_gps((50, 50)), "photo").json()
+    sql("DELETE FROM job_media_files")
+    assert client.get(media["url"], headers=headers(customer)).status_code == 200
+
+    key = sql("SELECT storage_key FROM job_media WHERE id = :id", id=media["id"])[0]["storage_key"]
+    (settings.media_dir / key).unlink()
+    assert client.get(media["url"], headers=headers(customer)).status_code == 404
+
+
 def test_rule_4_who_can_open_a_photo(client):
     customer = make_user("Fatima")
     stranger = make_user("Omar")

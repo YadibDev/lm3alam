@@ -7,7 +7,7 @@ module never clashes with their own models later.
 
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, SmallInteger, Text, func
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, LargeBinary, SmallInteger, Text, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -88,6 +88,16 @@ class JobMedia(Base):
     job_id: Mapped[int | None] = mapped_column(ForeignKey("jobs.id"))
     kind: Mapped[str] = mapped_column(Text)  # photo or voice
     storage_key: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class JobMediaFile(Base):
+    """The bytes of a photo or voice message: the disk of a free server is emptied at each start."""
+
+    __tablename__ = "job_media_files"
+
+    storage_key: Mapped[str] = mapped_column(Text, primary_key=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

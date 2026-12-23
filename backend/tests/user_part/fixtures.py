@@ -27,7 +27,7 @@ from sqlalchemy import make_url, text  # noqa: E402
 
 from app.database import SessionLocal, engine  # noqa: E402
 
-TABLES = "job_events, ratings, job_media, price_changes, offers, jobs, maalem_trades, maalems, users"
+TABLES = "job_events, ratings, job_media, job_media_files, price_changes, offers, jobs, maalem_trades, maalems, users"
 
 
 @pytest.fixture(scope="session", autouse=True)

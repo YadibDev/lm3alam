@@ -72,7 +72,7 @@ SAID_COMMENTS = [
     (3, "Bon travail, mais arrivé en retard.", "Omar Benali", datetime(2026, 11, 24, 16, 0, tzinfo=timezone.utc)),
 ]
 
-TABLES = "job_events, ratings, job_media, price_changes, offers, jobs, maalem_trades, maalems, users"
+TABLES = "job_events, ratings, job_media, job_media_files, price_changes, offers, jobs, maalem_trades, maalems, users"
 
 
 def reset(db) -> None:

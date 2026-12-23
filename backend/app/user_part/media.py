@@ -1,12 +1,15 @@
 """Photos and voice messages.
 
-Files live in MEDIA_DIR, never in a public folder (rule 4). Every photo is
+The bytes are kept in the database (job_media_files), with a copy in MEDIA_DIR,
+never in a public folder (rule 4). A free server (Render) starts with an empty
+disk: a missing copy is written again from the database. Every photo is
 decoded and saved again as a new JPEG, so its hidden data (GPS position,
 phone model) is gone before any maalem can open it (rule 3).
 """
 
 import io
 import json
+import os
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -16,7 +19,7 @@ from sqlalchemy import delete, select, text
 from sqlalchemy.orm import Session
 
 from .errors import RuleError, not_found
-from .models import Job, JobMedia
+from .models import Job, JobMedia, JobMediaFile
 from .settings import settings
 
 Image.MAX_IMAGE_PIXELS = 60_000_000  # refuse decompression bombs
@@ -74,7 +77,7 @@ def save_upload(db: Session, owner_id: int, kind: str, raw: bytes) -> JobMedia:
     settings.media_dir.mkdir(parents=True, exist_ok=True)
     _media_path(storage_key).write_bytes(data)
     media = JobMedia(owner_id=owner_id, kind=kind, storage_key=storage_key)
-    db.add(media)
+    db.add_all([JobMediaFile(storage_key=storage_key, data=data), media])
     db.commit()
     return media
 
@@ -122,10 +125,22 @@ def open_media(db: Session, user_id: int, media_id: int) -> tuple[Path, str]:
     if media is None or not can_open(db, user_id, media):
         raise not_found()
     path = _media_path(media.storage_key)
-    if not path.is_file():
+    if not path.is_file() and not _copy_back(db, media.storage_key, path):
         raise not_found()
     ext = media.storage_key.rsplit(".", 1)[-1]
     return path, CONTENT_TYPES.get(ext, "application/octet-stream")
+
+
+def _copy_back(db: Session, storage_key: str, path: Path) -> bool:
+    """The disk lost its copy (a new server): write it again from the database."""
+    stored = db.get(JobMediaFile, storage_key)
+    if stored is None:
+        return False  # an upload from before the database kept the bytes
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_name(f"{path.name}.{uuid.uuid4().hex}.part")
+    part.write_bytes(stored.data)
+    os.replace(part, path)  # two requests at once never see half a file
+    return True
 
 
 def attach_media(db: Session, user_id: int, job: Job, media_ids: list[int], max_photos: int) -> None:
@@ -170,6 +185,7 @@ def delete_unused(db: Session) -> int:
         .where(JobMedia.job_id.is_(None), JobMedia.created_at < old)
         .returning(JobMedia.storage_key)
     ).all()
+    db.execute(delete(JobMediaFile).where(JobMediaFile.storage_key.in_(keys)))
     db.commit()
     for key in keys:  # after the commit: a row never points to a file that is gone
         _media_path(key).unlink(missing_ok=True)
