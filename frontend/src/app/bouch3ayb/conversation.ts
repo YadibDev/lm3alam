@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom, timeout } from 'rxjs';
 import { language } from '../texts/texts';
@@ -24,6 +25,8 @@ export class Conversation {
   private writing?: ReturnType<typeof setInterval>;
 
   readonly isOpen = signal(false);
+  /** The page has its own Bouch3ayb and buttons to talk to him: the fixed icon goes away. */
+  readonly onPage = signal(false);
   readonly busy = signal(false);
   readonly messages = signal<Message[]>([]);
   readonly suggestions = signal<string[]>([]);
@@ -45,11 +48,9 @@ export class Conversation {
       this.add({ from: 'bot', text: answer.text, source: answer.source });
       this.suggestions.set(answer.suggestions);
       return answer;
-    } catch {
-      this.add({
-        from: 'bot',
-        text: words().failed,
-      });
+    } catch (error) {
+      const tooMany = error instanceof HttpErrorResponse && error.status === 429;
+      this.add({ from: 'bot', text: tooMany ? words().tooMany : words().failed });
       return null;
     } finally {
       this.busy.set(false);

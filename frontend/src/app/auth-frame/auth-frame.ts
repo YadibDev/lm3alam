@@ -1,17 +1,21 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { LanguageButton } from '../base/language-button';
 import { language, texts } from '../texts/texts';
 
 /** The yellow tape of the home page beside (or above, on a phone) the page's own content. */
 @Component({
   selector: 'app-auth-frame',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [LanguageButton, RouterLink],
   styleUrl: './auth-frame.css',
   template: `
     <header class="tape">
-      <a routerLink="/" class="logo" [attr.aria-label]="t.homeLabel">{{ t.brand }}</a>
+      <div class="top">
+        <a routerLink="/" class="logo" [attr.aria-label]="t.homeLabel">{{ t.brand }}</a>
+        <app-language-button />
+      </div>
       <p class="tagline">{{ t.home.tagline }}</p>
       <p class="tagline2" [attr.lang]="other()" [attr.dir]="other() === 'ar' ? 'rtl' : 'ltr'">
         {{ t.home.taglineOther }}

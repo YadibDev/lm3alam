@@ -22,6 +22,8 @@ const fr = {
     job_finished: 'Le travail est terminé',
     maalem_cancelled: 'Le maalem a annulé',
     job_expired: 'Votre demande a expiré',
+    price_accepted: 'Le client a accepté votre prix final',
+    price_refused: 'Le client a refusé votre prix final',
   } as Record<string, string>,
   turnOn: 'Activer sur cet appareil',
   turnOnText:
@@ -51,6 +53,8 @@ const ar: typeof fr = {
     job_finished: 'انتهى العمل',
     maalem_cancelled: 'ألغى المعلّم العمل',
     job_expired: 'انتهت مدة طلبك',
+    price_accepted: 'قبل الزبون ثمنك النهائي',
+    price_refused: 'رفض الزبون ثمنك النهائي',
   },
   turnOn: 'تفعيل على هذا الجهاز',
   turnOnText: 'لتصلك أيضًا وأنت في صفحة أخرى أو تطبيق آخر.',

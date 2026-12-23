@@ -7,13 +7,16 @@ import {
   input,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { Api, ApiError } from '../../base/api';
+import { ConfirmSheet } from '../../base/confirm-sheet';
 import { minutesUntil } from '../../base/format';
 import { Header } from '../../base/header';
 import { Icon } from '../../base/icon';
+import { Minutes } from '../../base/minutes';
 import { Avatar } from '../../base/icons';
 import { Layout } from '../../base/layout';
 import { MediaImg } from '../../base/media-img';
@@ -33,6 +36,7 @@ import { keepOrder, SortKey, sortOffers } from './order';
   selector: 'app-offers-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    Minutes,
     Header,
     Icon,
     Avatar,
@@ -41,6 +45,7 @@ import { keepOrder, SortKey, sortOffers } from './order';
     OfferCard,
     MaalemPanel,
     CancelSheet,
+    ConfirmSheet,
     PriceSheet,
   ],
   templateUrl: './offers-page.html',
@@ -79,6 +84,7 @@ export class OffersPage {
   protected readonly taken = signal<{ name: string; photo: string | null } | null>(null);
   protected readonly message = signal<string | null>(null);
   protected readonly busy = signal(false);
+  private readonly sheet = viewChild.required(ConfirmSheet);
 
   protected readonly minutesLeft = computed(() => {
     const job = this.watch.job();
@@ -159,7 +165,14 @@ export class OffersPage {
 
   /** "Refuser": the offer disappears here, and the maalem sees the answer. */
   protected async refuse(offer: Offer): Promise<void> {
-    if (this.busy() || !confirm(texts.offers.refuseSure(offer.maalem.name))) return;
+    const sure = {
+      title: texts.offers.refuseSure(offer.maalem.name),
+      text: texts.offers.refuseText,
+      yes: texts.offers.refuseYes,
+      no: texts.offers.refuseNo,
+      danger: true,
+    };
+    if (this.busy() || !(await this.sheet().ask(sure))) return;
     this.busy.set(true);
     this.message.set(null);
     try {

@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Bell } from '../notifications/bell';
 import { texts } from '../texts/texts';
 import { Avatar } from './icons';
+import { LanguageButton } from './language-button';
 import { Layout } from './layout';
 import { Session } from './session';
 import { Icon } from './icon';
@@ -12,7 +13,7 @@ import { Icon } from './icon';
 @Component({
   selector: 'app-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Avatar, Icon, Bell],
+  imports: [RouterLink, Avatar, Icon, Bell, LanguageButton],
   template: `
     @if (layout.desktop()) {
       <header class="wide desk">
@@ -31,6 +32,7 @@ import { Icon } from './icon';
           }
         </nav>
         <span class="group right">
+          <app-language-button />
           @if (session.me(); as me) {
             <a routerLink="/maalem" class="btn btn-tape"
               ><app-icon name="hammer" [size]="22" />{{ t.header.maalemMode }}</a
@@ -74,6 +76,7 @@ import { Icon } from './icon';
               <app-avatar [url]="me.photo_url" [name]="me.first_name" [size]="40" />
             </a>
           } @else {
+            <app-language-button />
             <a routerLink="/login" [queryParams]="{ next: router.url }" class="btn btn-ink">{{
               t.header.signIn
             }}</a>

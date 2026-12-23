@@ -8,10 +8,11 @@ phone model) is gone before any maalem can open it (rule 3).
 import io
 import json
 import uuid
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from PIL import Image, ImageOps, UnidentifiedImageError
-from sqlalchemy import select, text
+from sqlalchemy import delete, select, text
 from sqlalchemy.orm import Session
 
 from .errors import RuleError, not_found
@@ -159,3 +160,17 @@ def copy_media(db: Session, old_job_id: int, new_job: Job) -> None:
     old = db.scalars(select(JobMedia).where(JobMedia.job_id == old_job_id).order_by(JobMedia.id)).all()
     for media in old:
         db.add(JobMedia(owner_id=media.owner_id, job_id=new_job.id, kind=media.kind, storage_key=media.storage_key))
+
+
+def delete_unused(db: Session) -> int:
+    """Uploads that no job used for a day: the person left, or took the photo away."""
+    old = datetime.now(timezone.utc) - timedelta(hours=settings.unused_media_hours)
+    keys = db.scalars(
+        delete(JobMedia)
+        .where(JobMedia.job_id.is_(None), JobMedia.created_at < old)
+        .returning(JobMedia.storage_key)
+    ).all()
+    db.commit()
+    for key in keys:  # after the commit: a row never points to a file that is gone
+        _media_path(key).unlink(missing_ok=True)
+    return len(keys)

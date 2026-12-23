@@ -118,7 +118,7 @@ export class Notices {
     const options: NotificationOptions = {
       body: notice.job ? `${nameOf(notice.job.problem)}${texts.comma}${areaOf(notice.job)}` : '',
       tag: `maalem-${notice.id}`, // two open tabs show it once
-      icon: '/favicon.ico',
+      icon: '/icons/icon-192.png',
       lang: language(),
       dir: language() === 'ar' ? 'rtl' : 'ltr',
       data: { url },
@@ -155,6 +155,8 @@ export function linkOf(notice: Notice): string | null {
     case 'offer_refused':
     case 'offer_not_chosen':
     case 'job_cancelled':
+    case 'price_accepted':
+    case 'price_refused':
       return `/maalem/applications/${id}`;
     default:
       return `/jobs/${id}`;

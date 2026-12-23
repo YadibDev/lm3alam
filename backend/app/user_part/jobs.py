@@ -5,7 +5,7 @@ Rules of docs/user-part.md, section 8: 5, 6, 7, 8, 14, 15 and 18.
 
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -110,6 +110,22 @@ def _tell_maalems(db: Session, job: Job) -> list[int]:
     return told
 
 
+def _check_how_often(db: Session, user_id: int) -> None:
+    """Every job sent notifies the maalems near it, so nobody sends and cancels without end."""
+    sent = db.scalar(
+        select(func.count())
+        .select_from(JobEvent)
+        .join(Job, Job.id == JobEvent.job_id)
+        .where(
+            Job.customer_id == user_id,
+            JobEvent.kind == "sent",
+            JobEvent.created_at > utcnow() - timedelta(hours=1),
+        )
+    )
+    if sent >= settings.jobs_per_hour:
+        raise RuleError("too_many_jobs", 429)
+
+
 def _same_press(db: Session, user_id: int, key: str | None) -> Job | None:
     """A job already sent with this Idempotency-Key (rule 18)."""
     if not key:
@@ -145,6 +161,7 @@ def create_job(db: Session, user: User, body, client_key: str | None = None) -> 
     expire_due_jobs(db, customer_id=user.id)  # a job past its time does not block
     if db.scalars(select(Job.id).where(Job.customer_id == user.id, Job.status == "open")).first():
         raise RuleError("job_already_open")
+    _check_how_often(db, user.id)
 
     job = Job(
         customer_id=user.id,
@@ -215,6 +232,7 @@ def send_again(db: Session, user: User, job_id: int) -> Job:
     expire_due_jobs(db, customer_id=user.id)
     if db.scalars(select(Job.id).where(Job.customer_id == user.id, Job.status == "open")).first():
         raise RuleError("job_already_open")
+    _check_how_often(db, user.id)
 
     job = Job(
         customer_id=user.id,

@@ -33,7 +33,7 @@ const REFRESH_MS = 10_000;
 
 /**
  * "Travaux" of the maalem: `/maalem` (jobs near them) and `/maalem/applications`
- * ("Mes candidatures"), each with the job `/:id`. A computer shows the list and the
+ * ("Mes offres"), each with the job `/:id`. A computer shows the list and the
  * job side by side, a phone one of them.
  */
 @Component({

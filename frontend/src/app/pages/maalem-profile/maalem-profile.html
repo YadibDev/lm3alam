@@ -23,73 +23,75 @@
     </main>
   } @else {
     <main class="page-main">
-      <div class="who">
-        <app-avatar [url]="person.photo_url" [name]="person.name" [size]="96" />
-        <div class="who-text">
-          <h1>
-            <bdi>{{ person.name }}</bdi>
-          </h1>
-          <p>{{ tradeAt() }}</p>
+      <div class="page-main">
+        <div class="who">
+          <app-avatar [url]="person.photo_url" [name]="person.name" [size]="96" />
+          <div class="who-text">
+            <h1>
+              <bdi>{{ person.name }}</bdi>
+            </h1>
+            <p>{{ tradeAt() }}</p>
+          </div>
+        </div>
+
+        <div class="stats">
+          <span class="stat">
+            <span class="num">{{ person.ratings_count ? note() : '–' }}</span>
+            <span class="small muted"
+              >{{ t.offers.ratingOf }} {{ t.offers.reviews(person.ratings_count) }}</span
+            >
+          </span>
+          <span class="stat">
+            <span class="num">{{ person.jobs_done }}</span>
+            <span class="small muted">{{ t.offers.jobsDone }}</span>
+          </span>
+          @if (offer(); as offer) {
+            <span class="stat">
+              <span class="num">
+                <span aria-hidden="true"><app-minutes [n]="offer.eta_minutes" /></span>
+                <span class="visually-hidden">{{ t.sent.minutesLong(offer.eta_minutes) }}</span>
+              </span>
+              <span class="small muted">{{ t.offers.toArrive }}</span>
+            </span>
+          }
+        </div>
+
+        <div class="body">
+          @if (taken()) {
+            <p class="info-box" role="status">
+              <span class="strong block">{{ t.offers.taken(person.name) }}</span>
+              {{ t.offers.takenWhat }}
+            </p>
+          }
+          @if (message()) {
+            <p class="error-box" role="alert">{{ message() }}</p>
+          }
+          <section>
+            <h2>{{ t.offers.clientReviews }}</h2>
+            @for (review of person.reviews; track $index) {
+              <article class="review">
+                <span class="line">
+                  <app-stars [value]="review.stars" [readonly]="true" [size]="18" />
+                  <span class="small muted"
+                    ><bdi>{{ review.author_name }}</bdi
+                    >{{ t.comma }}{{ day(review.created_at) }}</span
+                  >
+                </span>
+                <p dir="auto">{{ review.comment }}</p>
+              </article>
+            } @empty {
+              <p class="review muted">{{ t.offers.noReviews }}</p>
+            }
+          </section>
         </div>
       </div>
-
-      <div class="stats">
-        <span class="stat">
-          <span class="num">{{ person.ratings_count ? note() : '–' }}</span>
-          <span class="small muted"
-            >{{ t.offers.ratingOf }} {{ t.offers.reviews(person.ratings_count) }}</span
-          >
-        </span>
-        <span class="stat">
-          <span class="num">{{ person.jobs_done }}</span>
-          <span class="small muted">{{ t.offers.jobsDone }}</span>
-        </span>
-        @if (offer(); as offer) {
-          <span class="stat">
-            <span class="num">
-              <span aria-hidden="true">{{ t.sent.minutes(offer.eta_minutes) }}</span>
-              <span class="visually-hidden">{{ t.sent.minutesLong(offer.eta_minutes) }}</span>
-            </span>
-            <span class="small muted">{{ t.offers.toArrive }}</span>
-          </span>
-        }
-      </div>
-
-      <div class="body">
-        @if (taken()) {
-          <p class="info-box" role="status">
-            <span class="strong block">{{ t.offers.taken(person.name) }}</span>
-            {{ t.offers.takenWhat }}
-          </p>
-        }
-        @if (message()) {
-          <p class="error-box" role="alert">{{ message() }}</p>
-        }
-        <section>
-          <h2>{{ t.offers.clientReviews }}</h2>
-          @for (review of person.reviews; track $index) {
-            <article class="review">
-              <span class="line">
-                <app-stars [value]="review.stars" [readonly]="true" [size]="18" />
-                <span class="small muted"
-                  ><bdi>{{ review.author_name }}</bdi
-                  >{{ t.comma }}{{ day(review.created_at) }}</span
-                >
-              </span>
-              <p dir="auto">{{ review.comment }}</p>
-            </article>
-          } @empty {
-            <p class="review muted">{{ t.offers.noReviews }}</p>
-          }
-        </section>
-      </div>
+      @if (offer(); as offer) {
+        <div class="bottom-bar">
+          <button type="button" class="btn btn-main" [disabled]="busy()" (click)="accept(offer)">
+            {{ acceptText() }}
+          </button>
+        </div>
+      }
     </main>
-    @if (offer(); as offer) {
-      <div class="bottom-bar">
-        <button type="button" class="btn btn-main" [disabled]="busy()" (click)="accept(offer)">
-          {{ acceptText() }}
-        </button>
-      </div>
-    }
   }
 </div>

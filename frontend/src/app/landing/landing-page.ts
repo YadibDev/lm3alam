@@ -1,23 +1,16 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { Api } from '../base/api';
 import { Icon } from '../base/icon';
 import { Avatar, TradeIcon } from '../base/icons';
+import { LanguageButton } from '../base/language-button';
 import { PricePicker } from '../base/price-picker';
 import { Session } from '../base/session';
 import { Trade, TradesResponse } from '../base/types';
 import { Conversation } from '../bouch3ayb/conversation';
 import { Model3d } from '../bouch3ayb/model3d';
-import {
-  LANGUAGE_NAMES,
-  Language,
-  language,
-  nameOf,
-  problemA,
-  setLanguage,
-  texts,
-} from '../texts/texts';
+import { nameOf, problemA, texts } from '../texts/texts';
 import { words } from './words';
 
 /** The usual price of a leak, as Bouch3ayb says it. */
@@ -26,7 +19,7 @@ const USUAL = { low: 100, high: 200 };
 /** Route `/about`: presents maalem to someone who does not know it yet. */
 @Component({
   selector: 'app-landing-page',
-  imports: [RouterLink, Icon, Avatar, TradeIcon, PricePicker, Model3d],
+  imports: [RouterLink, LanguageButton, Icon, Avatar, TradeIcon, PricePicker, Model3d],
   templateUrl: './landing-page.html',
   styleUrl: './landing-page.css',
 })
@@ -34,12 +27,10 @@ export class LandingPage implements OnInit {
   protected readonly t = texts;
   protected readonly words = words;
   protected readonly nameOf = nameOf;
-  protected readonly names = LANGUAGE_NAMES;
   protected readonly session = inject(Session);
   private readonly api = inject(Api);
   private readonly chat = inject(Conversation);
 
-  protected readonly other = computed<Language>(() => (language() === 'fr' ? 'ar' : 'fr'));
   protected readonly stepIcons = ['camera', 'user', 'circle-check'];
   protected readonly trades = signal<Trade[]>([]);
 
@@ -76,16 +67,17 @@ export class LandingPage implements OnInit {
     ];
   });
 
+  constructor() {
+    this.chat.onPage.set(true); // he is on this page already, in big
+    inject(DestroyRef).onDestroy(() => this.chat.onPage.set(false));
+  }
+
   async ngOnInit(): Promise<void> {
     try {
       this.trades.set((await this.api.get<TradesResponse>('/trades')).trades);
     } catch {
       // The section stays hidden; the main button still leads to the trades.
     }
-  }
-
-  protected switchLanguage(): void {
-    setLanguage(this.other());
   }
 
   protected ask(question?: string): void {

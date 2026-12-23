@@ -1,5 +1,5 @@
 // JSON shapes of the server (backend/app/maalem_part/views.py). Keep the names in sync.
-import { MediaItem } from '../base/types';
+import { JobStatus, MediaItem } from '../base/types';
 
 export interface MaalemMe {
   first_name: string;
@@ -50,6 +50,7 @@ export interface MyOffer extends OfferTerms {
 
 export interface NearbyJob {
   id: number;
+  status: JobStatus;
   is_open: boolean;
   problem: { id: string; name: string; name_ar: string };
   description: string;
@@ -73,6 +74,23 @@ export interface JobDetail extends NearbyJob {
     lat: number;
     lng: number;
   } | null;
+  /** Only for the chosen maalem. */
+  work: {
+    arrives_at: string | null;
+    visit_price: number | null;
+    agreed_price: number | null;
+    parts_included: boolean | null;
+    pending_price: FinalPrice | null;
+    amount_paid: number | null;
+    result: 'repaired' | 'visit_only' | null;
+  } | null;
+}
+
+/** The price of the whole work, that the customer accepts or refuses. */
+export interface FinalPrice {
+  amount: number;
+  parts_included: boolean;
+  reason: string;
 }
 
 export interface Application extends MyOffer {

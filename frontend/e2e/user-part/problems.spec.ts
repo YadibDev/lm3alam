@@ -123,6 +123,7 @@ test('the price shown changed: nothing is accepted, the new price is shown', asy
   const jobId = await sendJob(request, user);
   fake('offers', jobId);
   // The page keeps getting the first list: it cannot see the change before the press.
+  await page.route('**/api/v1/live', (route) => route.abort());
   let first: string | null = null;
   await page.route('**/api/v1/jobs/*/offers', async (route) => {
     if (first) return route.fulfill({ status: 200, contentType: 'application/json', body: first });
@@ -201,10 +202,10 @@ test('the connection is lost, then comes back', async ({ page, request }) => {
   const jobId = await sendJob(request, user);
   await page.goto(`/jobs/${jobId}`);
   await expect(page.getByRole('heading', { name: 'Votre demande est envoyée' })).toBeVisible();
-  await page.route('**/api/**', (route) => route.abort('internetdisconnected'));
+  await page.context().setOffline(true);
   await expect(page.getByText('Connexion perdue. On réessaie.')).toBeVisible({ timeout: 8000 });
   await expect(page.getByRole('heading', { name: 'Votre demande est envoyée' })).toBeVisible(); // the last view stays
-  await page.unroute('**/api/**');
+  await page.context().setOffline(false);
   await expect(page.getByText('Connexion perdue. On réessaie.')).toHaveCount(0, { timeout: 8000 });
 });
 

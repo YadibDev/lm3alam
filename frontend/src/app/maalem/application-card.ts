@@ -6,7 +6,7 @@ import { areaOf, nameOf } from '../texts/texts';
 import { Application } from './types';
 import { words } from './words';
 
-/** One offer of "Mes candidatures", with the answer of the customer. */
+/** One offer of "Mes offres", with the answer of the customer. */
 @Component({
   selector: 'app-application-card',
   imports: [RouterLink],

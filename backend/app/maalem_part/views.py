@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.user_part.geo import area_name_ar, km_between
 from app.user_part.jobs import utcnow
 from app.user_part.models import Job, JobMedia, ProblemType
-from app.user_part.others import get_user
+from app.user_part.others import agreed_parts, get_user, pending_price
 from app.user_part.settings import settings
 
 from .current import Maalem
@@ -100,7 +100,23 @@ def job_detail_json(db: Session, maalem: Maalem, job: Job, offer: Offer | None) 
             "lat": job.point.lat,
             "lng": job.point.lng,
         }
+    result["work"] = _work_json(db, job) if job.maalem_id == maalem.id else None
     return result
+
+
+def _work_json(db: Session, job: Job) -> dict:
+    """What the chosen maalem needs to do the job, and what became of it."""
+    pending = pending_price(db, job.id) if job.status in ("arrived", "working") else None
+    return {
+        "arrives_at": job.arrives_at.isoformat() if job.arrives_at else None,
+        "visit_price": job.visit_price,
+        "agreed_price": job.agreed_price,
+        "parts_included": agreed_parts(db, job.id) if job.agreed_price is not None else None,
+        "pending_price": pending
+        and {"amount": pending.amount, "parts_included": pending.parts_included, "reason": pending.reason},
+        "amount_paid": job.amount_paid,
+        "result": job.result,
+    }
 
 
 def offers_json(db: Session, maalem: Maalem, offers: list[Offer]) -> list[dict]:

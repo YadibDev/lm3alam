@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /api/
+Disallow: /account
+Disallow: /jobs/
+Disallow: /maalems/
+Disallow: /welcome
+
+Sitemap: https://localhost/sitemap.xml

@@ -81,8 +81,11 @@
   </form>
   <p class="note">
     {{ register() ? t.login.haveAccount : t.login.noAccount }}
-    <a class="link" [routerLink]="register() ? '/login' : '/register'" [queryParams]="keepNext">{{
-      register() ? t.login.signIn : t.login.register
-    }}</a>
+    <a
+      class="link tall"
+      [routerLink]="register() ? '/login' : '/register'"
+      [queryParams]="keepNext"
+      >{{ register() ? t.login.signIn : t.login.register }}</a
+    >
   </p>
 </app-auth-frame>

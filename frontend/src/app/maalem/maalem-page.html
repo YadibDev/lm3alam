@@ -5,14 +5,16 @@
       <main><app-become-maalem (done)="start()" /></main>
     }
     @case ('maalem_pending') {
-      <main class="page stranger">
+      <app-header />
+      <main class="stranger">
         <h1 class="page-title">{{ words().waitTitle }}</h1>
         <p class="muted">{{ words().waitText }}</p>
         <a routerLink="/" class="btn btn-outline full">{{ t.page.home }}</a>
       </main>
     }
     @case ('signed out') {
-      <main class="page stranger">
+      <app-header />
+      <main class="stranger">
         <h1 class="page-title">{{ t.header.becomeMaalem }}</h1>
         <p class="muted">{{ words().becomeText }}</p>
         <a routerLink="/register" [queryParams]="{ next: '/maalem' }" class="btn btn-main">{{
@@ -21,7 +23,7 @@
         <a routerLink="/login" [queryParams]="{ next: '/maalem' }" class="btn btn-outline full">{{
           words().signIn
         }}</a>
-        <a routerLink="/" class="link">{{ t.page.home }}</a>
+        <a routerLink="/" class="link tall">{{ t.page.home }}</a>
       </main>
     }
   }
@@ -70,11 +72,9 @@
               <h2>{{ words().busyTitle }}</h2>
               <p class="muted">{{ words().busyText }}</p>
               @if (acceptedApplication(); as offer) {
-                <a
-                  [routerLink]="['/maalem/jobs', offer.job_id]"
-                  class="btn btn-ink-outline"
-                  >{{ words().seeAccepted }}</a
-                >
+                <a [routerLink]="['/maalem/jobs', offer.job_id]" class="btn btn-ink-outline">{{
+                  words().seeAccepted
+                }}</a>
               }
             </div>
           } @else if (!me.is_available) {

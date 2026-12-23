@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app import limits
 from app.database import get_db
 
 from . import deal, jobs, media
@@ -20,7 +21,7 @@ from .geo import LatLng, places_json
 from .models import ACTIVE_STATUSES, PAST_STATUSES, Job
 from .others import User, available_counts
 from .settings import settings
-from .views import job_json, job_list_json, offers_json, trades_json
+from .views import job_json, jobs_list_json, offers_json, trades_json
 
 router = APIRouter(prefix="/api/v1", tags=["user part"])
 
@@ -83,6 +84,8 @@ def post_upload(
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
 ):
+    if limits.too_often("upload", user.id, settings.uploads_per_hour, 3600):
+        raise RuleError("too_many_uploads", 429)
     limit = settings.photo_max_bytes if kind == "photo" else settings.voice_max_bytes
     raw = file.file.read(limit + 1)
     if len(raw) > limit:
@@ -127,7 +130,7 @@ def list_jobs(
         .order_by(Job.created_at.desc(), Job.id.desc())
         .limit(50)
     ).all()
-    return [job_list_json(db, job) for job in rows]
+    return jobs_list_json(db, rows)
 
 
 @router.get("/jobs/{job_id}")

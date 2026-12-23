@@ -23,6 +23,7 @@ OFFER_ACCEPTED = "offer_accepted"
 OFFER_REFUSED = "offer_refused"
 OFFER_NOT_CHOSEN = "offer_not_chosen"
 JOB_CANCELLED = "job_cancelled"
+PRICE_ANSWERS = ("price_accepted", "price_refused")  # the customer answered the final price
 # for the customer: what happened on their job -> the notification
 FOR_CUSTOMER = {
     "offer_sent": "offer_new",
@@ -35,6 +36,7 @@ FOR_CUSTOMER = {
 
 _REFUSED = text("SELECT maalem_id FROM offers WHERE job_id = :job AND status = 'refused'")
 _NOT_CHOSEN = text("SELECT id, maalem_id FROM offers WHERE job_id = :job AND status = 'not_chosen'")
+_CHOSEN = text("SELECT maalem_id FROM jobs WHERE id = :job")
 _CUSTOMER = text("SELECT customer_id FROM jobs WHERE id = :job")
 # Everybody who may have this job on the screen.
 _PEOPLE = text(
@@ -65,6 +67,8 @@ def _on_job_event(_mapper, connection, job_event: JobEvent) -> None:
         rows += [row(maalem, JOB_NEW) for maalem in data.get("maalem_ids", []) if maalem not in refused]
     if kind == "accepted":
         rows.append(row(data["maalem_id"], OFFER_ACCEPTED, data["offer_id"]))
+    if kind in PRICE_ANSWERS:
+        rows.append(row(connection.scalar(_CHOSEN, {"job": job}), kind))
     if kind == "offer_refused":
         rows.append(row(data["maalem_id"], OFFER_REFUSED, data["offer_id"]))
     if kind in ("accepted", "cancelled", "expired"):  # the offers that waited have their answer

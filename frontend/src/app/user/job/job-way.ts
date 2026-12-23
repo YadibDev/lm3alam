@@ -16,6 +16,7 @@ import { Api, ApiError, newKey } from '../../base/api';
 import { minutesSince, minutesUntil, phoneNumber, timeOfDay } from '../../base/format';
 import { Header } from '../../base/header';
 import { Icon } from '../../base/icon';
+import { Minutes } from '../../base/minutes';
 import { Avatar } from '../../base/icons';
 import { Layout } from '../../base/layout';
 import { PlaceMap } from '../../base/place-map';
@@ -29,7 +30,7 @@ const STEPS: Record<string, number> = { assigned: 0, arrived: 1, working: 2, fin
 @Component({
   selector: 'app-job-way',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, RouterLink, Header, Icon, Avatar, PlaceMap],
+  imports: [Minutes, NgTemplateOutlet, RouterLink, Header, Icon, Avatar, PlaceMap],
   templateUrl: './job-way.html',
   styleUrl: './job-way.css',
 })

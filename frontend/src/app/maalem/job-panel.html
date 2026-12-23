@@ -4,7 +4,7 @@
     <app-icon name="chevron-left" [size]="28" />
   </a>
   @if (job) {
-    <span class="step-title grow">{{ nameOf(job.problem) }}</span>
+    <h1 class="step-title grow">{{ nameOf(job.problem) }}</h1>
     @if (job.distance_km !== null) {
       <span class="km"
         ><span class="num">{{ oneDecimal(job.distance_km) }}</span>
@@ -24,17 +24,21 @@
     <section class="result">
       <h2>
         <span class="tick"><app-icon name="check" [size]="26" [stroke]="3" /></span>
-        {{ view() === 'sent' ? words().sentTitle : words().acceptedTitle }}
+        {{ state().title }}
       </h2>
-      <p class="muted">{{ view() === 'sent' ? words().sentText : words().acceptedText }}</p>
+      <p class="muted">{{ state().text }}</p>
     </section>
     <section class="price-block mine">
       <div class="ruler-marks"></div>
       <span class="strong">{{
-        offer!.kind === 'visit' ? words().yourVisit : words().yourFixed
+        job.work?.agreed_price
+          ? words().agreedPrice
+          : offer!.kind === 'visit'
+            ? words().yourVisit
+            : words().yourFixed
       }}</span>
       <span class="big-price"
-        ><span class="num">{{ offer!.amount }}</span
+        ><span class="num">{{ job.work?.agreed_price ?? offer!.amount }}</span
         ><span class="num dh">{{ t.price.dh }}</span></span
       >
     </section>
@@ -45,9 +49,11 @@
           <span class="small muted">{{ words().customerOffersPrice(job.customer_price) }}</span>
         }
       </span>
-      <span class="eta strong"
-        ><app-icon name="clock" [size]="22" />{{ words().arriveIn(offer!.eta_minutes) }}</span
-      >
+      @if (view() === 'sent' || job.status === 'assigned') {
+        <span class="eta strong"
+          ><app-icon name="clock" [size]="22" />{{ words().arriveIn(offer!.eta_minutes) }}</span
+        >
+      }
     </section>
     @if (job.contact; as contact) {
       <section class="contact">
@@ -67,6 +73,9 @@
           }
         </div>
       </section>
+    }
+    @if (inWork()) {
+      <app-job-work [job]="job" (moved)="moved($event)" />
     }
     @if (view() === 'sent') {
       <p class="slot wait">{{ words().answerHere }}</p>
@@ -135,3 +144,4 @@
 } @else {
   <app-page-state [error]="error()" (retry)="load()" />
 }
+<app-confirm-sheet />

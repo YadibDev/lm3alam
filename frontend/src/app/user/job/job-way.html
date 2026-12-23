@@ -4,7 +4,7 @@
     <app-header active="jobs" />
   }
   <div class="body">
-    <section class="map-box">
+    <section class="map-box" [attr.aria-label]="t.job.mapLabel">
       <app-place-map
         class="map"
         [lat]="job.lat"
@@ -44,9 +44,9 @@
           <div class="grow">
             @if (job.status === 'assigned') {
               @if (minutes() > 0) {
-                <p class="eta-label">{{ t.job.arrivesIn(name()) }}</p>
+                <h1 class="eta-label">{{ t.job.arrivesIn(name()) }}</h1>
                 <p class="num eta">
-                  <span aria-hidden="true">{{ t.sent.minutes(minutes()) }}</span>
+                  <span aria-hidden="true"><app-minutes [n]="minutes()" /></span>
                   <span class="visually-hidden">{{ t.sent.minutesLong(minutes()) }}</span>
                 </p>
               } @else {
@@ -143,8 +143,7 @@
         </button>
       } @else {
         <p class="info-box">
-          <span class="strong block">{{ t.problem.late }}</span
-          >{{ t.problem.lateNotYet(20) }}
+          <span class="strong block">{{ t.problem.late }}</span>{{ t.problem.lateNotYet(20) }}
         </p>
       }
     }

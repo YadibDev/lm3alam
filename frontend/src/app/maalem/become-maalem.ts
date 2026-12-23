@@ -1,7 +1,9 @@
 import { Component, computed, inject, OnInit, output, signal } from '@angular/core';
 
 import { Api } from '../base/api';
+import { Icon } from '../base/icon';
 import { TradeIcon } from '../base/icons';
+import { LanguageButton } from '../base/language-button';
 import { PageState } from '../base/page-state';
 import { PlaceList } from '../base/place-list';
 import { myPosition, Point } from '../base/places';
@@ -13,9 +15,12 @@ import { problemText, words } from './words';
 /** "Devenir maalem": the trades and the town. The name and phone are in the account already. */
 @Component({
   selector: 'app-become-maalem',
-  imports: [PageState, TradeIcon],
+  imports: [Icon, LanguageButton, PageState, TradeIcon],
   template: `
-    <h1 class="page-title">{{ words().become }}</h1>
+    <div class="top">
+      <h1 class="page-title">{{ words().become }}</h1>
+      <app-language-button />
+    </div>
     <p class="muted">{{ words().becomeText }}</p>
     @if (trades(); as trades) {
       <form (submit)="$event.preventDefault(); send()">
@@ -41,8 +46,13 @@ import { problemText, words } from './words';
               </option>
             }
           </select>
-          <button type="button" class="link" [disabled]="locating()" (click)="locate()">
-            {{ words().myPosition }}
+          <button
+            type="button"
+            class="btn btn-ink-outline"
+            [disabled]="locating()"
+            (click)="locate()"
+          >
+            <app-icon name="map-pin" [size]="22" />{{ words().myPosition }}
           </button>
           <p id="town-text" class="small muted">{{ words().townText }}</p>
         </div>
@@ -116,9 +126,11 @@ import { problemText, words } from './words';
       color: var(--ink);
       font: inherit;
     }
-    .town .link {
-      justify-self: start;
-      min-height: var(--touch);
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
   `,
 })

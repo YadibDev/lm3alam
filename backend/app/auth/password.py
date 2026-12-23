@@ -16,6 +16,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DatabaseSession
 
+from app.limits import address as address_of
 from app.models.user import User
 
 _EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
@@ -84,15 +85,10 @@ MAX_PER_ADDRESS = 100  # many phones share one address on a mobile network
 _tries: dict[tuple[str, ...], deque[float]] = {}
 
 
-def _address(request: Request) -> str:
-    """nginx writes X-Real-IP itself, so a visitor cannot choose it."""
-    return request.headers.get("X-Real-IP") or (request.client.host if request.client else "")
-
-
 def limit_tries(request: Request, email: str) -> None:
     """429 after too many tries. One person guessing does not lock the owner out: they have another address."""
     now = time.monotonic()
-    address = _address(request)
+    address = address_of(request)
     if len(_tries) > 10_000:
         for key in [key for key, times in _tries.items() if times[-1] < now - WINDOW_SECONDS]:
             del _tries[key]
@@ -104,4 +100,4 @@ def limit_tries(request: Request, email: str) -> None:
 
 
 def forget_tries(request: Request, email: str) -> None:
-    _tries.pop((_address(request), email), None)
+    _tries.pop((address_of(request), email), None)

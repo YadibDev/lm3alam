@@ -14,6 +14,7 @@ import { Api, ApiError } from '../../base/api';
 import { dayAndMonth, rating } from '../../base/format';
 import { Header } from '../../base/header';
 import { Icon } from '../../base/icon';
+import { Minutes } from '../../base/minutes';
 import { Avatar } from '../../base/icons';
 import { onJobChanged } from '../../base/job-changes';
 import { Layout } from '../../base/layout';
@@ -35,7 +36,7 @@ interface Profile extends MaalemCard {
 @Component({
   selector: 'app-maalem-profile',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Avatar, Header, Icon, PageState, RouterLink, Stars],
+  imports: [Minutes, Avatar, Header, Icon, PageState, RouterLink, Stars],
   styleUrl: './maalem-profile.css',
   templateUrl: './maalem-profile.html',
 })

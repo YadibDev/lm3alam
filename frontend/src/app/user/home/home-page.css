@@ -98,6 +98,14 @@ a.trade:hover {
   line-height: 20px;
 }
 
+.desk-body .how {
+  margin: -20px 0 16px;
+}
+
+.phone-main .how {
+  margin: 12px var(--side) 0;
+}
+
 .phone-main {
   padding-bottom: 20px;
 }

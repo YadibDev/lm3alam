@@ -11,9 +11,13 @@ from .jobs import SEND_EVENTS, cancel_rule, is_late, late_minutes, utcnow
 from .media import media_json
 from .models import Job, JobMedia, ProblemType, Trade
 from .others import (
+    User,
     agreed_parts,
+    agreed_parts_of,
     count_sent_offers,
+    count_sent_offers_of,
     get_user,
+    jobs_with_pending_price,
     maalem_cards,
     maalem_position,
     pending_price,
@@ -205,27 +209,41 @@ def offers_json(db: Session, job: Job) -> list[dict]:
     return result
 
 
-def job_list_json(db: Session, job: Job) -> dict:
-    trade = db.get(Trade, job.trade_id)
-    problem = db.get(ProblemType, job.problem_type_id)
-    maalem = get_user(db, job.maalem_id) if job.maalem_id and job.status in WITH_MAALEM else None
-    return {
-        "id": job.id,
-        "status": job.status,
-        "trade": {"id": trade.id, "name": trade.name_fr, "name_ar": trade.name_ar},
-        "problem": {"id": problem.id, "name": problem.name_fr, "name_ar": problem.name_ar},
-        "area_name": job.area_name,
-        "area_name_ar": area_name_ar(job.area_name),
-        "customer_price": job.customer_price,
-        "agreed_price": job.agreed_price,
-        # with the parts or not, for the price the user accepted (null while open or for a visit)
-        "parts_included": agreed_parts(db, job.id) if job.status in WITH_MAALEM and job.agreed_price else None,
-        "visit_price": job.visit_price,
-        "amount_paid": job.amount_paid,
-        "offers_count": count_sent_offers(db, job.id) if job.status == "open" else 0,
-        "has_pending_price": job.status in ("arrived", "working") and pending_price(db, job.id) is not None,
-        "maalem_name": maalem.first_name if maalem else None,
-        "created_at": _iso(job.created_at),
-        "expires_at": _iso(job.expires_at),
-        "arrives_at": _iso(job.arrives_at),
+def jobs_list_json(db: Session, jobs: list[Job]) -> list[dict]:
+    """The same few questions to the database for 1 or 50 jobs."""
+    trades = {t.id: t for t in db.scalars(select(Trade))}
+    problems = {
+        p.id: p for p in db.scalars(select(ProblemType).where(ProblemType.id.in_({j.problem_type_id for j in jobs})))
     }
+    with_maalem = [j for j in jobs if j.maalem_id and j.status in WITH_MAALEM]
+    maalems = {u.id: u for u in db.scalars(select(User).where(User.id.in_({j.maalem_id for j in with_maalem})))}
+    parts = agreed_parts_of(db, [j.id for j in with_maalem if j.agreed_price])
+    offers = count_sent_offers_of(db, [j.id for j in jobs if j.status == "open"])
+    waiting = jobs_with_pending_price(db, [j.id for j in jobs if j.status in ("arrived", "working")])
+    result = []
+    for job in jobs:
+        trade, problem = trades[job.trade_id], problems[job.problem_type_id]
+        maalem = maalems.get(job.maalem_id) if job.status in WITH_MAALEM else None
+        result.append(
+            {
+                "id": job.id,
+                "status": job.status,
+                "trade": {"id": trade.id, "name": trade.name_fr, "name_ar": trade.name_ar},
+                "problem": {"id": problem.id, "name": problem.name_fr, "name_ar": problem.name_ar},
+                "area_name": job.area_name,
+                "area_name_ar": area_name_ar(job.area_name),
+                "customer_price": job.customer_price,
+                "agreed_price": job.agreed_price,
+                # with the parts or not, for the price the user accepted (null while open or for a visit)
+                "parts_included": parts.get(job.id),
+                "visit_price": job.visit_price,
+                "amount_paid": job.amount_paid,
+                "offers_count": offers.get(job.id, 0),
+                "has_pending_price": job.id in waiting,
+                "maalem_name": maalem.first_name if maalem else None,
+                "created_at": _iso(job.created_at),
+                "expires_at": _iso(job.expires_at),
+                "arrives_at": _iso(job.arrives_at),
+            }
+        )
+    return result

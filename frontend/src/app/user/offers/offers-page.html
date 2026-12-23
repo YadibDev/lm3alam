@@ -14,9 +14,9 @@
             class="timer"
             [attr.aria-label]="t.offers.timeLeft + ' : ' + t.sent.minutesLong(minutesLeft())"
           >
-            <app-icon name="hourglass" [size]="layout.desktop() ? 26 : 20" /><span class="num">{{
-              t.sent.minutes(minutesLeft())
-            }}</span>
+            <app-icon name="hourglass" [size]="layout.desktop() ? 26 : 20" /><span class="num"
+              ><app-minutes [n]="minutesLeft()"
+            /></span>
           </span>
         </div>
 
@@ -136,3 +136,4 @@
 </div>
 <app-cancel-sheet #cancelSheet (cancelled)="jobChanged($event)" />
 <app-price-sheet #priceSheet (changed)="jobChanged($event)" />
+<app-confirm-sheet />

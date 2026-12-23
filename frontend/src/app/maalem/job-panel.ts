@@ -7,14 +7,17 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { phoneNumber, rating } from '../base/format';
+import { ConfirmSheet } from '../base/confirm-sheet';
 import { Icon } from '../base/icon';
 import { PageState } from '../base/page-state';
 import { ago } from '../notifications/words';
 import { areaOf, nameOf, texts } from '../texts/texts';
+import { JobWork } from './job-work';
 import { codeOf, MaalemStore } from './maalem-store';
 import { OfferForm } from './offer-form';
 import { PhotoGallery } from './photo-gallery';
@@ -25,7 +28,16 @@ import { problemText, words } from './words';
 /** One job: its details, then the form, the offer that waits, or the answer of the customer. */
 @Component({
   selector: 'app-job-panel',
-  imports: [RouterLink, Icon, PageState, OfferForm, PhotoGallery, VoicePlayer],
+  imports: [
+    RouterLink,
+    ConfirmSheet,
+    Icon,
+    JobWork,
+    PageState,
+    OfferForm,
+    PhotoGallery,
+    VoicePlayer,
+  ],
   templateUrl: './job-panel.html',
   styleUrl: './job-panel.css',
 })
@@ -51,6 +63,7 @@ export class JobPanel {
   protected readonly message = signal<string | null>(null);
   protected readonly editing = signal(false);
   protected readonly busy = signal(false);
+  private readonly sheet = viewChild.required(ConfirmSheet);
 
   protected readonly photos = computed(
     () => this.job()?.media.filter((m) => m.kind === 'photo') ?? [],
@@ -67,6 +80,34 @@ export class JobPanel {
     if (job?.is_open && !offer?.refused && offer?.state !== 'cancelled') return 'form';
     return offer ? 'answered' : 'closed';
   });
+  /** Where the accepted job is now. */
+  protected readonly state = computed<{ title: string; text: string }>(() => {
+    const w = words();
+    const job = this.job();
+    const work = job?.work;
+    if (this.view() === 'sent') return { title: w.sentTitle, text: w.sentText };
+    if (work?.pending_price) return { title: w.waitingTitle, text: w.waitingText };
+    switch (job?.status) {
+      case 'arrived':
+        return {
+          title: w.arrivedTitle,
+          text: work?.agreed_price === null ? w.arrivedVisit : w.arrivedFixed,
+        };
+      case 'working':
+        return { title: w.workingTitle, text: w.workingText };
+      case 'finished':
+        return { title: w.finishedTitle, text: w.finishedText };
+      case 'closed':
+        return work?.result === 'visit_only'
+          ? { title: w.visitOnlyTitle, text: w.visitOnlyText(work.amount_paid ?? 0) }
+          : { title: w.paidTitle, text: w.paidText(work?.amount_paid ?? 0) };
+      default:
+        return { title: w.acceptedTitle, text: w.acceptedText };
+    }
+  });
+  protected readonly inWork = computed(() =>
+    ['assigned', 'arrived', 'working'].includes(this.job()?.work ? this.job()!.status : ''),
+  );
   protected readonly map = computed(() => {
     const contact = this.job()?.contact;
     return contact
@@ -111,8 +152,22 @@ export class JobPanel {
     this.changed.emit();
   }
 
+  /** The chosen maalem moved the job on. */
+  protected moved(job: JobDetail): void {
+    if (job.id !== this.jobId()) return;
+    this.job.set(job);
+    this.changed.emit();
+  }
+
   protected async withdraw(offerId: number): Promise<void> {
-    if (this.busy() || !confirm(words().withdrawSure)) return;
+    const sure = {
+      title: words().withdrawSure,
+      text: words().withdrawText,
+      yes: words().withdraw,
+      no: words().keep,
+      danger: true,
+    };
+    if (this.busy() || !(await this.sheet().ask(sure))) return;
     this.busy.set(true);
     this.message.set(null);
     try {

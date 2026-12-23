@@ -1,4 +1,13 @@
-import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { language } from '../texts/texts';
 import { ChatPanel } from './chat-panel';
 import { Conversation } from './conversation';
@@ -14,6 +23,7 @@ const ICON = { width: 96, height: 106 };
 const PANEL = { width: 400, height: 600 };
 const EDGE = 16;
 const GAP = 12;
+const QUIET_MS = 5000;
 const SAVED_AS = 'bouch3ayb-place';
 const ARROWS: Record<string, [number, number]> = {
   ArrowLeft: [-24, 0],
@@ -100,8 +110,18 @@ export class Bouch3ayb {
     };
   });
 
+  /** 3D once somebody comes to the icon; on a computer also when the page has nothing else to do. */
+  protected readonly solid = signal(false);
+
   constructor() {
     this.measure();
+    effect(() => {
+      if (this.hovered() || this.chat.isOpen()) this.solid.set(true);
+    });
+    if (window.matchMedia?.('(hover: hover) and (min-width: 1024px)').matches) {
+      const timer = setTimeout(() => this.solid.set(true), QUIET_MS);
+      inject(DestroyRef).onDestroy(() => clearTimeout(timer));
+    }
   }
 
   /** Turns "from the start of the line" into "from the left", and back. */

@@ -47,6 +47,17 @@ describe('The landing page', () => {
     expect(call.request.body.question).toBe('J’ai une fuite d’eau');
   });
 
+  it('has one Bouch3ayb and each link once', async () => {
+    const chat = TestBed.inject(Conversation);
+    expect(chat.onPage()).toBe(true); // the fixed icon is away
+    const links = all('a').map((a) => a.textContent!.trim() || a.getAttribute('aria-label'));
+    expect(new Set(links).size).toBe(links.length);
+    expect(all('app-language-button').length).toBe(1);
+    expect(all('main h1').length).toBe(1);
+    page.destroy();
+    expect(chat.onPage()).toBe(false);
+  });
+
   it('is all in Arabic on the Arabic site', async () => {
     setLanguage('ar');
     await page.whenStable();

@@ -1,6 +1,6 @@
 # The maalem side: jobs near you
 
-What a maalem sees at `/maalem`: the open jobs near them, their offers ("Mes candidatures") and
+What a maalem sees at `/maalem`: the open jobs near them, their offers ("Mes offres") and
 notifications. Backend: `backend/app/maalem_part/`. Website: `frontend/src/app/maalem/`.
 
 ## Rules (all checked by the server)
@@ -14,7 +14,7 @@ notifications. Backend: `backend/app/maalem_part/`. Website: `frontend/src/app/m
   ("Gains" keeps the first name).
 - "Disponible" ends at 21:00, Morocco time.
 
-| `offers.status` | "Mes candidatures" |
+| `offers.status` | "Mes offres" |
 |---|---|
 | `sent` | En attente |
 | `accepted` on an unfinished job | Acceptée |
@@ -32,12 +32,22 @@ offers are available in their own filters.
 | `GET /maalem/jobs`, `GET /maalem/jobs/{id}` | jobs near them; one with its photos |
 | `GET /maalem/jobs/{id}/media/{media_id}` | a photo or the voice message |
 | `POST /maalem/jobs/{id}/offers` | `{kind, amount, parts_included, eta_minutes}`; 409 `already_applied`, `job_closed`, `maalem_busy`, `not_available` |
-| `GET /maalem/offers?state=pending\|accepted\|rejected\|done&before=&limit=` | "Mes candidatures"; without `state`, returns waiting and active accepted offers |
+| `GET /maalem/offers?state=pending\|accepted\|rejected\|done&before=&limit=` | "Mes offres"; without `state`, returns waiting and active accepted offers |
 | `GET`, `PATCH /maalem/offers/{id}`, `POST /maalem/offers/{id}/withdraw` | one offer; change or withdraw it while it waits |
+| `POST /maalem/jobs/{id}/arrived`, `/start`, `/finish`, `/cancel` | the steps of the chosen maalem (see below); each answers the job |
+| `POST /maalem/jobs/{id}/price` `{amount, parts_included, reason}`, `DELETE …/price` | the final price, which the customer accepts or refuses; take it back while it waits |
 | `GET /maalem/earnings?before=&limit=` | "Gains": received in the last 7 days, rating, own cancellations in 30 days, closed jobs |
 | `POST /offers/{id}/refuse` | the customer refuses (accept and the list of offers are in the user part) |
 | `GET /notifications?before=&limit=`, `GET /notifications/unread-count` | of the person signed in |
 | `POST /notifications/{id}/read`, `POST /notifications/read-all` `{up_to}` | |
+
+## The work, after the offer is accepted
+
+`backend/app/maalem_part/work.py`, buttons in `frontend/src/app/maalem/job-work.ts`:
+`assigned` → arrived → final price (for a visit, or when the price changes) → start → finish → the customer confirms
+the amount and rates → "Gains". The maalem can cancel until the work starts: the job then opens again.
+409 `price_needed` (no accepted price yet), `price_waiting` (the customer has not answered), `job_gone`; 422 `bad_price`.
+Sending the same step twice changes nothing.
 
 ## Database
 
@@ -51,7 +61,8 @@ For customers and maalems. Everything starts from a new row in `job_events`: cal
 2. PostgreSQL sends it (`NOTIFY maalem_live`) when the transaction commits; `app/live.py` passes it to the open
    pages of the people concerned: `GET /api/v1/live` (server-sent events), only "job 12 changed".
 3. `frontend/src/app/notifications/live.ts` calls `jobChanged`; pages listen with `onJobChanged`
-   (`base/job-changes.ts`) and load the job again. Without the connection they ask every few seconds.
+   (`base/job-changes.ts`) and load the job again. The server sends a `beat` every 5 seconds: after 12 seconds of
+   silence the page knows the connection is lost. Without the connection they ask every few seconds.
 4. `notifications/notices.ts` fills the bell, and shows a notification of the phone or computer when the page is
    open but not visible and the person allowed it (`public/sw.js`). A closed website receives nothing: that needs
    Web Push (keys and a table of devices).

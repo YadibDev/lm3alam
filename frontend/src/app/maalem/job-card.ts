@@ -8,7 +8,7 @@ import { areaOf, nameOf, texts } from '../texts/texts';
 import { NearbyJob } from './types';
 import { words } from './words';
 
-/** One job of "Offres près de vous". */
+/** One job of "Travaux près de vous". */
 @Component({
   selector: 'app-job-card',
   imports: [RouterLink, Icon],

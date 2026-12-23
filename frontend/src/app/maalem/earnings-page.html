@@ -6,16 +6,18 @@
         {{ amount(earnings.week) }} <span class="dh">{{ t.price.dh }}</span>
       </p>
     </app-maalem-header>
-    <dl>
-      <div>
-        <dt>{{ words().ratedBy(earnings.ratings_count) }}</dt>
-        <dd class="num">{{ rating(earnings.rating) || '–' }}</dd>
-      </div>
-      <div>
-        <dt>{{ words().cancelled(earnings.cancellations) }}</dt>
-        <dd class="num">{{ earnings.cancellations }}</dd>
-      </div>
-    </dl>
+    <section [attr.aria-label]="words().earnings">
+      <dl>
+        <div>
+          <dt>{{ words().ratedBy(earnings.ratings_count) }}</dt>
+          <dd class="num">{{ rating(earnings.rating) || '–' }}</dd>
+        </div>
+        <div>
+          <dt>{{ words().cancelled(earnings.cancellations) }}</dt>
+          <dd class="num">{{ earnings.cancellations }}</dd>
+        </div>
+      </dl>
+    </section>
   </div>
   <main>
     <h2>{{ words().yourJobs }}</h2>
