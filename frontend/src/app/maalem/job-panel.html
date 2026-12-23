@@ -17,6 +17,9 @@
 
 @if (job) {
   @let offer = job.my_offer;
+  @if (photos().length) {
+    <app-photo-gallery [photos]="photos()" />
+  }
   @if (view() === 'sent' || view() === 'accepted') {
     <section class="result">
       <h2>
@@ -80,10 +83,7 @@
       </div>
     }
   } @else {
-    <section class="details" [class.no-photo]="!photos().length">
-      @if (photos()[0]; as photo) {
-        <app-media-img class="photo" [url]="photo.url" [alt]="words().photo" />
-      }
+    <section class="details">
       <div class="about">
         <div class="title">
           <span>
@@ -110,13 +110,6 @@
       </div>
       @if (job.description) {
         <p class="description" dir="auto">{{ job.description }}</p>
-      }
-      @if (photos().length > 1) {
-        <div class="more">
-          @for (photo of photos().slice(1); track photo.id) {
-            <app-media-img class="photo" [url]="photo.url" [alt]="words().photo" />
-          }
-        </div>
       }
     </section>
     @switch (view()) {

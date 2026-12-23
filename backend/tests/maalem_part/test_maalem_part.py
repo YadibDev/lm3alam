@@ -311,21 +311,39 @@ def test_when_the_chosen_maalem_cancels_the_others_can_answer_again(client, peop
 def test_filters_counts_and_pages(client, people):
     _, said = people
     ids = {}
-    for name in ("pending", "rejected", "accepted"):
+    for name in ("pending", "rejected", "accepted", "finished", "withdrawn"):
         customer = make_user(name)
-        ids[name] = applied(client, said, send_job(client, customer)["id"])
+        job = send_job(client, customer)
+        ids[name] = applied(client, said, job["id"])
         if name == "rejected":
             refuse(client, customer, ids[name])
+        elif name == "finished":
+            sql("UPDATE offers SET status = 'accepted' WHERE id = :o", o=ids[name])
+            sql("UPDATE jobs SET status = 'closed' WHERE id = :j", j=job["id"])
+        elif name == "withdrawn":
+            sql("UPDATE offers SET status = 'withdrawn' WHERE id = :o", o=ids[name])
     # Accepting would withdraw the pending one: a maalem does one job at a time.
     sql("UPDATE offers SET status = 'accepted' WHERE id = :o", o=ids["accepted"])
-    for state, offer in ids.items():
+    for state in ("pending", "rejected", "accepted"):
+        offer = ids[state]
         assert [o["id"] for o in mine(client, said, f"?state={state}")["offers"]] == [offer]
+    assert {o["id"] for o in mine(client, said, "?state=done")["offers"]} == {
+        ids["finished"],
+        ids["withdrawn"],
+    }
     everything = mine(client, said)
-    assert len(everything["offers"]) == 3 and everything["next"] is None
-    assert everything["counts"] == {"pending": 1, "accepted": 1, "rejected": 1, "withdrawn": 0, "cancelled": 0}
-    first = mine(client, said, "?limit=2")
-    second = mine(client, said, f"?limit=2&before={first['next']}")
-    assert [o["id"] for o in first["offers"] + second["offers"]] == sorted(ids.values(), reverse=True)
+    assert [o["id"] for o in everything["offers"]] == [ids["accepted"], ids["pending"]]
+    assert everything["next"] is None
+    assert everything["counts"] == {
+        "pending": 1,
+        "accepted": 2,
+        "rejected": 1,
+        "withdrawn": 1,
+        "cancelled": 0,
+    }
+    first = mine(client, said, "?limit=1")
+    second = mine(client, said, f"?limit=1&before={first['next']}")
+    assert [o["id"] for o in first["offers"] + second["offers"]] == [ids["accepted"], ids["pending"]]
     assert call(client, "GET", "/maalem/offers?state=maybe", said).status_code == 422
 
 
