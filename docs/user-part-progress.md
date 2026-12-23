@@ -38,6 +38,14 @@ Spec: `docs/user-part.md`. Stand-ins: `docs/stand-ins.md`. Branch: `user-part` (
   (from all of Morocco, each touch comes closer: the town, then the street; the keyboard works too), and the server
   names the place by the nearest of 88 towns (`CITIES`). `GET /api/v1/places` gives the towns and the outline to
   the website; `GET /trades` has no `areas` any more. A job still goes to the maalems within 10 km.
+- **First page** (23 December 2026): `/` shows the page of person 4 that presents maalem (`landing/`, copied
+  from their branch) to visitors; someone signed in goes straight to the home page, now at `/home`
+  (`base/visitor-guard.ts`). The "Accueil" and back links of the user pages lead to `/home`.
+- **The user moves the job on** (23 December 2026): the maalem has buttons for each step (`docs/maalem-part.md`), and the user may do it too: after accepting an
+  offer the user presses "Youssef est arrivé", then "Le travail est terminé" (a question first), then gives the
+  amount paid and the stars on the finish page (`POST /jobs/:id/arrived`, `/finished`). The maalem's page follows
+  live: the same four steps, "Vous êtes chez le client.", then "Le client a payé 180 DH.", and three new
+  notifications (in person 2's files, agreed on 23 December 2026).
 - **Tests**: see below.
 
 ## How to try it
@@ -51,7 +59,7 @@ cd frontend && npx ng serve        # http://localhost:4200
 ```
 
 Send a job (Plombier, Fuite d'eau, 170 DH), sign in with Google, then play the maalem
-(in Arabic: press "العربية" on the home page, or open `http://localhost:4200/ar`)
+(the home page is `http://localhost:4200/home`; in Arabic: press "العربية", or open `http://localhost:4200/ar`)
 (`N` is the job number in the address `/jobs/N`):
 
 ```bash

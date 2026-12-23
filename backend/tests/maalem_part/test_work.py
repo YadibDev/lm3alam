@@ -63,7 +63,7 @@ def test_a_fixed_price_from_the_door_to_the_money(client):
 
     assert call(client, "POST", f"/jobs/{job}/confirm", fatima, {"amount_paid": 180}).status_code == 200
     seen = call(client, "GET", f"/maalem/jobs/{job}", said).json()
-    assert (seen["status"], seen["work"]["amount_paid"], seen["contact"]) == ("closed", 180, None)
+    assert (seen["status"], seen["amount_paid"], seen["contact"]) == ("closed", 180, None)
     assert call(client, "GET", "/maalem/earnings", said).json()["week"] == 180
     assert events(job)[-4:] == ["arrived", "started", "finished", "closed"]
     assert news(client, fatima)[:2] == ["job_finished", "maalem_arrived"]
@@ -84,14 +84,31 @@ def test_a_visit_needs_an_accepted_final_price_before_the_work(client):
     assert job_row(job)["agreed_price"] == 250
 
 
+def test_either_person_may_press(client):
+    """The customer says "arrived", the maalem goes on, the customer says "finished"."""
+    fatima, said, job, _ = assigned_job(client, "visit", 50)
+    assert call(client, "POST", f"/jobs/{job}/arrived", fatima).status_code == 200
+    assert does(client, said, job, "arrived")["status"] == "arrived"  # already said: nothing changes
+    does(client, said, job, "price", PRICE)
+    error(call(client, "POST", f"/jobs/{job}/finished", fatima), "price_waiting")
+    answer(client, fatima, job, yes=True)
+    does(client, said, job, "start")
+    assert call(client, "POST", f"/jobs/{job}/finished", fatima).status_code == 200
+    assert does(client, said, job, "finish")["status"] == "finished"
+    kinds = events(job)
+    assert ("arrived" in kinds, "finished" in kinds) == (False, False)  # each step written once
+    assert news(client, said)[:3] == ["customer_says_finished", "price_accepted", "customer_says_arrived"]
+
+
 def test_refusing_the_final_price_of_a_visit_ends_the_job(client):
     fatima, said, job, _ = assigned_job(client, "visit", 50)
     does(client, said, job, "arrived")
     does(client, said, job, "price", PRICE)
     answer(client, fatima, job, yes=False)
     seen = call(client, "GET", f"/maalem/jobs/{job}", said).json()
-    assert (seen["status"], seen["work"]["result"], seen["work"]["amount_paid"]) == ("closed", "visit_only", 50)
-    assert news(client, said)[0] == "price_refused"
+    assert (seen["status"], seen["work"]["result"], seen["amount_paid"]) == ("closed", "visit_only", 50)
+    assert news(client, said)[0] == "price_refused"  # one notification, not a second for the end
+    assert "job_closed" not in news(client, said)
     refused(client, said, job, "start", "job_gone")
 
 

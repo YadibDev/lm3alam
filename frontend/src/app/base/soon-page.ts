@@ -20,7 +20,7 @@ import { Header } from './header';
         @if (!notFound) {
           <p class="muted">{{ t.soon.text }}</p>
         }
-        <a routerLink="/" class="btn btn-outline">{{ t.page.home }}</a>
+        <a routerLink="/home" class="btn btn-outline">{{ t.page.home }}</a>
       </main>
     </div>
   `,

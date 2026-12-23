@@ -16,7 +16,7 @@ import { words } from './words';
 /** The usual price of a leak, as Bouch3ayb says it. */
 const USUAL = { low: 100, high: 200 };
 
-/** Route `/about`: presents maalem to someone who does not know it yet. */
+/** Routes `/` (visitors) and `/about` (everyone): presents maalem to someone who does not know it yet. */
 @Component({
   selector: 'app-landing-page',
   imports: [RouterLink, LanguageButton, Icon, Avatar, TradeIcon, PricePicker, Model3d],

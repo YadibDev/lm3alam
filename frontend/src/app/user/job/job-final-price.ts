@@ -44,7 +44,7 @@ import { errorText, texts } from '../../texts/texts';
             @if (layout.desktop()) {
               <app-avatar [url]="job.maalem?.photo_url ?? null" [name]="name()" [size]="56" />
             } @else {
-              <a routerLink="/" class="back" [attr.aria-label]="t.header.back"
+              <a routerLink="/home" class="back" [attr.aria-label]="t.header.back"
                 ><app-icon name="chevron-left" [size]="28"
               /></a>
             }

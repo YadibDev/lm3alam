@@ -15,7 +15,7 @@ import { Icon } from './icon';
         <p class="strong">{{ error() }}</p>
         @if (error() === t.errors.not_found) {
           <!-- trying again cannot help: offer the home page -->
-          <a routerLink="/" class="btn btn-outline">{{ t.page.home }}</a>
+          <a routerLink="/home" class="btn btn-outline">{{ t.page.home }}</a>
         } @else {
           <button type="button" class="btn btn-outline" (click)="retry.emit()">
             {{ t.page.retry }}

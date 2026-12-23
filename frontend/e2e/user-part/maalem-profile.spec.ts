@@ -135,6 +135,6 @@ test('a wrong address, and a visitor who is not signed in', async ({ page }) => 
   for (const id of [nadia.id, 999999, 'abc']) {
     await page.goto(`/maalems/${id}`);
     await expect(page.getByRole('alert')).toBeVisible();
-    await expect(page.getByRole('alert').getByRole('link')).toHaveAttribute('href', '/');
+    await expect(page.getByRole('alert').getByRole('link')).toHaveAttribute('href', '/home');
   }
 });

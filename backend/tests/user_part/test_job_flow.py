@@ -246,3 +246,105 @@ def test_rule_17_no_rating_before_the_end_or_without_maalem(client):
 def test_rating_of_somebody_elses_job_is_404(client):
     _, _, job_id = closed_job(client)
     assert rate(client, make_user("Omar"), job_id, 1).status_code == 404
+
+
+# The maalem side cannot say yet that the maalem arrived or finished: the user says it.
+
+
+def mark(client, user_id: int, job_id: int, step: str):
+    return client.post(f"/api/v1/jobs/{job_id}/{step}", headers=headers(user_id))
+
+
+def test_the_user_says_arrived_then_finished_then_rates(client):
+    customer, _, job_id, _ = assigned_job(client, "fixed", 180)
+    response = mark(client, customer, job_id, "finished")  # he is not there yet
+    assert (response.status_code, response.json()) == (409, {"error": "job_gone"})
+
+    response = mark(client, customer, job_id, "arrived")
+    assert (response.status_code, response.json()["status"]) == (200, "arrived")
+    assert mark(client, customer, job_id, "arrived").json()["status"] == "arrived"  # the same press twice
+
+    response = mark(client, customer, job_id, "finished")
+    assert (response.status_code, response.json()["status"]) == (200, "finished")
+    assert job_row(job_id)["finished_at"] is not None
+    assert mark(client, customer, job_id, "finished").json()["status"] == "finished"
+    assert mark(client, customer, job_id, "arrived").json()["status"] == "finished"  # an old page
+    assert events(job_id)[-2:] == ["arrived_by_customer", "finished_by_customer"]
+
+    assert confirm(client, customer, job_id, 180).status_code == 200
+    assert rate(client, customer, job_id, 5, "Rapide et propre").status_code == 200
+    assert get_job(client, customer, job_id)["status"] == "closed"
+
+
+def test_finished_while_working_too(client):
+    customer, _, job_id, _ = assigned_job(client)
+    set_status(job_id, "working")  # the maalem side said it
+    assert mark(client, customer, job_id, "finished").json()["status"] == "finished"
+
+
+def test_a_visit_without_final_price_can_be_finished_and_rated(client):
+    """The maalem side cannot send the final price yet: the user writes what they paid."""
+    customer, _, job_id, _ = assigned_job(client, "visit", 50)
+    mark(client, customer, job_id, "arrived")
+    response = mark(client, customer, job_id, "finished")
+    assert (response.status_code, response.json()["status"]) == (200, "finished")
+    assert (response.json()["agreed_price"], response.json()["visit_price"]) == (None, 50)
+
+    assert confirm(client, customer, job_id, 250).status_code == 200
+    assert "paid_more" not in events(job_id)  # nothing was agreed, so nothing was paid "more"
+    assert rate(client, customer, job_id, 5).status_code == 200
+    closed = job_row(job_id)
+    assert (closed["status"], closed["amount_paid"], closed["result"]) == ("closed", 250, "repaired")
+
+
+def test_working_still_needs_an_agreed_price(client):
+    _, _, job_id, _ = assigned_job(client, "visit", 50)
+    try:
+        set_status(job_id, "working")
+    except Exception as error:  # the database refuses it
+        assert "jobs_working_needs_price" in str(error)
+    else:
+        raise AssertionError("a job without an agreed price became working")
+
+
+def test_finished_waits_for_the_answer_to_a_final_price(client):
+    customer, _, job_id, _ = assigned_job(client, "visit", 50)
+    mark(client, customer, job_id, "arrived")
+    make_price_change(job_id, 250)
+    response = mark(client, customer, job_id, "finished")
+    assert (response.status_code, response.json()) == (409, {"error": "price_waiting"})
+    assert job_row(job_id)["status"] == "arrived"
+
+
+def test_arrived_only_for_the_customer_of_a_chosen_maalem(client):
+    customer, maalem, job_id, _ = assigned_job(client)
+    assert mark(client, make_user("Omar"), job_id, "arrived").status_code == 404
+    assert mark(client, maalem, job_id, "arrived").status_code == 404
+    assert job_row(job_id)["status"] == "assigned"
+
+    other = make_user("Nadia")
+    job = send_job(client, other)  # no maalem chosen yet
+    response = mark(client, other, job["id"], "arrived")
+    assert (response.status_code, response.json()) == (409, {"error": "job_gone"})
+
+
+def test_the_chosen_maalem_sees_each_step_and_is_told(client):
+    customer, maalem, job_id, _ = assigned_job(client, "fixed", 180)
+
+    def seen() -> dict:
+        response = client.get(f"/api/v1/maalem/jobs/{job_id}", headers=headers(maalem))
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    def told() -> list[str]:
+        rows = sql("SELECT kind FROM notifications WHERE user_id = :m AND job_id = :j ORDER BY id", m=maalem, j=job_id)
+        return [r["kind"] for r in rows]
+
+    assert (seen()["status"], seen()["amount_paid"]) == ("assigned", None)
+    mark(client, customer, job_id, "arrived")
+    assert seen()["status"] == "arrived"
+    mark(client, customer, job_id, "finished")
+    assert seen()["status"] == "finished"
+    confirm(client, customer, job_id, 200)
+    assert (seen()["status"], seen()["amount_paid"]) == ("closed", 200)
+    assert told()[-3:] == ["customer_says_arrived", "customer_says_finished", "job_closed"]

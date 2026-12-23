@@ -34,10 +34,17 @@ FOR_CUSTOMER = {
     "expired": "job_expired",
 }
 
+# for the chosen maalem: the customer moved the job on (they may do it when the maalem forgets)
+FOR_MAALEM = {
+    "arrived_by_customer": "customer_says_arrived",
+    "finished_by_customer": "customer_says_finished",
+    "closed": "job_closed",
+}
+
 _REFUSED = text("SELECT maalem_id FROM offers WHERE job_id = :job AND status = 'refused'")
 _NOT_CHOSEN = text("SELECT id, maalem_id FROM offers WHERE job_id = :job AND status = 'not_chosen'")
-_CHOSEN = text("SELECT maalem_id FROM jobs WHERE id = :job")
 _CUSTOMER = text("SELECT customer_id FROM jobs WHERE id = :job")
+_MAALEM = text("SELECT maalem_id FROM jobs WHERE id = :job")
 # Everybody who may have this job on the screen.
 _PEOPLE = text(
     """
@@ -68,7 +75,7 @@ def _on_job_event(_mapper, connection, job_event: JobEvent) -> None:
     if kind == "accepted":
         rows.append(row(data["maalem_id"], OFFER_ACCEPTED, data["offer_id"]))
     if kind in PRICE_ANSWERS:
-        rows.append(row(connection.scalar(_CHOSEN, {"job": job}), kind))
+        rows.append(row(connection.scalar(_MAALEM, {"job": job}), kind))
     if kind == "offer_refused":
         rows.append(row(data["maalem_id"], OFFER_REFUSED, data["offer_id"]))
     if kind in ("accepted", "cancelled", "expired"):  # the offers that waited have their answer
@@ -81,6 +88,9 @@ def _on_job_event(_mapper, connection, job_event: JobEvent) -> None:
         rows.append(row(connection.scalar(_CUSTOMER, {"job": job}), "maalem_cancelled"))
     if kind in FOR_CUSTOMER:
         rows.append(row(connection.scalar(_CUSTOMER, {"job": job}), FOR_CUSTOMER[kind], data.get("offer_id")))
+    after_refusal = data.get("result") == "visit_only"  # `price_refused` already says it
+    if kind in FOR_MAALEM and not after_refusal and (maalem := connection.scalar(_MAALEM, {"job": job})):
+        rows.append(row(maalem, FOR_MAALEM[kind]))
     _write(connection, rows)
     people = set(connection.scalars(_PEOPLE, {"job": job}))
     announce(connection, job, people, {item["user_id"] for item in rows})

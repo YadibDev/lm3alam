@@ -28,6 +28,11 @@
       </h2>
       <p class="muted">{{ state().text }}</p>
     </section>
+    @if (view() === 'accepted' && step() !== null) {
+      <section class="progress">
+        <app-job-steps [step]="step()!" />
+      </section>
+    }
     <section class="price-block mine">
       <div class="ruler-marks"></div>
       <span class="strong">{{

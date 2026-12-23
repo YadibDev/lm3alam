@@ -78,5 +78,5 @@ test('without jobs, the account page leads to the home page', async ({ page }) =
   await page.route('**/api/v1/jobs?*', (route) => route.fulfill({ json: [] }));
   await page.goto('/account');
   await page.getByRole('link', { name: 'Trouver un maalem' }).click();
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/home'); // `/` is the first page; someone signed in goes on to /home
 });

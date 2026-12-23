@@ -40,7 +40,7 @@
           @if (!rows.length) {
             <div class="card empty">
               <p>{{ t.account.noJobs }}</p>
-              <a routerLink="/" class="btn btn-outline">{{ t.account.findMaalem }}</a>
+              <a routerLink="/home" class="btn btn-outline">{{ t.account.findMaalem }}</a>
             </div>
           } @else if (layout.desktop()) {
             <table class="card">

@@ -73,6 +73,10 @@ const fr = {
   withdrawText: 'Le client ne la verra plus.',
   acceptedTitle: 'Votre offre est acceptée',
   acceptedText: 'Le client vous attend.',
+  nowHere: 'Vous êtes chez le client.',
+  nowWorking: 'Le travail est en cours.',
+  nowFinished: 'Le travail est terminé. Le client confirme le montant payé.',
+  nowClosed: 'Travail terminé.',
   call: 'Appeler',
   directions: 'Itinéraire',
 
@@ -85,7 +89,7 @@ const fr = {
   workingTitle: 'Le travail a commencé',
   workingText: 'Appuyez sur «\u00a0Travail terminé\u00a0» quand tout est réparé.',
   finishedTitle: 'Travail terminé',
-  finishedText: 'Le client confirme maintenant le montant payé.',
+  finishedText: 'Le client confirme le montant payé.',
   paidTitle: 'Travail payé',
   paidText: (n: number) => `Vous avez reçu ${n} DH. Merci pour votre travail.`,
   visitOnlyTitle: 'Le client a refusé le prix final',
@@ -261,6 +265,10 @@ const ar: typeof fr = {
   withdrawText: 'لن يراه الزبون بعد الآن.',
   acceptedTitle: 'تم قبول عرضك',
   acceptedText: 'الزبون في انتظارك.',
+  nowHere: 'أنت عند الزبون.',
+  nowWorking: 'العمل جارٍ.',
+  nowFinished: 'انتهى العمل. يؤكّد الزبون المبلغ المدفوع.',
+  nowClosed: 'انتهى العمل.',
   call: 'اتصال',
   directions: 'الطريق',
 
@@ -273,7 +281,7 @@ const ar: typeof fr = {
   workingTitle: 'بدأ العمل',
   workingText: 'اضغط على «انتهى العمل» عندما يتم الإصلاح.',
   finishedTitle: 'انتهى العمل',
-  finishedText: 'يؤكّد الزبون الآن المبلغ المدفوع.',
+  finishedText: 'يؤكّد الزبون المبلغ المدفوع.',
   paidTitle: 'تم دفع ثمن العمل',
   paidText: (n) => `قبضت ${n} درهم. شكرًا على عملك.`,
   visitOnlyTitle: 'رفض الزبون الثمن النهائي',
@@ -375,6 +383,23 @@ const WORDS: Record<Language, typeof fr> = { fr, ar };
 export const words = () => WORDS[language()];
 
 export const problemText = (code: string) => words().errors[code] ?? errorText(code);
+
+/** Where a job of the chosen maalem is, after "En route"; null while he is on the way. */
+export function progressText(status: string): string | null {
+  const w = words();
+  switch (status) {
+    case 'arrived':
+      return w.nowHere;
+    case 'working':
+      return w.nowWorking;
+    case 'finished':
+      return w.nowFinished;
+    case 'closed':
+      return w.nowClosed;
+    default:
+      return null;
+  }
+}
 
 const ZONE = 'Africa/Casablanca';
 const dayNumber = (time: number) =>

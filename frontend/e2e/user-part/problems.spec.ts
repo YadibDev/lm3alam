@@ -122,19 +122,23 @@ test('the price shown changed: nothing is accepted, the new price is shown', asy
 }) => {
   const jobId = await sendJob(request, user);
   fake('offers', jobId);
-  // The page keeps getting the first list: it cannot see the change before the press.
-  await page.route('**/api/v1/live', (route) => route.abort());
+  // The page keeps getting the first list until "Accepter" is sent: it cannot see the change before
+  // the press (else the live update of the new price shows it at once).
   let first: string | null = null;
+  let pressed = false;
+  page.on('request', (sent) => {
+    if (sent.url().endsWith('/accept')) pressed = true;
+  });
   await page.route('**/api/v1/jobs/*/offers', async (route) => {
-    if (first) return route.fulfill({ status: 200, contentType: 'application/json', body: first });
+    if (first && !pressed)
+      return route.fulfill({ status: 200, contentType: 'application/json', body: first });
     const response = await route.fetch();
-    first = await response.text();
+    first ??= await response.text();
     return route.fulfill({ response });
   });
   await page.goto(`/jobs/${jobId}/offers`);
   await expect(page.getByRole('article', { name: 'Said' })).toContainText('50');
   fake('reprice', jobId, 'said', 70);
-  await page.unroute('**/api/v1/jobs/*/offers');
   await page
     .getByRole('article', { name: 'Said' })
     .getByRole('button', { name: 'Accepter' })
@@ -202,6 +206,7 @@ test('the connection is lost, then comes back', async ({ page, request }) => {
   const jobId = await sendJob(request, user);
   await page.goto(`/jobs/${jobId}`);
   await expect(page.getByRole('heading', { name: 'Votre demande est envoyée' })).toBeVisible();
+  // The whole connection: the live updates too, else the page asks only every 30 s (base/job-changes.ts).
   await page.context().setOffline(true);
   await expect(page.getByText('Connexion perdue. On réessaie.')).toBeVisible({ timeout: 8000 });
   await expect(page.getByRole('heading', { name: 'Votre demande est envoyée' })).toBeVisible(); // the last view stays

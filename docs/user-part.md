@@ -154,6 +154,7 @@ Prices are whole dirhams (integers). Times are stored in UTC and shown in Morocc
 - `price_changes.status`: pending, accepted, refused
 
 My code moves a job to `assigned`, `closed`, `cancelled` and `expired`. The code of person 2 moves it to `arrived`, `working` and `finished`.
+The user may also say it (23 December 2026): `arrived` (from `assigned`) and `finished` (from `arrived` or `working`, when no final price waits for an answer), with the events `arrived_by_customer` and `finished_by_customer`. The maalem's job page shows the same four steps (`base/job-steps.ts`) with a sentence for each, then the amount paid, and the bell tells the maalem (`customer_says_arrived`, `customer_says_finished`, `job_closed`): changes in person 2's files, agreed on 23 December 2026.
 
 **Protection in the database**
 
@@ -163,7 +164,8 @@ CREATE UNIQUE INDEX ON jobs (maalem_id)           WHERE status IN ('assigned', '
 CREATE UNIQUE INDEX ON offers (job_id, maalem_id) WHERE status = 'sent';
 CREATE UNIQUE INDEX ON offers (job_id)            WHERE status = 'accepted';
 CREATE UNIQUE INDEX ON price_changes (job_id)     WHERE status = 'pending';
-ALTER TABLE jobs ADD CHECK (status NOT IN ('working', 'finished') OR agreed_price IS NOT NULL);
+-- only working since user_part_0003: a visit the user marks finished has no agreed price
+ALTER TABLE jobs ADD CONSTRAINT jobs_working_needs_price CHECK (status <> 'working' OR agreed_price IS NOT NULL);
 ```
 
 **First content.** Trades: plumber, electrician and carpenter are open, mechanic is closed. Leave `usual_price_low` and `usual_price_high` empty until the team has real prices. Only the leak can have 100 to 200, as a test value. When there is no usual price, hide the blue bar.
@@ -191,6 +193,8 @@ Every path starts with `/v1`. All of them need a signed-in user, except `GET /tr
 | `GET /maalems/{id}` | The public profile of an approved maalem, with the last 20 reviews. Never the phone (person 1) |
 | `POST /offers/{id}/accept` | Accept an offer. Send the amount on the screen: `{"amount": 50}` |
 | `POST /price-changes/{id}/accept` and `/refuse` | Answer a new price, also with the amount on the screen |
+| `POST /jobs/{id}/arrived` | The user says the maalem is there (`assigned` → `arrived`) |
+| `POST /jobs/{id}/finished` | The user says the work is over (`arrived` or `working` → `finished`); `409 price_waiting` while a final price waits |
 | `POST /jobs/{id}/confirm` | Confirm the end and the amount paid |
 | `POST /jobs/{id}/cancel` | Cancel with a reason, or send the job out again when the maalem is late |
 | `POST /jobs/{id}/rating` | Give stars and a comment |

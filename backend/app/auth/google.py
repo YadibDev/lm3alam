@@ -35,7 +35,8 @@ async def build_google_login_redirect(
     google_client: StarletteOAuth2App,
     settings: GoogleAuthSettings,
 ) -> RedirectResponse:
-    return await google_client.authorize_redirect(request, settings.redirect_uri)
+    # Without the prompt, Google silently takes the only account signed in on the browser.
+    return await google_client.authorize_redirect(request, settings.redirect_uri, prompt="select_account")
 
 
 async def validate_google_callback(

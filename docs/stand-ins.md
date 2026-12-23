@@ -42,7 +42,8 @@ Only for development and the tests; never in production.
 
 Every page exists now. `frontend/src/app/base/soon-page.ts` is only used for unknown addresses.
 
-`/ar` and `/fr` are not "Bientôt" pages any more: they choose the language and open the home page.
+`/ar` and `/fr` are not "Bientôt" pages any more: they choose the language and open `/` (the first page
+for visitors, the home page `/home` for someone signed in).
 
 Bouch3ayb (person 4) is on every page (`frontend/src/app/bouch3ayb/`).
 

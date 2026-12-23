@@ -17,6 +17,7 @@ import { minutesSince, minutesUntil, phoneNumber, timeOfDay } from '../../base/f
 import { Header } from '../../base/header';
 import { Icon } from '../../base/icon';
 import { Minutes } from '../../base/minutes';
+import { JobSteps, STEP_OF } from '../../base/job-steps';
 import { Avatar } from '../../base/icons';
 import { Layout } from '../../base/layout';
 import { PlaceMap } from '../../base/place-map';
@@ -24,13 +25,12 @@ import { Job } from '../../base/types';
 import { errorText, nameOf, texts, workers } from '../../texts/texts';
 
 const LATE_MINUTES = 20;
-const STEPS: Record<string, number> = { assigned: 0, arrived: 1, working: 2, finished: 3 };
 
 /** A chosen maalem: on the way (or late), at the house, working. */
 @Component({
   selector: 'app-job-way',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Minutes, NgTemplateOutlet, RouterLink, Header, Icon, Avatar, PlaceMap],
+  imports: [Minutes, NgTemplateOutlet, RouterLink, Header, Icon, Avatar, PlaceMap, JobSteps],
   templateUrl: './job-way.html',
   styleUrl: './job-way.css',
 })
@@ -44,6 +44,7 @@ export class JobWay {
   protected readonly layout = inject(Layout);
   private readonly api = inject(Api);
   private readonly problemSheet = viewChild.required<ElementRef<HTMLDialogElement>>('problemSheet');
+  private readonly finishSheet = viewChild.required<ElementRef<HTMLDialogElement>>('finishSheet');
 
   protected readonly name = computed(() => this.job().maalem?.name ?? '');
   protected readonly phone = computed(() => this.job().maalem?.phone ?? null);
@@ -70,7 +71,7 @@ export class JobWay {
   protected readonly late = computed(
     () => this.job().status === 'assigned' && (this.job().is_late || this.lateBy() >= LATE_MINUTES),
   );
-  protected readonly step = computed(() => STEPS[this.job().status] ?? 0);
+  protected readonly step = computed(() => STEP_OF[this.job().status] ?? 0);
   protected readonly trade = computed(() => workers(this.job().trade.id, 1));
   protected readonly arrivesAt = computed(() =>
     this.job().arrives_at ? timeOfDay(this.job().arrives_at!) : '',
@@ -104,6 +105,37 @@ export class JobWay {
   protected cancelFromSheet(): void {
     this.problemSheet().nativeElement.close();
     this.cancel.emit();
+  }
+
+  /** "Saïd est arrivé": the job is at step 2, "Sur place". */
+  protected async arrived(): Promise<void> {
+    await this.move('arrived');
+  }
+
+  protected openFinish(): void {
+    this.error.set(null);
+    this.finishSheet().nativeElement.showModal();
+  }
+
+  /** "Oui, c'est terminé": the finish page comes next (amount paid, stars). */
+  protected async finished(): Promise<void> {
+    if (await this.move('finished')) this.finishSheet().nativeElement.close();
+  }
+
+  /** The user may say it too, when the maalem forgets (POST /jobs/:id/arrived, /finished). */
+  private async move(step: 'arrived' | 'finished'): Promise<boolean> {
+    if (this.busy()) return false;
+    this.busy.set(true);
+    this.error.set(null);
+    try {
+      this.changed.emit(await this.api.post<Job>(`/jobs/${this.job().id}/${step}`));
+      return true;
+    } catch (problem) {
+      this.error.set(errorText(problem instanceof ApiError ? problem.code : 'generic'));
+      return false;
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   /** Problem table: the maalem is 20 minutes late → the same job goes out again (rule 15). */

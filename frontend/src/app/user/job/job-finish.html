@@ -6,7 +6,7 @@
   <main class="page-main main">
     @if (job.status === 'finished') {
       <header class="step-head top">
-        <a routerLink="/" class="back" [attr.aria-label]="t.header.back"
+        <a routerLink="/home" class="back" [attr.aria-label]="t.header.back"
           ><app-icon name="chevron-left" [size]="28"
         /></a>
         <span class="step-title">{{ t.finish.header }}</span>

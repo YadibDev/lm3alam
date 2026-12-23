@@ -95,7 +95,7 @@
         <h1>{{ t.home.title }}</h1>
         <p class="subtitle muted">{{ t.home.subtitle }}</p>
         @if (!session.me()) {
-          <a routerLink="/about" class="link tall how">{{ t.home.how }}</a>
+          <a routerLink="/" class="link tall how">{{ t.home.how }}</a>
         }
         <ng-container *ngTemplateOutlet="activeBar" />
         <ng-container *ngTemplateOutlet="grid" />
@@ -135,7 +135,7 @@
         <h1>{{ t.home.title }}</h1>
         <ng-container *ngTemplateOutlet="grid" />
         @if (!session.me()) {
-          <a routerLink="/about" class="link tall how">{{ t.home.how }}</a>
+          <a routerLink="/" class="link tall how">{{ t.home.how }}</a>
         }
       </div>
       <div class="grow"></div>

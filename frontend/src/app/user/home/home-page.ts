@@ -27,7 +27,7 @@ import {
 import { Icon } from '../../base/icon';
 import { Bell } from '../../notifications/bell';
 
-/** Route `/`: choose a trade. */
+/** Route `/home`: choose a trade. */
 @Component({
   selector: 'app-home-page',
   changeDetection: ChangeDetectionStrategy.OnPush,

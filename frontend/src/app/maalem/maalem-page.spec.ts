@@ -138,6 +138,32 @@ describe('The maalem side', () => {
     expect(all('.step-title')[0].textContent).toBe('Robinet');
   });
 
+  it('the chosen maalem sees where the job is, step by step', async () => {
+    const chosen = (status: string, amount_paid: number | null = null) => ({
+      ...job(8, 'Robinet', offer(8, 'accepted')),
+      status,
+      amount_paid,
+    });
+    const now = () => all('.progress .step.now')[0]?.textContent?.trim();
+
+    answers['/maalem/jobs/8'] = chosen('assigned');
+    await open({ id: '8' });
+    expect(text()).toContain('Le client vous attend.');
+    expect(now()).toBe('1 En route');
+    expect(text()).toContain('J’arrive en 15 min');
+
+    answers['/maalem/jobs/8'] = chosen('arrived');
+    await open({ id: '8' });
+    expect(text()).toContain('Vous êtes chez le client');
+    expect(now()).toBe('2 Sur place');
+    expect(text()).not.toContain('J’arrive en');
+
+    answers['/maalem/jobs/8'] = chosen('closed', 250);
+    await open({ id: '8' });
+    expect(text()).toContain('Vous avez reçu 250 DH.');
+    expect(all('.progress .step.done').length).toBe(4);
+  });
+
   it('lets the maalem inspect and navigate customer photos', async () => {
     answers['/maalem/jobs/1'] = {
       ...job(1, 'Fuite d’eau', offer(1, 'accepted')),
@@ -306,17 +332,17 @@ describe('The maalem side', () => {
 
   describe('the chosen maalem does the job', () => {
     /** Job 1, accepted, at some step. */
-    const mine = (status: string, work: object = {}) => ({
+    const mine = (status: string, work: object = {}, amount_paid: number | null = null) => ({
       ...job(1, 'Fuite d’eau', offer(1, 'accepted')),
       status,
       is_open: false,
+      amount_paid,
       work: {
         arrives_at: null,
         visit_price: 50,
         agreed_price: null,
         parts_included: null,
         pending_price: null,
-        amount_paid: null,
         result: null,
         ...work,
       },
@@ -364,7 +390,7 @@ describe('The maalem side', () => {
       await press('Travail terminé');
       expect(asked).not.toContain('POST /maalem/jobs/1/finish'); // asks first
       await press('Oui, c’est terminé');
-      expect(text()).toContain('Le client confirme maintenant le montant payé.');
+      expect(text()).toContain('Le client confirme le montant payé.');
       expect(all('app-job-work').length).toBe(0);
     });
 
@@ -396,8 +422,8 @@ describe('The maalem side', () => {
     });
 
     it('says what the maalem received', async () => {
-      const closed = { agreed_price: 160, amount_paid: 160, result: 'repaired' };
-      answers['/maalem/jobs/1'] = mine('closed', closed);
+      const closed = { agreed_price: 160, result: 'repaired' };
+      answers['/maalem/jobs/1'] = mine('closed', closed, 160);
       await open({ id: '1' });
       expect(text()).toContain('Vous avez reçu 160 DH.');
       expect(all('app-job-work').length).toBe(0);
@@ -432,7 +458,7 @@ describe('The maalem side', () => {
     auth.currentUser.set(null);
     await open();
     const links = all('.stranger a').map((a) => a.getAttribute('href'));
-    expect(links).toEqual(['/register?next=%2Fmaalem', '/login?next=%2Fmaalem', '/']);
+    expect(links).toEqual(['/register?next=%2Fmaalem', '/login?next=%2Fmaalem', '/home']);
     expect(asked).toEqual([]);
     expect(all('app-header .logo').length).toBe(1);
     button('العربية').click();

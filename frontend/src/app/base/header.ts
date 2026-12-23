@@ -19,7 +19,7 @@ import { Icon } from './icon';
       <header class="wide desk">
         <nav class="group" [attr.aria-label]="t.header.home">
           <a routerLink="/" class="logo" [attr.aria-label]="t.homeLabel">{{ t.brand }}</a>
-          <a routerLink="/" class="nav" [class.on]="active() === 'home'">{{ t.header.home }}</a>
+          <a routerLink="/home" class="nav" [class.on]="active() === 'home'">{{ t.header.home }}</a>
           @if (session.signedIn()) {
             <a [routerLink]="jobsLink()" class="nav" [class.on]="active() === 'jobs'">
               {{ t.header.myJobs }}

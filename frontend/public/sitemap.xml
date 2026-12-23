@@ -2,7 +2,7 @@
 <!-- nginx writes the real address of the website in the place of https://localhost -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://localhost/</loc></url>
-  <url><loc>https://localhost/about</loc></url>
+  <url><loc>https://localhost/home</loc></url>
   <url><loc>https://localhost/new/plumber</loc></url>
   <url><loc>https://localhost/new/electrician</loc></url>
   <url><loc>https://localhost/new/carpenter</loc></url>

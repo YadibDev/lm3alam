@@ -17,7 +17,7 @@
   position: absolute;
   top: 44px;
   inset-inline-start: 16px;
-  z-index: 1000;
+  z-index: 1;
   border: 1px solid var(--line);
   border-radius: 50%;
   background: var(--white);
@@ -69,63 +69,6 @@
   min-height: var(--button);
   gap: 10px;
   font-size: 17px;
-}
-.steps {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  list-style: none;
-}
-.step {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 20px;
-}
-.dot-row {
-  display: flex;
-  align-items: center;
-  align-self: stretch;
-}
-.line {
-  flex: 1;
-  height: 3px;
-  background: var(--steel);
-}
-.done .line,
-.now .line:first-child {
-  background: var(--blue);
-}
-.step .line.hide {
-  background: transparent;
-}
-.dot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: 2px solid var(--steel);
-  border-radius: 50%;
-  background: var(--white);
-  font-size: 20px;
-  line-height: 20px;
-}
-.now {
-  color: var(--ink);
-  font-weight: 600;
-}
-.now .dot {
-  border-color: var(--blue);
-  background: var(--blue);
-  color: var(--white);
-}
-.done .dot {
-  border-color: var(--blue);
-  background: var(--blue-soft);
-  color: var(--blue);
 }
 .deal {
   display: flex;

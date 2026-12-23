@@ -7,13 +7,23 @@ import {
   incompleteProfileGuard,
 } from './auth/auth.guard';
 import { SoonPage } from './base/soon-page';
+import { visitorGuard } from './base/visitor-guard';
 import { setLanguage } from './texts/texts';
 
 /** The pages for everyone. A user who has not filled the profile form yet is sent to it first. */
 const pages: Routes = [
-  // person 3: the normal user. A `title` is a key of texts.titles (base/page-titles.ts).
+  // person 4: the page that presents maalem to visitors. Someone signed in goes to /home.
   {
     path: '',
+    pathMatch: 'full',
+    canActivate: [visitorGuard],
+    loadComponent: () => import('./landing/landing-page').then((m) => m.LandingPage),
+    title: 'maalem',
+  },
+
+  // person 3: the normal user. A `title` is a key of texts.titles (base/page-titles.ts).
+  {
+    path: 'home',
     loadComponent: () => import('./user/home/home-page').then((m) => m.HomePage),
     title: 'home',
   },

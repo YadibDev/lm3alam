@@ -58,6 +58,7 @@ def _configure_google(monkeypatch, responses, used_codes):
 async def _start_login(client):
     response = await client.get("/api/auth/google/login", follow_redirects=False)
     params = parse_qs(urlparse(response.headers["location"]).query)
+    assert params["prompt"] == ["select_account"]  # Google always asks which account
     return params["state"][0], params["nonce"][0]
 
 

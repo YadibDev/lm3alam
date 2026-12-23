@@ -20,7 +20,7 @@ const NAME = (name: string) => `\u2068${name}\u2069`;
 
 test('the home page switches to Arabic and back, and remembers it', async ({ page }) => {
   const html = page.locator('html');
-  await page.goto('/');
+  await page.goto('/home');
   await expect(html).toHaveAttribute('lang', 'fr');
   await expect(html).toHaveAttribute('dir', 'ltr');
 
@@ -41,16 +41,16 @@ test('the home page switches to Arabic and back, and remembers it', async ({ pag
   await expect(page.getByRole('link', { name: /Plombier/ }).first()).toBeVisible();
 });
 
-test('/ar and /fr choose the language and open the home page', async ({ page }) => {
+test('/ar and /fr choose the language and open the first page', async ({ page }) => {
   await page.goto('/ar');
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-  await expect(page.getByRole('heading', { name: 'عن أيّ معلّم تبحث؟' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('المعلّم المناسب');
 
   await page.goto('/fr');
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-  await expect(page.getByRole('link', { name: /Plombier/ }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Le bon maalem');
 });
 
 test('a whole job in Arabic on a phone, with no French left', async ({ page, request }) => {
@@ -59,7 +59,7 @@ test('a whole job in Arabic on a phone, with no French left', async ({ page, req
   await cancelOpenJobs(request, fatima);
 
   // Home → سبّاك → the problem
-  await page.goto('/');
+  await page.goto('/home');
   await page.getByRole('link', { name: /سبّاك/ }).first().click();
   await expect(page).toHaveTitle('طلب جديد · maalem');
   await page.getByRole('button', { name: 'تسرّب الماء' }).click();

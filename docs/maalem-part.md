@@ -45,7 +45,8 @@ offers are available in their own filters.
 
 `backend/app/maalem_part/work.py`, buttons in `frontend/src/app/maalem/job-work.ts`:
 `assigned` → arrived → final price (for a visit, or when the price changes) → start → finish → the customer confirms
-the amount and rates → "Gains". The maalem can cancel until the work starts: the job then opens again.
+the amount and rates → "Gains". The customer may also say "arrived" and "finished" (`user_part/deal.py`), when
+the maalem forgets. The maalem can cancel until the work starts: the job then opens again.
 409 `price_needed` (no accepted price yet), `price_waiting` (the customer has not answered), `job_gone`; 422 `bad_price`.
 Sending the same step twice changes nothing.
 

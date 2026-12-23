@@ -14,7 +14,7 @@
         [label]="t.job.mapLabel"
       />
       @if (late() && !layout.desktop()) {
-        <a routerLink="/" class="back round" [attr.aria-label]="t.header.back"
+        <a routerLink="/home" class="back round" [attr.aria-label]="t.header.back"
           ><app-icon name="chevron-left" [size]="26"
         /></a>
       }
@@ -26,6 +26,7 @@
         <p class="late-text">{{ t.job.lateText(arrivesAt(), trade()) }}</p>
         <div class="stack">
           <ng-container *ngTemplateOutlet="callButton" />
+          <ng-container *ngTemplateOutlet="moveButton" />
           <button
             type="button"
             class="btn btn-ink-outline big"
@@ -79,29 +80,17 @@
           </div>
         }
 
-        <ol class="steps" [attr.aria-label]="t.job.stepsLabel">
-          @for (label of t.job.steps; track label; let i = $index) {
-            <li
-              class="step"
-              [class.done]="i < step()"
-              [class.now]="i === step()"
-              [attr.aria-current]="i === step() ? 'step' : null"
-            >
-              <span class="dot-row">
-                <span class="line" [class.hide]="i === 0"></span>
-                <span class="dot num">{{ i + 1 }}</span>
-                <span class="line" [class.hide]="i === 3"></span>
-              </span>
-              {{ label }}
-            </li>
-          }
-        </ol>
+        <app-job-steps [step]="step()" />
 
         @if (job.status !== 'working' && deal(); as deal) {
           <div class="info-box deal">
             <p class="strong">{{ deal.title }}</p>
             <p>{{ deal.text }}</p>
           </div>
+        }
+        <ng-container *ngTemplateOutlet="moveButton" />
+        @if (error()) {
+          <p class="error-box" role="alert">{{ error() }}</p>
         }
       }
 
@@ -125,6 +114,19 @@
   </div>
 </div>
 
+<!-- The user may say it too, when the maalem forgets: arrived, then the work is over. -->
+<ng-template #moveButton>
+  @if (job.status === 'assigned') {
+    <button type="button" class="btn btn-ink big" [disabled]="busy()" (click)="arrived()">
+      <app-icon name="circle-check" [size]="24" />{{ t.job.markArrived(name()) }}
+    </button>
+  } @else {
+    <button type="button" class="btn btn-ink big" [disabled]="busy()" (click)="openFinish()">
+      <app-icon name="circle-check" [size]="24" />{{ t.job.markFinished }}
+    </button>
+  }
+</ng-template>
+
 <ng-template #callButton>
   @if (phone(); as phone) {
     <a class="btn btn-main call" [href]="'tel:' + phone"
@@ -132,6 +134,22 @@
     >
   }
 </ng-template>
+
+<dialog #finishSheet class="sheet" aria-labelledby="finish-title">
+  <h2 id="finish-title">{{ t.job.finishSure(name()) }}</h2>
+  <p class="muted">{{ t.job.finishSureText }}</p>
+  @if (error()) {
+    <p class="error-box" role="alert">{{ error() }}</p>
+  }
+  <div class="sheet-actions">
+    <button type="button" class="btn btn-main" [disabled]="busy()" (click)="finished()">
+      {{ t.job.finishYes }}
+    </button>
+    <button type="button" class="btn btn-ink-outline" (click)="finishSheet.close()">
+      {{ t.job.finishNo }}
+    </button>
+  </div>
+</dialog>
 
 <dialog #problemSheet class="sheet" aria-labelledby="problem-title">
   <h2 id="problem-title">{{ t.problem.title }}</h2>

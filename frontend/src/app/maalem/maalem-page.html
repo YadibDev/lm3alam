@@ -9,7 +9,7 @@
       <main class="stranger">
         <h1 class="page-title">{{ words().waitTitle }}</h1>
         <p class="muted">{{ words().waitText }}</p>
-        <a routerLink="/" class="btn btn-outline full">{{ t.page.home }}</a>
+        <a routerLink="/home" class="btn btn-outline full">{{ t.page.home }}</a>
       </main>
     }
     @case ('signed out') {
@@ -23,7 +23,7 @@
         <a routerLink="/login" [queryParams]="{ next: '/maalem' }" class="btn btn-outline full">{{
           words().signIn
         }}</a>
-        <a routerLink="/" class="link tall">{{ t.page.home }}</a>
+        <a routerLink="/home" class="link tall">{{ t.page.home }}</a>
       </main>
     }
   }

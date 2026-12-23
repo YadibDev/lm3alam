@@ -100,7 +100,7 @@ async function walk(
   const job = async (id: number) => (await request.get(`/api/v1/jobs/${id}`, { headers })).json();
 
   await cancelOpenJobs(request, user);
-  await page.goto('/');
+  await page.goto('/home');
   await expect(page.getByRole('link', { name: w['plumber'] }).first()).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('dir', language === 'ar' ? 'rtl' : 'ltr');
   await check(page, language, device, 'home');

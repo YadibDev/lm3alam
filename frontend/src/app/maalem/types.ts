@@ -66,6 +66,8 @@ export interface NearbyJob {
 
 export interface JobDetail extends NearbyJob {
   media: MediaItem[];
+  /** Only for the chosen maalem, once the customer confirmed it. */
+  amount_paid: number | null;
   /** Only for the chosen maalem. */
   contact: {
     name: string;
@@ -81,7 +83,6 @@ export interface JobDetail extends NearbyJob {
     agreed_price: number | null;
     parts_included: boolean | null;
     pending_price: FinalPrice | null;
-    amount_paid: number | null;
     result: 'repaired' | 'visit_only' | null;
   } | null;
 }

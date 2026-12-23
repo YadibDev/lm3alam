@@ -14,6 +14,7 @@ import { RouterLink } from '@angular/router';
 import { phoneNumber, rating } from '../base/format';
 import { ConfirmSheet } from '../base/confirm-sheet';
 import { Icon } from '../base/icon';
+import { JobSteps, STEP_OF } from '../base/job-steps';
 import { PageState } from '../base/page-state';
 import { ago } from '../notifications/words';
 import { areaOf, nameOf, texts } from '../texts/texts';
@@ -32,6 +33,7 @@ import { problemText, words } from './words';
     RouterLink,
     ConfirmSheet,
     Icon,
+    JobSteps,
     JobWork,
     PageState,
     OfferForm,
@@ -99,8 +101,8 @@ export class JobPanel {
         return { title: w.finishedTitle, text: w.finishedText };
       case 'closed':
         return work?.result === 'visit_only'
-          ? { title: w.visitOnlyTitle, text: w.visitOnlyText(work.amount_paid ?? 0) }
-          : { title: w.paidTitle, text: w.paidText(work?.amount_paid ?? 0) };
+          ? { title: w.visitOnlyTitle, text: w.visitOnlyText(job.amount_paid ?? 0) }
+          : { title: w.paidTitle, text: w.paidText(job.amount_paid ?? 0) };
       default:
         return { title: w.acceptedTitle, text: w.acceptedText };
     }
@@ -108,6 +110,8 @@ export class JobPanel {
   protected readonly inWork = computed(() =>
     ['assigned', 'arrived', 'working'].includes(this.job()?.work ? this.job()!.status : ''),
   );
+  /** The chosen maalem: the four steps of the customer's page. */
+  protected readonly step = computed(() => STEP_OF[this.job()?.status ?? ''] ?? null);
   protected readonly map = computed(() => {
     const contact = this.job()?.contact;
     return contact
