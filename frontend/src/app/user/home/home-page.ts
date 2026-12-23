@@ -12,6 +12,7 @@ import { RouterLink } from '@angular/router';
 import { Api, ApiError } from '../../base/api';
 import { Avatar, TradeIcon } from '../../base/icons';
 import { Layout } from '../../base/layout';
+import { Logo } from '../../base/logo';
 import { PageState } from '../../base/page-state';
 import { Session } from '../../base/session';
 import { JobListItem, Trade, TradesResponse } from '../../base/types';
@@ -31,7 +32,7 @@ import { Bell } from '../../notifications/bell';
 @Component({
   selector: 'app-home-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, RouterLink, TradeIcon, Avatar, PageState, Icon, Bell],
+  imports: [NgTemplateOutlet, RouterLink, TradeIcon, Avatar, PageState, Icon, Bell, Logo],
   templateUrl: './home-page.html',
   styleUrl: './home-page.css',
 })

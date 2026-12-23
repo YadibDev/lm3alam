@@ -5,6 +5,7 @@ import { Bell } from '../notifications/bell';
 import { texts } from '../texts/texts';
 import { Avatar } from './icons';
 import { Layout } from './layout';
+import { Logo } from './logo';
 import { Session } from './session';
 import { Icon } from './icon';
 
@@ -12,12 +13,12 @@ import { Icon } from './icon';
 @Component({
   selector: 'app-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Avatar, Icon, Bell],
+  imports: [RouterLink, Avatar, Icon, Bell, Logo],
   template: `
     @if (layout.desktop()) {
       <header class="wide desk">
         <nav class="group" [attr.aria-label]="t.header.home">
-          <a routerLink="/" class="logo" [attr.aria-label]="t.homeLabel">{{ t.brand }}</a>
+          <a routerLink="/" class="logo" [attr.aria-label]="t.homeLabel"><app-logo /></a>
           <a routerLink="/home" class="nav" [class.on]="active() === 'home'">{{ t.header.home }}</a>
           @if (session.signedIn()) {
             <a [routerLink]="jobsLink()" class="nav" [class.on]="active() === 'jobs'">
@@ -56,7 +57,7 @@ import { Icon } from './icon';
       </header>
     } @else {
       <header class="side phone">
-        <a routerLink="/" class="logo" [attr.aria-label]="t.homeLabel">{{ t.brand }}</a>
+        <a routerLink="/" class="logo" [attr.aria-label]="t.homeLabel"><app-logo /></a>
         <nav class="group" [attr.aria-label]="t.header.home">
           @if (session.signedIn()) {
             <a [routerLink]="jobsLink()" class="jobs">

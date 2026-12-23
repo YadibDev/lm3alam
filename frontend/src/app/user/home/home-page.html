@@ -46,7 +46,7 @@
 @if (layout.desktop()) {
   <div class="desk">
     <section class="welcome">
-      <span class="logo">{{ t.brand }}</span>
+      <span class="logo"><app-logo /></span>
       <p class="tagline">{{ t.home.tagline }}</p>
       <p class="tagline2" [attr.lang]="other()" [attr.dir]="other() === 'ar' ? 'rtl' : 'ltr'">
         {{ t.home.taglineOther }}
@@ -103,7 +103,7 @@
   <div class="page phone">
     <header class="hero">
       <div class="hero-top">
-        <a routerLink="/" class="logo" [attr.aria-label]="t.homeLabel">{{ t.brand }}</a>
+        <a routerLink="/" class="logo" [attr.aria-label]="t.homeLabel"><app-logo /></a>
         <span class="hero-links">
           <button
             type="button"
