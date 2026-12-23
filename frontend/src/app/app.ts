@@ -3,6 +3,7 @@ import { RouterOutlet } from '@angular/router';
 
 import { Bouch3ayb } from './bouch3ayb/bouch3ayb';
 import { Api } from './base/api';
+import { Live } from './notifications/live';
 import { texts } from './texts/texts';
 import { Icon } from './base/icon';
 
@@ -12,7 +13,9 @@ import { Icon } from './base/icon';
   imports: [RouterOutlet, Icon, Bouch3ayb],
   template: `
     @if (!api.online()) {
-      <div class="offline" role="status"><app-icon name="wifi-off" [size]="20" />{{ t.page.offline }}</div>
+      <div class="offline" role="status">
+        <app-icon name="wifi-off" [size]="20" />{{ t.page.offline }}
+      </div>
     }
     <router-outlet />
     <app-bouch3ayb />
@@ -36,6 +39,10 @@ import { Icon } from './base/icon';
   `,
 })
 export class App {
+  constructor() {
+    inject(Live); // live updates while somebody is signed in
+  }
+
   protected readonly api = inject(Api);
   protected readonly t = texts;
 }

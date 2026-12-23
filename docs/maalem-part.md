@@ -38,6 +38,19 @@ notifications. Backend: `backend/app/maalem_part/`. Website: `frontend/src/app/m
 
 Migration `maalem_part_0001`: `offers.created_at`, the status `refused`, the table `notifications`.
 
+## Notifications and live updates
+
+For customers and maalems. Everything starts from a new row in `job_events`: call `add_event`, nothing else.
+
+1. `maalem_part/notifications.py` writes the notifications in the same transaction and announces the job.
+2. PostgreSQL sends it (`NOTIFY maalem_live`) when the transaction commits; `app/live.py` passes it to the open
+   pages of the people concerned: `GET /api/v1/live` (server-sent events), only "job 12 changed".
+3. `frontend/src/app/notifications/live.ts` calls `jobChanged`; pages listen with `onJobChanged`
+   (`base/job-changes.ts`) and load the job again. Without the connection they ask every few seconds.
+4. `notifications/notices.ts` fills the bell, and shows a notification of the phone or computer when the page is
+   open but not visible and the person allowed it (`public/sw.js`). A closed website receives nothing: that needs
+   Web Push (keys and a table of devices).
+
 ## Login
 
 `current_maalem` stands on `current_user` (`user_part/auth.py`), which reads the session. Nothing makes a

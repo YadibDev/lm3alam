@@ -80,6 +80,7 @@
           <a routerLink="/maalem" class="btn btn-tape"
             ><app-icon name="hammer" [size]="22" />{{ t.header.maalemMode }}</a
           >
+          <app-bell />
           <a routerLink="/account" class="me">
             <app-avatar [url]="me.photo_url" [name]="me.first_name" [size]="44" />{{
               me.first_name
@@ -113,6 +114,7 @@
             {{ names[other()] }}
           </button>
           @if (session.me(); as me) {
+            <app-bell />
             <a routerLink="/account" [attr.aria-label]="t.header.account">
               <app-avatar [url]="me.photo_url" [name]="me.first_name" [size]="44" />
             </a>

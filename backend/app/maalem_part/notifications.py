@@ -3,12 +3,15 @@
 They are written in the same transaction as the job event that causes them, so
 one never exists without the other. Every way to change a job writes a row in
 `job_events`, so nobody has to remember to notify.
+
+The same place announces the change to the open pages (app/live.py).
 """
 
 from sqlalchemy import event, func, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, joinedload
 
+from app.live import announce
 from app.user_part.errors import not_found
 from app.user_part.models import JobEvent
 
@@ -33,6 +36,15 @@ FOR_CUSTOMER = {
 _REFUSED = text("SELECT maalem_id FROM offers WHERE job_id = :job AND status = 'refused'")
 _NOT_CHOSEN = text("SELECT id, maalem_id FROM offers WHERE job_id = :job AND status = 'not_chosen'")
 _CUSTOMER = text("SELECT customer_id FROM jobs WHERE id = :job")
+# Everybody who may have this job on the screen.
+_PEOPLE = text(
+    """
+    SELECT customer_id FROM jobs WHERE id = :job
+    UNION SELECT maalem_id FROM offers WHERE job_id = :job
+    UNION SELECT CAST(jsonb_array_elements_text(data -> 'maalem_ids') AS integer) FROM job_events
+          WHERE job_id = :job AND data ? 'maalem_ids'
+    """
+)
 
 
 def _write(connection, rows: list[dict]) -> None:
@@ -66,6 +78,8 @@ def _on_job_event(_mapper, connection, job_event: JobEvent) -> None:
     if kind in FOR_CUSTOMER:
         rows.append(row(connection.scalar(_CUSTOMER, {"job": job}), FOR_CUSTOMER[kind], data.get("offer_id")))
     _write(connection, rows)
+    people = set(connection.scalars(_PEOPLE, {"job": job}))
+    announce(connection, job, people, {item["user_id"] for item in rows})
 
 
 # ---------------------------------------------------------------- reading them

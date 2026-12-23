@@ -29,7 +29,6 @@ reorder them: person 2 adds a new migration after the last one.
 |---|---|
 | `backend/scripts/fake_maalem.py` | Plays the maalem straight in the database: `offers`, `arrive`, `price`, `start`, `finish`, `take`, `reprice`, `late`, `cancel`, `age`, `expire`, `show` (`--help`). |
 | `frontend/e2e/user-part/fake.sh` | The same script on the browser-test database. |
-| `frontend/src/app/base/job-changes.ts` | `onJobChanged(jobId, changed)` asks the server every 3 seconds while the page is visible. A live message (WebSocket) of person 2 replaces it: it only says "job N changed", the page then loads the job again. |
 
 ## Test data
 

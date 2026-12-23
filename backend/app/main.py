@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.responses import RedirectResponse
 
-from app import maalem_part, user_part
+from app import live, maalem_part, user_part
 from app.auth.dependencies import require_csrf
 from app.auth.google import (
     GoogleIdentityError,
@@ -35,7 +35,7 @@ from app.database import get_db
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Each part can add its own start/stop work here.
-    async with user_part.lifespan(app):
+    async with user_part.lifespan(app), live.lifespan():
         yield
 
 
@@ -62,6 +62,7 @@ app.include_router(bouch3ayb_router)
 
 user_part.install(app)  # person 3: /api/v1 requests of the normal user
 maalem_part.install(app)  # person 2: /api/v1/maalem and /api/v1/notifications
+app.include_router(live.router)  # /api/v1/live: tells the open pages what changed
 
 
 @app.get("/api/health", tags=["health"])
