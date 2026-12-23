@@ -69,9 +69,13 @@
             <div class="pause">
               <h2>{{ words().busyTitle }}</h2>
               <p class="muted">{{ words().busyText }}</p>
-              <a routerLink="/maalem/applications" class="btn btn-ink-outline">{{
-                words().seeAccepted
-              }}</a>
+              @if (acceptedApplication(); as offer) {
+                <a
+                  [routerLink]="['/maalem/jobs', offer.job_id]"
+                  class="btn btn-ink-outline"
+                  >{{ words().seeAccepted }}</a
+                >
+              }
             </div>
           } @else if (!me.is_available) {
             <div class="pause">

@@ -8,7 +8,7 @@ import { Api } from './api';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (src(); as src) {
-      <img [src]="src" [alt]="alt()" />
+      <img [src]="src" [alt]="alt()" [style.object-fit]="fit()" />
     }
   `,
   styles: `
@@ -27,6 +27,7 @@ import { Api } from './api';
 export class MediaImg {
   readonly url = input.required<string>();
   readonly alt = input('');
+  readonly fit = input<'cover' | 'contain'>('cover');
 
   private readonly api = inject(Api);
   protected readonly src = signal<string | null>(null);

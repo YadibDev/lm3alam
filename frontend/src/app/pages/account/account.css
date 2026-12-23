@@ -1,52 +1,233 @@
 main {
   gap: 20px;
-  width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
-  padding-block: 28px 40px;
-}
-
-h1 {
-  font-size: 30px;
-  line-height: 38px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  /* room at the end, so Bouch3ayb never covers the last row */
+  padding-block: 20px 136px;
 }
 
 .who {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 20px;
 }
 
-.name {
+.who-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   min-width: 0;
-  font-size: 20px;
-  line-height: 28px;
+}
+
+h1 {
+  font-size: 26px;
+  line-height: 33px;
   font-weight: 600;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 
-dl {
-  margin: 0;
+.maalem-mode {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--tape);
 }
 
-dl > div {
+.mode-title {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+section {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 24px;
-  padding: 16px 20px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+section h2 {
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px 16px;
+}
+
+.rows {
+  overflow: hidden;
+}
+
+.rows li + li {
   border-top: 1px solid var(--line);
 }
 
-dt {
-  color: var(--muted);
+.job {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 
-dd {
-  margin: 0;
-  font-weight: 600;
-  overflow-wrap: anywhere;
+.row {
+  padding: 12px 16px;
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  text-align: start;
+}
+
+.row:hover,
+.setting:hover,
+tbody tr:hover {
+  background: var(--ground);
+}
+
+.row:focus-visible,
+.setting:focus-visible {
+  outline-offset: -3px;
+}
+
+.price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.price .num {
+  font-size: 30px;
+  line-height: 29px;
+}
+
+.price .dh {
+  font-size: 18px;
+  line-height: 17px;
+}
+
+.word {
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- computer */
+
+@media (min-width: 1024px) {
+  main {
+    display: grid;
+    grid-template-columns: minmax(360px, 1fr) minmax(0, 2.2fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 28px 64px;
+    padding-block: 40px;
+  }
+
+  .jobs {
+    grid-area: 1 / 2 / 4 / 3;
+    gap: 20px;
+  }
+
+  .jobs h2 {
+    font-size: 28px;
+    line-height: 35px;
+  }
+
+  .who,
+  .maalem-mode,
+  .settings {
+    grid-column: 1;
+  }
+
+  .who {
+    gap: 18px;
+  }
+
+  h1 {
+    font-size: 32px;
+    line-height: 40px;
+    letter-spacing: -0.015em;
+  }
+
+  .settings {
+    gap: 12px;
+  }
+
+  table {
+    width: 100%;
+    overflow: clip;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  th,
+  td {
+    padding: 16px 20px;
+    text-align: start;
+    font-weight: 400;
+    vertical-align: middle;
+  }
+
+  thead th {
+    padding-block: 14px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+  }
+
+  .col-job {
+    width: 38%;
+  }
+
+  .end {
+    text-align: end;
+  }
+
+  tbody th,
+  tbody td {
+    border-top: 1px solid var(--line);
+  }
+
+  tbody tr {
+    position: relative;
+  }
+
+  tbody .job {
+    font-weight: 600;
+  }
+
+  /* the whole row opens the job */
+  tbody .job::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  tbody .job:focus-visible {
+    outline: none;
+  }
+
+  tbody .job:focus-visible::after {
+    outline: 3px solid var(--blue);
+    outline-offset: -3px;
+  }
+
+  .price .num {
+    font-size: 34px;
+    line-height: 33px;
+  }
+
+  .price .dh {
+    font-size: 20px;
+    line-height: 19px;
+  }
 }

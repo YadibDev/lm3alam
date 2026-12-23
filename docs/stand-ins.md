@@ -38,11 +38,7 @@ Only for development and the tests; never in production.
 
 ## Pages of the others ("Bientôt")
 
-`frontend/src/app/base/soon-page.ts` shows a short "Bientôt" page for:
-
-| Route | Owner |
-|---|---|
-| `/maalems/:id` (maalem profile, opened from an offer on a phone) | person 1 |
+Every page exists now. `frontend/src/app/base/soon-page.ts` is only used for unknown addresses.
 
 `/ar` and `/fr` are not "Bientôt" pages any more: they choose the language and open the home page.
 

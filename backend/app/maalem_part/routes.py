@@ -114,7 +114,7 @@ def post_offer(
 
 @router.get("/maalem/offers")
 def get_offers(
-    state: Literal["pending", "accepted", "rejected"] | None = None,
+    state: Literal["pending", "accepted", "rejected", "done"] | None = None,
     before: int | None = None,
     limit: int = Query(default=20, ge=1, le=50),
     maalem: Maalem = Depends(current_maalem),

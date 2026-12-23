@@ -6,6 +6,10 @@ const fr = {
   readAll: 'Tout marquer comme lu',
   close: 'Fermer',
   noNews: 'Pas encore de notification.',
+  pagination: 'Pages des notifications',
+  previousPage: 'Précédent',
+  nextPage: 'Suivant',
+  page: (n: number) => `Page ${n}`,
   news: {
     job_new: 'Nouveau travail près de vous',
     offer_accepted: 'Votre offre est acceptée',
@@ -31,6 +35,10 @@ const ar: typeof fr = {
   readAll: 'تحديد الكل كمقروء',
   close: 'إغلاق',
   noNews: 'لا توجد إشعارات بعد.',
+  pagination: 'صفحات الإشعارات',
+  previousPage: 'السابقة',
+  nextPage: 'التالية',
+  page: (n) => `الصفحة ${n}`,
   news: {
     job_new: 'عمل جديد بالقرب منك',
     offer_accepted: 'تم قبول عرضك',

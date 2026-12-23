@@ -173,6 +173,11 @@ const ICONS: Record<string, Part[]> = {
     ['circle', { cx: '12', cy: '12', r: '10' }],
     ['path', { d: 'M12 6v6l4 2' }],
   ],
+  globe: [
+    ['circle', { cx: '12', cy: '12', r: '10' }],
+    ['path', { d: 'M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20' }],
+    ['path', { d: 'M2 12h20' }],
+  ],
   hammer: [
     ['path', { d: 'm15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9' }],
     ['path', { d: 'm18 15 4-4' }],
@@ -209,6 +214,11 @@ const ICONS: Record<string, Part[]> = {
     ['line', { x1: '12', x2: '12', y1: '19', y2: '22' }],
     ['circle', { cx: '12', cy: '12', r: '7' }],
     ['circle', { cx: '12', cy: '12', r: '3' }],
+  ],
+  'log-out': [
+    ['path', { d: 'm16 17 5-5-5-5' }],
+    ['path', { d: 'M21 12H9' }],
+    ['path', { d: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4' }],
   ],
   'map-pin': [
     [
@@ -328,7 +338,7 @@ export function problemIcon(problemId: string): string {
 }
 
 /** A 24 × 24 line icon in the current text colour. Hidden from screen readers. */
-const FLIPPED = new Set<string>(['chevron-left', 'chevron-right']);
+const FLIPPED = new Set<string>(['chevron-left', 'chevron-right', 'log-out']);
 
 @Component({
   selector: 'app-icon',

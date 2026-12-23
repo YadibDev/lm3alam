@@ -23,6 +23,7 @@ export class MaalemStore {
   readonly me = signal<MaalemMe | null>(null);
   readonly jobs = signal<NearbyJob[] | null>(null);
   readonly applications = signal<Application[] | null>(null);
+  readonly activeApplication = signal<Application | null>(null);
   readonly filter = signal<Filter>(null);
   /** The `before` of the next page, or null on the last page. */
   readonly next = signal<number | null>(null);
@@ -33,6 +34,7 @@ export class MaalemStore {
     this.me.set(null);
     this.jobs.set(null);
     this.applications.set(null);
+    this.activeApplication.set(null);
     this.filter.set(null);
     await this.loadMe();
   }
@@ -49,7 +51,8 @@ export class MaalemStore {
   /** The newest jobs and offers. One after the other: a change during a request needs a new one. */
   refresh(): Promise<void> {
     const load = async () => {
-      await Promise.all([this.loadMe(), this.loadJobs(), this.loadApplications()]);
+      await this.loadMe();
+      await Promise.all([this.loadJobs(), this.loadApplications(), this.loadActiveApplication()]);
     };
     return (this.refreshed = this.refreshed.then(load, load));
   }
@@ -68,6 +71,15 @@ export class MaalemStore {
     if (filter !== this.filter()) return; // an answer for the filter before
     this.applications.set(page.offers);
     this.next.set(page.next);
+  }
+
+  private async loadActiveApplication(): Promise<void> {
+    if (!this.me()?.is_busy) {
+      this.activeApplication.set(null);
+      return;
+    }
+    const page = await this.api.get<ApplicationsPage>('/maalem/offers?limit=1&state=accepted');
+    this.activeApplication.set(page.offers[0] ?? null);
   }
 
   async show(filter: Filter): Promise<void> {

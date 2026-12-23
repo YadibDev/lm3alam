@@ -136,6 +136,47 @@ describe('The maalem side', () => {
     expect(all('.step-title')[0].textContent).toBe('Robinet');
   });
 
+  it('lets the maalem inspect and navigate customer photos', async () => {
+    answers['/maalem/jobs/1'] = {
+      ...job(1, 'Fuite d’eau', offer(1, 'accepted')),
+      media: [
+        { id: 11, kind: 'photo', url: '/api/v1/maalem/jobs/1/media/11' },
+        { id: 12, kind: 'photo', url: '/api/v1/maalem/jobs/1/media/12' },
+      ],
+    };
+
+    await open({ id: '1' });
+
+    expect(text()).toContain('Votre offre est acceptée');
+    const thumbnails = all('.photo-button');
+    expect(thumbnails.length).toBe(2);
+    thumbnails[1].click();
+    view.detectChanges();
+
+    const dialog = all('.photo-viewer')[0] as HTMLDialogElement;
+    expect(dialog.open).toBe(true);
+    expect(all('.viewer-header [aria-live]')[0].textContent).toBe('2 sur 2');
+    button('Photo suivante').click();
+    view.detectChanges();
+    expect(all('.viewer-header [aria-live]')[0].textContent).toBe('1 sur 2');
+    button('Fermer les photos').click();
+    expect(dialog.open).toBe(false);
+  });
+
+  it('the busy action opens the accepted job in the jobs section', async () => {
+    answers['/maalem/me'] = { ...ME, is_busy: true };
+    answers['/maalem/offers?limit=1&state=accepted'] = page({
+      ...offer(8, 'accepted'),
+      job: job(8, 'Robinet'),
+    });
+
+    await open();
+
+    const link = all('.pause a').find((item) => item.textContent?.includes('Voir le travail'));
+    expect(link?.getAttribute('href')).toBe('/maalem/jobs/8');
+    expect(asked).toContain('GET /maalem/offers?limit=1&state=accepted');
+  });
+
   it('the two tabs are links, and show their own list', async () => {
     await open();
     expect(all('.tabs a').map((a) => a.getAttribute('href'))).toEqual([
@@ -157,6 +198,31 @@ describe('The maalem side', () => {
     expect(asked).toContain('GET /maalem/offers?limit=20&state=rejected');
     expect(button('Refusées').getAttribute('aria-pressed')).toBe('true');
     expect(text()).toContain('Aucune candidature dans cette catégorie.');
+  });
+
+  it('keeps done offers separate from all and provides the filter in Arabic', async () => {
+    await open({ tab: 'applications' });
+    expect(all('.filters button').map((item) => item.textContent?.trim())).toEqual([
+      'Toutes',
+      'En attente',
+      'Acceptées',
+      'Refusées',
+      'Terminées',
+    ]);
+
+    button('Terminées').click();
+    await settle();
+    expect(asked).toContain('GET /maalem/offers?limit=20&state=done');
+
+    setLanguage('ar');
+    view.detectChanges();
+    expect(all('.filters button').map((item) => item.textContent?.trim())).toEqual([
+      'الكل',
+      'في الانتظار',
+      'مقبولة',
+      'مرفوضة',
+      'المنتهية',
+    ]);
   });
 
   it('refresh asks once however often it is pressed, then says it is done', async () => {

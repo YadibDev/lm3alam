@@ -43,7 +43,7 @@ AUTH_SESSION_DAYS=7
 
 Generate a unique `AUTH_SESSION_SECRET` with a password manager or a cryptographically secure random generator. Keep Google credentials and the session secret in environment configuration only; Compose passes them to FastAPI and does not include them in the Angular build or browser assets.
 
-The browser signs in at `/login` with Google, or with an email and a password (`/register` makes the account; `POST /api/auth/register` and `/api/auth/login`, scrypt hashes, 10 tries per 15 minutes). The email is not verified and there is no password reset yet: both need a mail service. An email belongs to one account, Google or password. After the first sign-in, `/welcome` asks once for the name, phone and language (saved with `PUT /api/auth/profile`, not verified yet), then `/account` shows them. FastAPI stores Google-linked users and revocable server sessions in PostgreSQL. The `lm3alam_session` cookie is HttpOnly, Secure, and SameSite=Lax. `/api/auth/me` reports the current user, `/api/auth/csrf` provides the token required for logout, and `POST /api/auth/logout` revokes the session.
+The browser signs in at `/login` with Google, or with an email and a password (`/register` makes the account; `POST /api/auth/register` and `/api/auth/login`, scrypt hashes, 10 tries per 15 minutes). The email is not verified and there is no password reset yet: both need a mail service. An email belongs to one account, Google or password. After the first sign-in, `/welcome` asks once for the name, phone and language (saved with `PUT /api/auth/profile`, not verified yet), then `/account` shows the profile, the jobs and the settings (name, phone, language). FastAPI stores Google-linked users and revocable server sessions in PostgreSQL. The `lm3alam_session` cookie is HttpOnly, Secure, and SameSite=Lax. `/api/auth/me` reports the current user, `/api/auth/csrf` provides the token required for logout, and `POST /api/auth/logout` revokes the session.
 
 ## Useful commands
 
@@ -103,7 +103,7 @@ Your browser will warn that the certificate is self-signed. This is expected for
 
 ### Production mode
 
-Production uses `compose.prod.yaml` as an override. It disables the backend source bind mount and Uvicorn auto-reload, uses `nginx/production.conf`, and expects a trusted TLS certificate pair:
+Production uses `compose.prod.yaml` as an override. It runs the backend code from the image (no source bind mount, no Uvicorn auto-reload), applies the Alembic migrations at each start, keeps uploaded photos and voice messages in the `media_data` volume, uses `nginx/production.conf`, and expects a trusted TLS certificate pair:
 
 ```text
 certs/
@@ -134,9 +134,8 @@ Start and stop production mode with:
 
 ```bash
 make up-prod
-docker compose --env-file .env.production -f compose.yaml -f compose.prod.yaml exec backend alembic upgrade head
 make logs-prod
 make down-prod
 ```
 
-The same base Compose file is reused; the override changes only deployment-specific behavior. For production, also use a proper secret manager, backups, pinned image versions, and a deployment-specific security review.
+The same base Compose file is reused; the override changes only deployment-specific behavior. For production, also use a proper secret manager, backups (the `postgres_data` and `media_data` volumes), pinned image versions, and a deployment-specific security review.

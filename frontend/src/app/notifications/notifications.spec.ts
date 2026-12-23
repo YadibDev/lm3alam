@@ -6,7 +6,7 @@ import { of } from 'rxjs';
 import { AuthService, AuthUser } from '../auth/auth.service';
 import { onJobChanged } from '../base/job-changes';
 import { setLanguage } from '../texts/texts';
-import { Bell } from './bell';
+import { Bell, notificationPageSize } from './bell';
 import { Live } from './live';
 import { Notices } from './notices';
 
@@ -77,9 +77,16 @@ describe('Notifications', () => {
     vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
       asked.push(`${init.method} ${url.replace('/api/v1', '')}`);
       const unread = list.filter((n) => !n.is_read).length;
-      return Response.json(
-        url.endsWith('/notifications') ? { notifications: list, unread, next: null } : [],
-      );
+      const request = new URL(url, 'https://localhost');
+      if (request.pathname.endsWith('/notifications')) {
+        const before = Number(request.searchParams.get('before')) || Infinity;
+        const limit = Number(request.searchParams.get('limit')) || 20;
+        const matching = list.filter((item) => item.id < before).sort((a, b) => b.id - a.id);
+        const notifications = matching.slice(0, limit);
+        const next = matching.length > limit ? (notifications.at(-1)?.id ?? null) : null;
+        return Response.json({ notifications, unread, next });
+      }
+      return Response.json([]);
     });
     vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() =>
       hidden ? 'hidden' : 'visible',
@@ -128,6 +135,35 @@ describe('Notifications', () => {
     all('.all')[0].click();
     await settle();
     expect(asked).toContain('POST /notifications/read-all');
+  });
+
+  it('paginates notifications using a viewport-sized page', async () => {
+    expect(notificationPageSize(390, 844)).toBe(6);
+    expect(notificationPageSize(820, 1024)).toBe(8);
+    expect(notificationPageSize(1440, 900)).toBe(10);
+
+    list = Array.from({ length: 14 }, (_, index) => notice(14 - index, 'job_new'));
+    const bell = TestBed.createComponent(Bell);
+    bell.detectChanges();
+    const all = (css: string) =>
+      [...bell.nativeElement.querySelectorAll(css)] as HTMLButtonElement[];
+    all('.tool')[0].click();
+    await settle();
+
+    const limit = notificationPageSize(window.innerWidth, window.innerHeight);
+    expect(asked).toContain(`GET /notifications?limit=${limit}`);
+    expect(all('.notice').length).toBe(limit);
+
+    all('.pagination button')[1].click();
+    await settle();
+    expect(TestBed.inject(Notices).page()).toBe(2);
+    expect(all('.notice').length).toBe(Math.min(limit, 14 - limit));
+    expect(asked).toContain(`GET /notifications?limit=${limit}&before=${15 - limit}`);
+
+    all('.pagination button')[0].click();
+    await settle();
+    expect(TestBed.inject(Notices).page()).toBe(1);
+    expect(all('.notice').length).toBe(limit);
   });
 
   it('a live message reaches the page of this job and the bell', async () => {
