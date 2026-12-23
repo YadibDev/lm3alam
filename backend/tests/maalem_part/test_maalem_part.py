@@ -249,7 +249,7 @@ def test_accepting_gives_the_job_and_the_address_to_the_maalem(client, people):
     assert mine(client, said)["offers"][0]["state"] == "accepted"
     contact = call(client, "GET", f"/maalem/jobs/{job['id']}", said).json()["contact"]
     assert (contact["name"], contact["address_note"]) == ("Fatima", "Rue 12, 2e étage") and contact["phone"]
-    lost = mine(client, hassan)["offers"][0]
+    lost = mine(client, hassan, "?state=rejected")["offers"][0]
     assert (lost["id"], lost["state"], lost["refused"]) == (other, "rejected", False)
     assert call(client, "GET", f"/maalem/jobs/{job['id']}", hassan).json()["contact"] is None
 
@@ -260,7 +260,7 @@ def test_refusing_is_final_for_this_offer_and_keeps_the_job_open(client, people)
     offer = applied(client, said, job["id"])
     assert refuse(client, fatima, offer).status_code == 204
     assert refuse(client, fatima, offer).status_code == 204  # the same press twice
-    [mine_] = mine(client, said)["offers"]
+    [mine_] = mine(client, said, "?state=rejected")["offers"]
     assert (mine_["state"], mine_["refused"]) == ("rejected", True)
     error(accept(client, fatima, offer, 50), "offer_gone")
     error(apply(client, said, job["id"]), "already_applied")
@@ -299,7 +299,7 @@ def test_when_the_chosen_maalem_cancels_the_others_can_answer_again(client, peop
     maalem_cancels(db, job["id"], said)
     assert nearby(client, said) == []
     error(apply(client, said, job["id"]), "already_applied")
-    assert mine(client, said)["offers"][0]["state"] == "cancelled"
+    assert mine(client, said, "?state=done")["offers"][0]["state"] == "cancelled"
     applied(client, hassan, job["id"])
     assert news(client, said) == ["offer_accepted", "job_new"]  # their own cancellation is no news
     assert news(client, fatima) == ["offer_new", "maalem_cancelled", "offer_new", "offer_new"]
