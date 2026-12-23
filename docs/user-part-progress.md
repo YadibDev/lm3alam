@@ -83,7 +83,7 @@ cd backend
   Paris refused, Casablanca to Dakhla named by their town, far maalems not told).
 - **Small unit tests:** `cd frontend && node --test "src/app/{base,texts,user}/**/*.spec.ts"` → 23 tests (order of offers, numbers, places;
   the Arabic texts have exactly the French keys, no French word left, the Arabic plural forms, Moroccan month names).
-- **Browser, Playwright, phone screen 390×844:** `cd frontend && npx playwright test -c e2e/user-part` → 29 tests:
+- **Browser, Playwright, phone screen 390×844:** `cd frontend && npx playwright test -c e2e/user-part` → 32 tests:
   - the whole path: home → Plombier → Fuite d'eau → photo → voice message → 170 DH with the keyboard → login keeps
     the draft → sent → reload keeps price and time → 3 offers without reload → accept Said → final price 250 → accept →
     finish → 250 DH → 5 stars → closed;
