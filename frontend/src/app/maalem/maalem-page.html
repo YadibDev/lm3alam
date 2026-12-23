@@ -1,12 +1,30 @@
-@if (stranger()) {
-  <main class="page stranger">
-    <h1 class="page-title">{{ t.header.becomeMaalem }}</h1>
-    <p class="muted">{{ t.soon.title }}. {{ t.soon.text }}</p>
-    <a routerLink="/login" [queryParams]="{ next: '/maalem' }" class="btn btn-main">{{
-      words().signIn
-    }}</a>
-    <a routerLink="/" class="btn btn-outline full">{{ t.page.home }}</a>
-  </main>
+@if (stranger(); as why) {
+  @switch (why) {
+    @case ('not_maalem') {
+      <app-header />
+      <main><app-become-maalem (done)="start()" /></main>
+    }
+    @case ('maalem_pending') {
+      <main class="page stranger">
+        <h1 class="page-title">{{ words().waitTitle }}</h1>
+        <p class="muted">{{ words().waitText }}</p>
+        <a routerLink="/" class="btn btn-outline full">{{ t.page.home }}</a>
+      </main>
+    }
+    @case ('signed out') {
+      <main class="page stranger">
+        <h1 class="page-title">{{ t.header.becomeMaalem }}</h1>
+        <p class="muted">{{ words().becomeText }}</p>
+        <a routerLink="/register" [queryParams]="{ next: '/maalem' }" class="btn btn-main">{{
+          t.login.register
+        }}</a>
+        <a routerLink="/login" [queryParams]="{ next: '/maalem' }" class="btn btn-outline full">{{
+          words().signIn
+        }}</a>
+        <a routerLink="/" class="link">{{ t.page.home }}</a>
+      </main>
+    }
+  }
 } @else if (store.me(); as me) {
   @if (layout.desktop() || !id()) {
     <app-maalem-header (flip)="flip($event)" />

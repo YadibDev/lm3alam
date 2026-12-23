@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { Header } from '../base/header';
 import { Icon } from '../base/icon';
 import { onJobChanged } from '../base/job-changes';
 import { Layout } from '../base/layout';
@@ -20,6 +21,7 @@ import { Bell } from '../notifications/bell';
 import { Notices } from '../notifications/notices';
 import { texts } from '../texts/texts';
 import { ApplicationCard } from './application-card';
+import { BecomeMaalem } from './become-maalem';
 import { JobCard } from './job-card';
 import { JobPanel } from './job-panel';
 import { MaalemHeader } from './maalem-header';
@@ -36,7 +38,18 @@ const REFRESH_MS = 10_000;
  */
 @Component({
   selector: 'app-maalem-page',
-  imports: [RouterLink, Icon, PageState, MaalemHeader, Bell, JobCard, ApplicationCard, JobPanel],
+  imports: [
+    Header,
+    BecomeMaalem,
+    RouterLink,
+    Icon,
+    PageState,
+    MaalemHeader,
+    Bell,
+    JobCard,
+    ApplicationCard,
+    JobPanel,
+  ],
   templateUrl: './maalem-page.html',
   styleUrls: ['./maalem-page.css', '../notifications/tool.css'],
 })
@@ -53,7 +66,8 @@ export class MaalemPage implements OnInit {
   private readonly notices = inject(Notices);
   private readonly panel = viewChild(JobPanel);
 
-  protected readonly stranger = signal(false); // signed out, or not a maalem
+  /** Why there is no maalem to show. */
+  protected readonly stranger = signal<'signed out' | 'not_maalem' | 'maalem_pending' | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly refreshing = signal(false);
   protected readonly toast = signal<{ text: string; failed: boolean } | null>(null);
@@ -99,16 +113,18 @@ export class MaalemPage implements OnInit {
 
   protected async start(): Promise<void> {
     this.error.set(null);
+    this.stranger.set(null);
     if (!this.session.me()) {
-      this.stranger.set(true);
+      this.stranger.set('signed out');
       return;
     }
     try {
       if (!this.store.me()) await this.store.start();
       await this.store.refresh();
     } catch (problem) {
-      if (codeOf(problem) === 'not_maalem') this.stranger.set(true);
-      else this.error.set(problemText(codeOf(problem)));
+      const code = codeOf(problem);
+      if (code === 'not_maalem' || code === 'maalem_pending') this.stranger.set(code);
+      else this.error.set(problemText(code));
     }
   }
 

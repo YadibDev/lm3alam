@@ -10,7 +10,7 @@ notifications. Backend: `backend/app/maalem_part/`. Website: `frontend/src/app/m
 - One offer per job. Sending again is possible only after withdrawing it, or when the chosen maalem
   cancelled and the job opened again. A refused offer is final.
 - An offer waits (`sent`) until **the customer of the job** accepts or refuses it. Then it cannot change.
-- The name, phone and address of the customer are sent only to the chosen maalem, until the job closes.
+- The name, phone and address of the customer are sent only to the chosen maalem, until the job closes
 - "Disponible" ends at 21:00, Morocco time.
 
 | `offers.status` | "Mes candidatures" |
@@ -53,6 +53,9 @@ For customers and maalems. Everything starts from a new row in `job_events`: cal
 
 ## Login
 
-`current_maalem` stands on `current_user` (`user_part/auth.py`), which reads the session. Nothing makes a
-signed-in user a maalem yet (person 2): the test maalems come from `scripts/seed_dev.py`. To act as one in
+`current_maalem` stands on `current_user` (`user_part/auth.py`), which reads the session. A signed-in user becomes a
+maalem at `/maalem` (`POST /maalem/register` `{trades, lat, lng}`). They see the phone and address of customers who
+choose them, so they wait as `pending` until the team approves them; with `APP_ENV=dev` they are approved at once.
+There is no approval page yet: `UPDATE maalems SET status = 'approved' WHERE user_id = ...`.
+Test maalems come from `scripts/seed_dev.py`. To act as one in
 development: `python scripts/test_session.py Said` in `backend/` prints the `lm3alam_session` cookie.

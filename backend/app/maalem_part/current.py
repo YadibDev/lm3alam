@@ -4,11 +4,12 @@ The login is only here: `current_maalem` stands on `current_user` of the user
 part, which reads the session of the login.
 """
 
+import os
 from dataclasses import dataclass
 from datetime import datetime
 
 from fastapi import Depends
-from sqlalchemy import text
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.auth.profile import photo_url
@@ -17,7 +18,8 @@ from app.models.user import User
 from app.user_part.auth import current_user
 from app.user_part.errors import RuleError
 from app.user_part.geo import LatLng
-from app.user_part.models import MAALEM_BUSY_STATUSES
+from app.user_part.jobs import check_place
+from app.user_part.models import MAALEM_BUSY_STATUSES, Trade
 
 # The day of a maalem ends at this hour, in Morocco.
 DAY_ENDS = "21 hours"
@@ -40,7 +42,7 @@ class Maalem:
 
 
 def get_maalem(db: Session, user: User) -> Maalem:
-    """The approved maalem of this user, else 403."""
+    """The approved maalem of this user, else 403 `not_maalem`, or `maalem_pending` before the approval."""
     row = db.execute(
         text(
             """
@@ -54,7 +56,8 @@ def get_maalem(db: Session, user: User) -> Maalem:
         {"id": user.id, "busy": list(MAALEM_BUSY_STATUSES)},
     ).first()
     if row is None:
-        raise RuleError("not_maalem", 403)
+        waiting = db.scalar(text("SELECT status = 'pending' FROM maalems WHERE user_id = :id"), {"id": user.id})
+        raise RuleError("maalem_pending" if waiting else "not_maalem", 403)
     return Maalem(
         id=user.id,
         first_name=user.first_name,
@@ -69,6 +72,35 @@ def get_maalem(db: Session, user: User) -> Maalem:
 
 def current_maalem(user: User = Depends(current_user), db: Session = Depends(get_db)) -> Maalem:
     return get_maalem(db, user)
+
+
+def register_maalem(db: Session, user: User, trades: set[str], point: LatLng) -> None:
+    """A signed-in user becomes a maalem.
+
+    A chosen maalem sees the phone and address of the customer, so a new one waits until
+    the team approves them. In development there is no team: approved at once.
+    """
+    if not user.profile_complete:  # the customer needs a name and a phone
+        raise RuleError("profile_incomplete")
+    check_place(point)
+    found = db.scalar(select(func.count()).select_from(Trade).where(Trade.id.in_(trades), Trade.is_open))
+    if found != len(trades):
+        raise RuleError("bad_trade", 422)
+    status = "approved" if os.environ.get("APP_ENV", "").lower() == "dev" else "pending"
+    new = db.scalar(
+        text(
+            "INSERT INTO maalems (user_id, status, base_point) VALUES (:id, :status, :point)"
+            " ON CONFLICT (user_id) DO NOTHING RETURNING user_id"
+        ),
+        {"id": user.id, "status": status, "point": point},
+    )
+    if new is None:
+        raise RuleError("already_maalem")
+    db.execute(
+        text("INSERT INTO maalem_trades (maalem_id, trade_id) VALUES (:id, :trade)"),
+        [{"id": user.id, "trade": trade} for trade in sorted(trades)],
+    )
+    db.commit()
 
 
 def set_available(db: Session, maalem_id: int, available: bool) -> None:

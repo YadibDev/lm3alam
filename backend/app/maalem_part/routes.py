@@ -4,7 +4,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -12,10 +12,11 @@ from app.models.user import User
 from app.user_part import media
 from app.user_part.auth import current_user
 from app.user_part.errors import not_found
+from app.user_part.geo import LatLng
 from app.user_part.models import JobMedia
 
 from . import notifications, offers
-from .current import Maalem, current_maalem, get_maalem, set_available
+from .current import Maalem, current_maalem, get_maalem, register_maalem, set_available
 from .views import job_detail_json, jobs_json, maalem_json, notifications_json, offer_json, offers_json
 
 router = APIRouter(prefix="/api/v1", tags=["maalem side"])
@@ -26,6 +27,12 @@ class OfferTerms(BaseModel):
     amount: int
     parts_included: bool = False
     eta_minutes: Literal[10, 15, 30, 45]
+
+
+class NewMaalem(BaseModel):
+    trades: set[str] = Field(min_length=1, max_length=10)
+    lat: float = Field(ge=-90, le=90)
+    lng: float = Field(ge=-180, le=180)
 
 
 class Availability(BaseModel):
@@ -39,9 +46,16 @@ class ReadAll(BaseModel):
 # ---------------------------------------------------------------- the maalem
 
 
+@router.post("/maalem/register", status_code=204)
+def post_register(body: NewMaalem, user: User = Depends(current_user), db: Session = Depends(get_db)) -> None:
+    """ "Devenir maalem". 409 `already_maalem`, `profile_incomplete` or `outside_area`."""
+    register_maalem(db, user, body.trades, LatLng(body.lat, body.lng))
+
+
 @router.get("/maalem/me")
 def get_me(maalem: Maalem = Depends(current_maalem)):
-    """The maalem and whether they receive jobs now. 403 `not_maalem` for a customer."""
+    """The maalem and whether they receive jobs now. 403 `not_maalem` for a customer,
+    `maalem_pending` for a new maalem who waits for the approval."""
     return maalem_json(maalem)
 
 

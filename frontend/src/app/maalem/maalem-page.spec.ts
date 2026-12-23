@@ -249,16 +249,49 @@ describe('The maalem side', () => {
     expect(text()).toContain('Aucun travail près de vous');
   });
 
-  it('a customer and a visitor see how to become a maalem', async () => {
-    answers['/maalem/me'] = 403;
-    await open();
-    expect(all('.stranger').length).toBe(1);
-    view.destroy();
+  it('a visitor signs in or registers first', async () => {
     auth.currentUser.set(null);
-    asked = [];
     await open();
-    expect(all('.stranger a')[0].getAttribute('href')).toBe('/login?next=%2Fmaalem');
+    const links = all('.stranger a').map((a) => a.getAttribute('href'));
+    expect(links).toEqual(['/register?next=%2Fmaalem', '/login?next=%2Fmaalem', '/']);
     expect(asked).toEqual([]);
+  });
+
+  it('a customer becomes a maalem', async () => {
+    const me = answers['/maalem/me'];
+    answers['/maalem/me'] = 403;
+    answers['/trades'] = {
+      trades: [
+        { id: 'plumber', name: 'Plombier', name_ar: 'سبّاك', is_open: true },
+        { id: 'mechanic', name: 'Mécanicien', name_ar: 'ميكانيكي', is_open: false },
+      ],
+    };
+    answers['/places'] = {
+      cities: [{ name: 'Khouribga', name_ar: 'خريبكة', lat: 32.88, lng: -6.9 }],
+      outline: [],
+    };
+    await open();
+    expect(all('.trade').length).toBe(1); // only the open trades
+
+    const submit = all('app-become-maalem [type="submit"]')[0];
+    submit.click();
+    await settle();
+    expect(all('[role="alert"]')[0].textContent).toContain('au moins un métier');
+    all('.trade input')[0].click();
+    submit.click();
+    await settle();
+    expect(all('[role="alert"]')[0].textContent).toContain('votre ville');
+    expect(asked).not.toContain('POST /maalem/register');
+
+    const town = all('#town')[0] as HTMLSelectElement;
+    town.value = 'Khouribga';
+    town.dispatchEvent(new Event('change'));
+    answers['/maalem/me'] = me;
+    submit.click();
+    await settle();
+    expect(sent['/maalem/register']).toEqual({ trades: ['plumber'], lat: 32.88, lng: -6.9 });
+    expect(all('app-become-maalem').length).toBe(0);
+    expect(all('app-job-card').length).toBe(2);
   });
 
   it('is in Arabic on the Arabic site', async () => {

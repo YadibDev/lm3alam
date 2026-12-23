@@ -119,7 +119,7 @@ def test_media_of_another_job_is_refused(client, people):
 def test_a_customer_or_a_pending_maalem_has_no_maalem_side(client, people):
     fatima, _ = people
     error(call(client, "GET", "/maalem/jobs", fatima), "not_maalem", 403)
-    error(call(client, "GET", "/maalem/me", make_maalem("New", status="pending")), "not_maalem", 403)
+    error(call(client, "GET", "/maalem/me", make_maalem("New", status="pending")), "maalem_pending", 403)
     assert client.get("/api/v1/maalem/jobs").status_code == 401
     assert client.get("/api/v1/notifications").status_code == 401
 
@@ -407,3 +407,45 @@ def test_the_migration_goes_down_and_up_again(client, people):
     command.downgrade(config, "auth_0001")
     assert offer_status(offer) == "not_chosen"
     command.upgrade(config, "head")
+
+
+# ---------------------------------------------------------------- becoming a maalem
+
+NEW = {"trades": ["plumber", "electrician"], "lat": 30.4116, "lng": -9.5640}
+
+
+def become(client, user_id, **changes):
+    return client.post("/api/v1/maalem/register", json=NEW | changes, headers=headers(user_id))
+
+
+def test_a_customer_becomes_a_maalem_and_sees_the_jobs(client, monkeypatch):
+    monkeypatch.setenv("APP_ENV", "dev")
+    omar = make_user("Omar", "+212600000901")
+    assert become(client, omar).status_code == 204
+    client.patch("/api/v1/maalem/availability", json={"is_available": True}, headers=headers(omar))
+    job = send_job(client, make_user("Fatima"), trade_id="electrician", problem_type_id="lamp")["id"]
+    assert [j["id"] for j in client.get("/api/v1/maalem/jobs", headers=headers(omar)).json()] == [job]
+    again = become(client, omar, trades=["carpenter"])
+    assert (again.status_code, again.json()) == (409, {"error": "already_maalem"})
+
+
+def test_outside_development_a_new_maalem_waits_for_the_approval(client, monkeypatch):
+    monkeypatch.setenv("APP_ENV", "production")
+    omar = make_user("Omar", "+212600000902")
+    assert become(client, omar).status_code == 204
+    for path in ("me", "jobs", "offers"):
+        answer = client.get(f"/api/v1/maalem/{path}", headers=headers(omar))
+        assert (answer.status_code, answer.json()) == (403, {"error": "maalem_pending"})
+    sql("UPDATE maalems SET status = 'approved' WHERE user_id = :id", id=omar)
+    assert client.get("/api/v1/maalem/me", headers=headers(omar)).status_code == 200
+
+
+def test_who_cannot_become_a_maalem(client):
+    omar = make_user("Omar", "+212600000903")
+    assert client.post("/api/v1/maalem/register", json=NEW).status_code == 401
+    assert become(client, omar, trades=[]).status_code == 422
+    assert become(client, omar, trades=["plumber", "astronaut"]).json() == {"error": "bad_trade"}
+    assert become(client, omar, trades=["mechanic"]).json() == {"error": "bad_trade"}  # not open yet
+    assert become(client, omar, lat=48.85, lng=2.35).json() == {"error": "outside_area"}
+    assert become(client, make_user("Sans numéro")).json() == {"error": "profile_incomplete"}
+    assert client.get("/api/v1/maalem/me", headers=headers(omar)).json() == {"error": "not_maalem"}
