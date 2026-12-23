@@ -155,6 +155,9 @@ export function linkOf(notice: Notice): string | null {
     case 'offer_refused':
     case 'offer_not_chosen':
     case 'job_cancelled':
+    case 'customer_says_arrived':
+    case 'customer_says_finished':
+    case 'job_closed':
       return `/maalem/applications/${id}`;
     default:
       return `/jobs/${id}`;

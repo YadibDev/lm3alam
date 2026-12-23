@@ -50,6 +50,8 @@ export interface MyOffer extends OfferTerms {
 
 export interface NearbyJob {
   id: number;
+  /** open, assigned, arrived, working, finished, closed, cancelled, expired */
+  status: string;
   is_open: boolean;
   problem: { id: string; name: string; name_ar: string };
   description: string;
@@ -65,6 +67,8 @@ export interface NearbyJob {
 
 export interface JobDetail extends NearbyJob {
   media: MediaItem[];
+  /** Only for the chosen maalem, once the customer confirmed it. */
+  amount_paid: number | null;
   /** Only for the chosen maalem. */
   contact: {
     name: string;

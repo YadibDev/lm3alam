@@ -16,6 +16,7 @@ import { Api, ApiError, newKey } from '../../base/api';
 import { minutesSince, minutesUntil, phoneNumber, timeOfDay } from '../../base/format';
 import { Header } from '../../base/header';
 import { Icon } from '../../base/icon';
+import { JobSteps, STEP_OF } from '../../base/job-steps';
 import { Avatar } from '../../base/icons';
 import { Layout } from '../../base/layout';
 import { PlaceMap } from '../../base/place-map';
@@ -23,13 +24,12 @@ import { Job } from '../../base/types';
 import { errorText, nameOf, texts, workers } from '../../texts/texts';
 
 const LATE_MINUTES = 20;
-const STEPS: Record<string, number> = { assigned: 0, arrived: 1, working: 2, finished: 3 };
 
 /** A chosen maalem: on the way (or late), at the house, working. */
 @Component({
   selector: 'app-job-way',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, RouterLink, Header, Icon, Avatar, PlaceMap],
+  imports: [NgTemplateOutlet, RouterLink, Header, Icon, Avatar, PlaceMap, JobSteps],
   templateUrl: './job-way.html',
   styleUrl: './job-way.css',
 })
@@ -70,7 +70,7 @@ export class JobWay {
   protected readonly late = computed(
     () => this.job().status === 'assigned' && (this.job().is_late || this.lateBy() >= LATE_MINUTES),
   );
-  protected readonly step = computed(() => STEPS[this.job().status] ?? 0);
+  protected readonly step = computed(() => STEP_OF[this.job().status] ?? 0);
   protected readonly trade = computed(() => workers(this.job().trade.id, 1));
   protected readonly arrivesAt = computed(() =>
     this.job().arrives_at ? timeOfDay(this.job().arrives_at!) : '',

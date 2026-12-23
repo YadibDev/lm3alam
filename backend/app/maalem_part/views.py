@@ -91,6 +91,8 @@ def job_detail_json(db: Session, maalem: Maalem, job: Job, offer: Offer | None) 
         {"id": m.id, "kind": m.kind, "url": f"/api/v1/maalem/jobs/{job.id}/media/{m.id}"} for m in media
     ]
     result["contact"] = None
+    # The chosen maalem sees what the customer paid once the job is closed.
+    result["amount_paid"] = job.amount_paid if job.maalem_id == maalem.id else None
     if job.maalem_id == maalem.id and job.status in CONTACT_STATUSES:
         customer = get_user(db, job.customer_id)
         result["contact"] = {

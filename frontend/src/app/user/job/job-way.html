@@ -80,23 +80,7 @@
           </div>
         }
 
-        <ol class="steps" [attr.aria-label]="t.job.stepsLabel">
-          @for (label of t.job.steps; track label; let i = $index) {
-            <li
-              class="step"
-              [class.done]="i < step()"
-              [class.now]="i === step()"
-              [attr.aria-current]="i === step() ? 'step' : null"
-            >
-              <span class="dot-row">
-                <span class="line" [class.hide]="i === 0"></span>
-                <span class="dot num">{{ i + 1 }}</span>
-                <span class="line" [class.hide]="i === 3"></span>
-              </span>
-              {{ label }}
-            </li>
-          }
-        </ol>
+        <app-job-steps [step]="step()" />
 
         @if (job.status !== 'working' && deal(); as deal) {
           <div class="info-box deal">

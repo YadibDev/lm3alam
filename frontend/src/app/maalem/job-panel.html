@@ -26,8 +26,15 @@
         <span class="tick"><app-icon name="check" [size]="26" [stroke]="3" /></span>
         {{ view() === 'sent' ? words().sentTitle : words().acceptedTitle }}
       </h2>
-      <p class="muted">{{ view() === 'sent' ? words().sentText : words().acceptedText }}</p>
+      <p class="muted">
+        {{ view() === 'sent' ? words().sentText : (progress() ?? words().acceptedText) }}
+      </p>
     </section>
+    @if (view() === 'accepted' && step() !== null) {
+      <section class="progress">
+        <app-job-steps [step]="step()!" />
+      </section>
+    }
     <section class="price-block mine">
       <div class="ruler-marks"></div>
       <span class="strong">{{
@@ -45,9 +52,11 @@
           <span class="small muted">{{ words().customerOffersPrice(job.customer_price) }}</span>
         }
       </span>
-      <span class="eta strong"
-        ><app-icon name="clock" [size]="22" />{{ words().arriveIn(offer!.eta_minutes) }}</span
-      >
+      @if (view() === 'sent' || job.status === 'assigned') {
+        <span class="eta strong"
+          ><app-icon name="clock" [size]="22" />{{ words().arriveIn(offer!.eta_minutes) }}</span
+        >
+      }
     </section>
     @if (job.contact; as contact) {
       <section class="contact">

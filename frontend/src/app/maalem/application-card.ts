@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { ago } from '../notifications/words';
 import { areaOf, nameOf } from '../texts/texts';
 import { Application } from './types';
-import { words } from './words';
+import { progressText, words } from './words';
 
 /** One offer of "Mes candidatures", with the answer of the customer. */
 @Component({
@@ -27,9 +27,7 @@ import { words } from './words';
         >{{ areaOf(offer.job) }} · {{ words().sentAgo(ago(offer.created_at, now())) }}</span
       >
       <span class="strong">{{ proposal() }}</span>
-      <span class="small muted answer">{{
-        words().answers[offer.refused ? 'refused' : offer.state]
-      }}</span>
+      <span class="small muted answer">{{ answer() }}</span>
     </a>
   `,
   styles: `
@@ -106,5 +104,11 @@ export class ApplicationCard {
   protected readonly proposal = computed(() => {
     const { kind, amount } = this.application();
     return kind === 'visit' ? words().proposalVisit(amount) : words().proposal(amount);
+  });
+  /** The customer's answer; once accepted, where the job is ("Vous êtes chez le client."). */
+  protected readonly answer = computed(() => {
+    const offer = this.application();
+    const progress = offer.state === 'accepted' ? progressText(offer.job.status) : null;
+    return progress ?? words().answers[offer.refused ? 'refused' : offer.state];
   });
 }

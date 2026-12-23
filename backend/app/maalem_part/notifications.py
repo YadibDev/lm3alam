@@ -33,9 +33,17 @@ FOR_CUSTOMER = {
     "expired": "job_expired",
 }
 
+# for the chosen maalem: the customer moved the job on (the maalem side has no buttons for it yet)
+FOR_MAALEM = {
+    "arrived_by_customer": "customer_says_arrived",
+    "finished_by_customer": "customer_says_finished",
+    "closed": "job_closed",
+}
+
 _REFUSED = text("SELECT maalem_id FROM offers WHERE job_id = :job AND status = 'refused'")
 _NOT_CHOSEN = text("SELECT id, maalem_id FROM offers WHERE job_id = :job AND status = 'not_chosen'")
 _CUSTOMER = text("SELECT customer_id FROM jobs WHERE id = :job")
+_MAALEM = text("SELECT maalem_id FROM jobs WHERE id = :job")
 # Everybody who may have this job on the screen.
 _PEOPLE = text(
     """
@@ -77,6 +85,8 @@ def _on_job_event(_mapper, connection, job_event: JobEvent) -> None:
         rows.append(row(connection.scalar(_CUSTOMER, {"job": job}), "maalem_cancelled"))
     if kind in FOR_CUSTOMER:
         rows.append(row(connection.scalar(_CUSTOMER, {"job": job}), FOR_CUSTOMER[kind], data.get("offer_id")))
+    if kind in FOR_MAALEM and (maalem := connection.scalar(_MAALEM, {"job": job})):
+        rows.append(row(maalem, FOR_MAALEM[kind]))
     _write(connection, rows)
     people = set(connection.scalars(_PEOPLE, {"job": job}))
     announce(connection, job, people, {item["user_id"] for item in rows})

@@ -12,6 +12,7 @@ import { RouterLink } from '@angular/router';
 
 import { phoneNumber, rating } from '../base/format';
 import { Icon } from '../base/icon';
+import { JobSteps, STEP_OF } from '../base/job-steps';
 import { PageState } from '../base/page-state';
 import { ago } from '../notifications/words';
 import { areaOf, nameOf, texts } from '../texts/texts';
@@ -20,12 +21,12 @@ import { OfferForm } from './offer-form';
 import { PhotoGallery } from './photo-gallery';
 import { JobDetail } from './types';
 import { VoicePlayer } from './voice-player';
-import { problemText, words } from './words';
+import { problemText, progressText, words } from './words';
 
 /** One job: its details, then the form, the offer that waits, or the answer of the customer. */
 @Component({
   selector: 'app-job-panel',
-  imports: [RouterLink, Icon, PageState, OfferForm, PhotoGallery, VoicePlayer],
+  imports: [RouterLink, Icon, PageState, OfferForm, PhotoGallery, VoicePlayer, JobSteps],
   templateUrl: './job-panel.html',
   styleUrl: './job-panel.css',
 })
@@ -66,6 +67,12 @@ export class JobPanel {
     if (offer?.state === 'accepted') return 'accepted';
     if (job?.is_open && !offer?.refused && offer?.state !== 'cancelled') return 'form';
     return offer ? 'answered' : 'closed';
+  });
+  /** The chosen maalem: the four steps of the customer's page, and a sentence for each. */
+  protected readonly step = computed(() => STEP_OF[this.job()?.status ?? ''] ?? null);
+  protected readonly progress = computed(() => {
+    const job = this.job();
+    return job ? progressText(job.status, job.amount_paid) : null;
   });
   protected readonly map = computed(() => {
     const contact = this.job()?.contact;

@@ -326,3 +326,25 @@ def test_arrived_only_for_the_customer_of_a_chosen_maalem(client):
     job = send_job(client, other)  # no maalem chosen yet
     response = mark(client, other, job["id"], "arrived")
     assert (response.status_code, response.json()) == (409, {"error": "job_gone"})
+
+
+def test_the_chosen_maalem_sees_each_step_and_is_told(client):
+    customer, maalem, job_id, _ = assigned_job(client, "fixed", 180)
+
+    def seen() -> dict:
+        response = client.get(f"/api/v1/maalem/jobs/{job_id}", headers=headers(maalem))
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    def told() -> list[str]:
+        rows = sql("SELECT kind FROM notifications WHERE user_id = :m AND job_id = :j ORDER BY id", m=maalem, j=job_id)
+        return [r["kind"] for r in rows]
+
+    assert (seen()["status"], seen()["amount_paid"]) == ("assigned", None)
+    mark(client, customer, job_id, "arrived")
+    assert seen()["status"] == "arrived"
+    mark(client, customer, job_id, "finished")
+    assert seen()["status"] == "finished"
+    confirm(client, customer, job_id, 200)
+    assert (seen()["status"], seen()["amount_paid"]) == ("closed", 200)
+    assert told()[-3:] == ["customer_says_arrived", "customer_says_finished", "job_closed"]

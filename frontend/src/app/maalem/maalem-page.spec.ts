@@ -136,6 +136,32 @@ describe('The maalem side', () => {
     expect(all('.step-title')[0].textContent).toBe('Robinet');
   });
 
+  it('the chosen maalem sees where the job is, step by step', async () => {
+    const chosen = (status: string, amount_paid: number | null = null) => ({
+      ...job(8, 'Robinet', offer(8, 'accepted')),
+      status,
+      amount_paid,
+    });
+    const now = () => all('.progress .step.now')[0]?.textContent?.trim();
+
+    answers['/maalem/jobs/8'] = chosen('assigned');
+    await open({ id: '8' });
+    expect(text()).toContain('Le client vous attend.');
+    expect(now()).toBe('1 En route');
+    expect(text()).toContain('J’arrive en 15 min');
+
+    answers['/maalem/jobs/8'] = chosen('arrived');
+    await open({ id: '8' });
+    expect(text()).toContain('Vous êtes chez le client.');
+    expect(now()).toBe('2 Sur place');
+    expect(text()).not.toContain('J’arrive en');
+
+    answers['/maalem/jobs/8'] = chosen('closed', 250);
+    await open({ id: '8' });
+    expect(text()).toContain('Travail terminé. Le client a payé 250 DH.');
+    expect(all('.progress .step.done').length).toBe(4);
+  });
+
   it('lets the maalem inspect and navigate customer photos', async () => {
     answers['/maalem/jobs/1'] = {
       ...job(1, 'Fuite d’eau', offer(1, 'accepted')),

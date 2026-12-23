@@ -154,7 +154,7 @@ Prices are whole dirhams (integers). Times are stored in UTC and shown in Morocc
 - `price_changes.status`: pending, accepted, refused
 
 My code moves a job to `assigned`, `closed`, `cancelled` and `expired`. The code of person 2 moves it to `arrived`, `working` and `finished`.
-The user may also say it (23 December 2026): `arrived` (from `assigned`) and `finished` (from `arrived` or `working`, when no final price waits for an answer), with the events `arrived_by_customer` and `finished_by_customer`.
+The user may also say it (23 December 2026): `arrived` (from `assigned`) and `finished` (from `arrived` or `working`, when no final price waits for an answer), with the events `arrived_by_customer` and `finished_by_customer`. The maalem's job page shows the same four steps (`base/job-steps.ts`) with a sentence for each, then the amount paid, and the bell tells the maalem (`customer_says_arrived`, `customer_says_finished`, `job_closed`): changes in person 2's files, agreed on 23 December 2026.
 
 **Protection in the database**
 

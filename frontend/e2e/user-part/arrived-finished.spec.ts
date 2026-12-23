@@ -7,6 +7,7 @@ import {
   sendJob,
   signIn,
   test,
+  testUser,
 } from './helpers';
 
 /**
@@ -94,4 +95,51 @@ test('in Arabic, a visit without final price is finished and rated', async ({ pa
   expect(closed.status).toBe('closed');
   expect(closed.amount_paid).toBe(250);
   expect(closed.my_rating.stars).toBe(5);
+});
+
+/** The maalem's own page follows each step the user marks, without reloading, and the bell says it. */
+test('the maalem sees on his page what the user marks', async ({ page, request }) => {
+  const fatima = testUser('Fatima Zahra');
+  await cancelOpenJobs(request, fatima);
+  const jobId = await sendJob(request, fatima, 180);
+  fake('offers', jobId);
+  const offers = await (
+    await request.get(`/api/v1/jobs/${jobId}/offers`, { headers: fatima.headers })
+  ).json();
+  const youssef = offers.find((o: { maalem: { name: string } }) => o.maalem.name === 'Youssef');
+  const say = async (step: string, data?: object) => {
+    const response = await request.post(`/api/v1/${step}`, { headers: fatima.headers, data });
+    expect(response.ok(), await response.text()).toBe(true);
+  };
+  await say(`offers/${youssef.id}/accept`, { amount: youssef.amount });
+
+  await signIn(page, 'Youssef');
+  await page.goto(`/maalem/applications/${jobId}`);
+  const now = page.locator('.progress .step.now');
+  await expect(page.getByText('Le client vous attend.')).toBeVisible();
+  await expect(now).toContainText('En route');
+  await expect(page.getByText('J’arrive en')).toBeVisible();
+
+  await say(`jobs/${jobId}/arrived`);
+  await expect(page.getByText('Vous êtes chez le client.')).toBeVisible();
+  await expect(now).toContainText('Sur place');
+  await expect(page.getByText('J’arrive en')).toHaveCount(0);
+
+  await say(`jobs/${jobId}/finished`);
+  await expect(page.getByText('Le client confirme le montant payé.')).toBeVisible();
+  await expect(now).toContainText('Terminé');
+
+  await say(`jobs/${jobId}/confirm`, { amount_paid: 180 });
+  await expect(page.getByText('Travail terminé. Le client a payé 180 DH.')).toBeVisible();
+  await expect(page.locator('.progress .step.done')).toHaveCount(4);
+
+  await page.getByRole('link', { name: 'Retour' }).click(); // on a phone the bell is on the list
+  await page.getByRole('button', { name: /^Notifications/ }).click();
+  for (const news of [
+    'Le client dit que vous êtes arrivé',
+    'Le client dit que le travail est terminé',
+    'Le travail est clôturé',
+  ]) {
+    await expect(page.getByText(news).first()).toBeVisible();
+  }
 });

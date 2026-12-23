@@ -72,6 +72,11 @@ const fr = {
   withdrawSure: 'Retirer votre offre\u00a0? Le client ne la verra plus.',
   acceptedTitle: 'Votre offre est acceptée',
   acceptedText: 'Le client vous attend.',
+  nowHere: 'Vous êtes chez le client.',
+  nowWorking: 'Le travail est en cours.',
+  nowFinished: 'Le travail est terminé. Le client confirme le montant payé.',
+  nowClosed: (paid: number | null) =>
+    paid === null ? 'Travail terminé.' : `Travail terminé. Le client a payé ${paid} DH.`,
   call: 'Appeler',
   directions: 'Itinéraire',
   closed: 'Ce travail n’est plus disponible.',
@@ -219,6 +224,10 @@ const ar: typeof fr = {
   withdrawSure: 'هل تريد سحب عرضك؟ لن يراه الزبون بعد الآن.',
   acceptedTitle: 'تم قبول عرضك',
   acceptedText: 'الزبون في انتظارك.',
+  nowHere: 'أنت عند الزبون.',
+  nowWorking: 'العمل جارٍ.',
+  nowFinished: 'انتهى العمل. يؤكّد الزبون المبلغ المدفوع.',
+  nowClosed: (paid) => (paid === null ? 'انتهى العمل.' : `انتهى العمل. دفع الزبون ${paid} درهم.`),
   call: 'اتصال',
   directions: 'الطريق',
   closed: 'هذا العمل لم يعد متاحًا.',
@@ -294,6 +303,23 @@ const WORDS: Record<Language, typeof fr> = { fr, ar };
 export const words = () => WORDS[language()];
 
 export const problemText = (code: string) => words().errors[code] ?? errorText(code);
+
+/** Where a job of the chosen maalem is, after "En route"; null while he is on the way. */
+export function progressText(status: string, paid: number | null = null): string | null {
+  const w = words();
+  switch (status) {
+    case 'arrived':
+      return w.nowHere;
+    case 'working':
+      return w.nowWorking;
+    case 'finished':
+      return w.nowFinished;
+    case 'closed':
+      return w.nowClosed(paid);
+    default:
+      return null;
+  }
+}
 
 const ZONE = 'Africa/Casablanca';
 const dayNumber = (time: number) =>
