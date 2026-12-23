@@ -5,10 +5,11 @@ Only the column names of docs/user-part.md, section 6 are used, so this file
 keeps working when their real tables replace the stand-ins.
 """
 
-from dataclasses import dataclass
-
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+
+from app.auth.profile import photo_url
+from app.models.user import User
 
 from .geo import LatLng, area_name_ar, nearest_area_name
 from .models import MAALEM_BUSY_STATUSES
@@ -27,33 +28,8 @@ _AVAILABLE_MAALEM = f"""
 """
 
 
-@dataclass
-class User:
-    id: int
-    full_name: str
-    phone: str | None
-    photo_key: str | None
-
-    @property
-    def first_name(self) -> str:
-        return (self.full_name or "").split(" ")[0]
-
-
-def photo_url(photo_key: str | None) -> str | None:
-    """STAND-IN until person 1 decides how photos of people are served.
-
-    Test portraits live in frontend/public/people/.
-    """
-    if photo_key and photo_key.startswith("people/"):
-        return f"/{photo_key}"
-    return None
-
-
 def get_user(db: Session, user_id: int) -> User | None:
-    row = db.execute(
-        text("SELECT id, full_name, phone, photo_key FROM users WHERE id = :id"), {"id": user_id}
-    ).first()
-    return User(row.id, row.full_name, row.phone, row.photo_key) if row else None
+    return db.get(User, user_id)
 
 
 def available_counts(db: Session, near: LatLng | None = None) -> dict[str, int]:

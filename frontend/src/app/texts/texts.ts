@@ -56,10 +56,16 @@ function showLanguage(next: Language): void {
 }
 showLanguage(language());
 
-/**
- * STAND-IN: kept in this browser only. When person 1's login is ready, the choice
- * is also saved in `users.language` (docs/stand-ins.md).
- */
+/** false on a new browser: the language of the account is used after the login. */
+export function hasChosenLanguage(): boolean {
+  try {
+    return localStorage.getItem(KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** Kept in this browser, and in `users.language` of a signed-in user (base/session.ts). */
 export function setLanguage(next: Language): void {
   try {
     localStorage.setItem(KEY, next);

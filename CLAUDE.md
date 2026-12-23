@@ -10,7 +10,7 @@ nearby maalems send offers, the user chooses one. Four people build it in parts.
 
 | Person | Part |
 |---|---|
-| 1 | Login, the `users` table, the account page, the maalem profile page (`/maalems/:id`) |
+| 1 | Login (`backend/app/auth/`, `frontend/src/app/{auth,auth-frame,pages}/`), the `users` and `sessions` tables, the account page, the maalem profile page (`/maalems/:id`) |
 | 2 | The maalem side: `maalems`, `maalem_trades`, `offers`, `price_changes`, live updates |
 | 3 | The user side (this part): home, send a job, offers, the job page, `trades`, `problem_types`, `jobs`, `job_media`, `ratings`, `job_events` |
 | 4 | Bouch3ayb, the helper that fills the same job draft as the form |

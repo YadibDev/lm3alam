@@ -124,7 +124,7 @@ test.describe('without the position of the phone', () => {
     await expect(page).toHaveURL(/\/jobs\/\d+$/);
     const job = await (
       await request.get(`/api/v1/jobs/${jobIdFrom(page)}`, {
-        headers: { 'X-Dev-User': String(user.id) },
+        headers: user.headers,
       })
     ).json();
     expect(job.area_name).toBe('Casablanca');

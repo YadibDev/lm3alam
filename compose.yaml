@@ -22,8 +22,13 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?Set GOOGLE_CLIENT_ID in .env}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?Set GOOGLE_CLIENT_SECRET in .env}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:?Set GOOGLE_REDIRECT_URI in .env}
+      AUTH_SESSION_SECRET: ${AUTH_SESSION_SECRET:?Set AUTH_SESSION_SECRET in .env}
+      AUTH_SESSION_DAYS: ${AUTH_SESSION_DAYS:-7}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      # dev: the stand-in login of the user part works (docs/stand-ins.md). Never in production.
+      # dev: the scripts that add test data may run (docs/stand-ins.md). Never in production.
       APP_ENV: ${APP_ENV:-dev}
       MEDIA_DIR: ${MEDIA_DIR:-var/media}
     depends_on:
@@ -33,7 +38,8 @@ services:
       - app_network
     volumes:
       - ./backend:/app
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    # Apply migrations first so a fresh or reset database always has its tables.
+    command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
 
   nginx:
     build:

@@ -6,8 +6,11 @@ from datetime import datetime, timedelta, timezone
 
 from PIL import Image
 from sqlalchemy import text
+from starlette.responses import Response
 
+from app.auth.sessions import create_session
 from app.database import SessionLocal
+from app.models.user import User
 from app.user_part.geo import LatLng
 
 HOME = LatLng(30.4116, -9.5640)  # Hay Mohammadi, Agadir
@@ -64,7 +67,16 @@ def make_maalem(
 
 
 def headers(user_id: int) -> dict:
-    return {"X-Dev-User": str(user_id)}
+    """Signs the user in: the session cookie and its CSRF token (nothing for an unknown user)."""
+    response = Response()
+    with SessionLocal() as db:
+        user = db.get(User, user_id)
+        if user is None:
+            return {}
+        csrf_token = create_session(db, user, response).csrf_token
+        db.commit()
+    cookie = response.headers["set-cookie"].split(";")[0]
+    return {"Cookie": cookie, "X-CSRF-Token": csrf_token}
 
 
 def job_body(**changes) -> dict:

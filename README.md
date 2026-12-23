@@ -1,24 +1,49 @@
 # Website infrastructure starter
 
-## 1. Generate the Angular frontend
+## 1. Frontend
 
-Run from this directory:
+The Angular application is already present in `frontend/`. The Nginx image builds it and serves Angular's application-builder output:
 
 ```bash
-npx @angular/cli new frontend --routing --style=css --skip-git --skip-tests --ssr=false
+cd frontend
+npm ci
+npm run build
 ```
 
-The Nginx image expects Angular's default application-builder output at `frontend/dist/frontend/browser`.
+The generated browser assets are copied from `frontend/dist/frontend/browser` into the Nginx image.
 
 ## 2. Configure and start
 
 ```bash
 cp .env.example .env
-# Edit .env and set a non-placeholder password.
-docker compose up --build -d
+# Set a unique database password and the Google OAuth values described below.
+make up
+make migrate
 ```
 
-Open http://localhost:8080, API health at http://localhost:8080/api/health, and API docs at http://localhost:8080/api/docs.
+Open https://localhost:8443. The local certificate is self-signed. API health and docs are at `/api/health` and `/api/docs`.
+
+## Google sign-in configuration
+
+Create a Google OAuth client for a Web application. Register this exact authorized redirect URI for local development:
+
+```text
+https://localhost:8443/api/auth/google/callback
+```
+
+Set these values in the untracked `.env` file before starting the services:
+
+```env
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+GOOGLE_REDIRECT_URI=https://localhost:8443/api/auth/google/callback
+AUTH_SESSION_SECRET=replace_with_at_least_32_random_bytes
+AUTH_SESSION_DAYS=7
+```
+
+Generate a unique `AUTH_SESSION_SECRET` with a password manager or a cryptographically secure random generator. Keep Google credentials and the session secret in environment configuration only; Compose passes them to FastAPI and does not include them in the Angular build or browser assets.
+
+The browser signs in at `/login`; after the first Google sign-in, `/welcome` asks once for the name, phone and language (saved with `PUT /api/auth/profile`, not verified yet), then `/account` shows them. FastAPI stores Google-linked users and revocable server sessions in PostgreSQL. The `lm3alam_session` cookie is HttpOnly, Secure, and SameSite=Lax. `/api/auth/me` reports the current user, `/api/auth/csrf` provides the token required for logout, and `POST /api/auth/logout` revokes the session.
 
 ## Useful commands
 
@@ -54,7 +79,7 @@ make clean                         # DESTRUCTIVE: delete containers and database
 
 **Requirements:** GNU Make and Docker Compose v2 must be installed on the host. The `test-api` target also requires `curl`.
 
-The `migration` and `migrate` targets become usable after Alembic has been initialized and configured for the project's SQLAlchemy metadata.
+The development backend applies the migrations each time it starts; `make migrate` runs them by hand.
 
 
 ## HTTPS and deployment modes
@@ -96,14 +121,20 @@ DATABASE_URL=postgresql+psycopg://website_user:URL_ENCODED_PASSWORD@db:5432/webs
 HTTP_PORT=80
 HTTPS_PORT=443
 TLS_CERT_DIR=./certs
+GOOGLE_CLIENT_ID=your_production_google_client_id
+GOOGLE_CLIENT_SECRET=your_production_google_client_secret
+GOOGLE_REDIRECT_URI=https://<production-domain>/api/auth/google/callback
+AUTH_SESSION_SECRET=unique_production_secret_of_at_least_32_bytes
+AUTH_SESSION_DAYS=7
 ```
 
-Place a certificate issued for your real domain in `certs/fullchain.pem` and its private key in `certs/privkey.pem`. Do not use the development self-signed certificate. Ensure DNS points to the host and ports 80/443 are reachable.
+Replace `<production-domain>` with the deployed HTTPS hostname, and register the matching `https://<production-domain>/api/auth/google/callback` URI on the production Google OAuth client. Local and production should use their own OAuth client credentials and session secrets. Place a certificate issued for your real domain in `certs/fullchain.pem` and its private key in `certs/privkey.pem`. Do not use the development self-signed certificate. Ensure DNS points to the host and ports 80/443 are reachable.
 
 Start and stop production mode with:
 
 ```bash
 make up-prod
+docker compose --env-file .env.production -f compose.yaml -f compose.prod.yaml exec backend alembic upgrade head
 make logs-prod
 make down-prod
 ```

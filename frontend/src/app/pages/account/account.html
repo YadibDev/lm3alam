@@ -1,0 +1,36 @@
+<div class="page">
+  <app-header />
+  <main class="page-main side">
+    @if (user(); as user) {
+      <h1>{{ t.account.title }}</h1>
+      <section class="card">
+        <div class="who">
+          <app-avatar [url]="user.photo_url" [name]="user.first_name" [size]="64" />
+          <p class="name" dir="auto">{{ user.full_name }}</p>
+        </div>
+        <dl>
+          <div>
+            <dt>{{ t.account.phone }}</dt>
+            <dd dir="ltr">{{ phone() }}</dd>
+          </div>
+          @if (user.email) {
+            <div>
+              <dt>{{ t.account.email }}</dt>
+              <dd dir="auto">{{ user.email }}</dd>
+            </div>
+          }
+          <div>
+            <dt>{{ t.account.language }}</dt>
+            <dd>{{ names[language()] }}</dd>
+          </div>
+        </dl>
+      </section>
+      @if (logoutFailed()) {
+        <p class="error-box" role="alert">{{ t.account.signOutFailed }}</p>
+      }
+      <button class="btn btn-ink-outline" type="button" (click)="logout()">
+        {{ t.account.signOut }}
+      </button>
+    }
+  </main>
+</div>

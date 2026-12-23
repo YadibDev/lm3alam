@@ -1,0 +1,102 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.tape {
+  position: relative;
+  flex-shrink: 0;
+  padding: 12px var(--side) 48px;
+  background: var(--tape);
+}
+
+.logo {
+  display: inline-block;
+  font-size: 37px;
+  line-height: 44px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+
+.tagline {
+  margin-top: 12px;
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.tagline2 {
+  display: none;
+}
+
+main {
+  display: flex;
+  flex: 1;
+  /* room at the end, so Bouch3ayb never covers the main button */
+  padding: 28px var(--side) 136px;
+}
+
+.content {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+@media (min-width: 1024px) {
+  :host {
+    flex-direction: row;
+  }
+
+  .tape {
+    flex: 1 1 0;
+    padding-block: 88px 56px;
+    padding-inline: clamp(108px, 9vw, 128px) 40px;
+    /* the marks of a measuring tape: a short one every step, a long one every fifth */
+    background:
+      repeating-linear-gradient(180deg, var(--ink) 0 6px, transparent 6px 180px) 0 0 / 84px 100%
+        no-repeat,
+      repeating-linear-gradient(180deg, var(--ink) 0 4px, transparent 4px 36px) 0 0 / 44px 100%
+        no-repeat,
+      var(--tape);
+  }
+
+  /* they stay on the outer edge */
+  :host-context([dir='rtl']) .tape {
+    background-position:
+      100% 0,
+      100% 0,
+      0 0;
+  }
+
+  .ruler-marks {
+    display: none;
+  }
+
+  .logo {
+    margin-inline-start: -6px;
+    font-size: clamp(76px, 7.2vw, 104px);
+    line-height: 1.08;
+  }
+
+  .tagline {
+    margin-top: 44px;
+    font-size: 38px;
+    line-height: 49px;
+  }
+
+  .tagline2 {
+    display: block;
+    margin-top: 28px;
+    font-size: 36px;
+    line-height: 58px;
+    font-weight: 600;
+  }
+
+  main {
+    flex: 1.4 1 0;
+    align-items: center;
+    padding: 48px;
+  }
+}

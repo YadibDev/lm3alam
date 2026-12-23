@@ -1,11 +1,22 @@
 import { Routes } from '@angular/router';
 
+import {
+  authGuard,
+  finishProfileGuard,
+  guestGuard,
+  incompleteProfileGuard,
+} from './auth/auth.guard';
 import { SoonPage } from './base/soon-page';
 import { setLanguage } from './texts/texts';
 
-export const routes: Routes = [
+/** The pages for everyone. A user who has not filled the profile form yet is sent to it first. */
+const pages: Routes = [
   // person 3: the normal user. A `title` is a key of texts.titles (base/page-titles.ts).
-  { path: '', loadComponent: () => import('./user/home/home-page').then((m) => m.HomePage), title: 'home' },
+  {
+    path: '',
+    loadComponent: () => import('./user/home/home-page').then((m) => m.HomePage),
+    title: 'home',
+  },
   {
     path: 'new/:trade',
     loadComponent: () => import('./user/new-job/new-job-page').then((m) => m.NewJobPage),
@@ -24,16 +35,20 @@ export const routes: Routes = [
 
   // The page that presents maalem to new visitors
   {
-    path: 'welcome',
+    path: 'about',
     loadComponent: () => import('./landing/landing-page').then((m) => m.LandingPage),
     title: 'maalem',
   },
 
-  // STAND-IN for person 1's login page
-  { path: 'login', loadComponent: () => import('./base/login-page').then((m) => m.LoginPage), title: 'login' },
+  // person 1: the account
+  {
+    path: 'account',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/account/account').then((m) => m.Account),
+    title: 'account',
+  },
 
   // STAND-INS: pages of the others (docs/stand-ins.md)
-  { path: 'account', component: SoonPage, data: { active: 'jobs' }, title: 'account' },
   { path: 'maalems/:id', component: SoonPage, title: 'maalemProfile' },
   { path: 'maalem', component: SoonPage, title: 'maalemSpace' },
   { path: 'maalem/**', component: SoonPage, title: 'maalemSpace' },
@@ -54,4 +69,21 @@ export const routes: Routes = [
     },
   },
   { path: '**', component: SoonPage, data: { notFound: true }, title: 'home' },
+];
+
+export const routes: Routes = [
+  // person 1: the login. A `title` is a key of texts.titles.
+  {
+    path: 'login',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./pages/login/login').then((m) => m.Login),
+    title: 'login',
+  },
+  {
+    path: 'welcome',
+    canActivate: [incompleteProfileGuard],
+    loadComponent: () => import('./pages/welcome/welcome').then((m) => m.Welcome),
+    title: 'welcome',
+  },
+  { path: '', canActivateChild: [finishProfileGuard], children: pages },
 ];

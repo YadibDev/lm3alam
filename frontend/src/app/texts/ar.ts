@@ -500,16 +500,45 @@ export const ar: Texts = {
   },
 
   login: {
-    title: 'تسجيل الدخول',
-    standIn: 'دخول تجريبي: اختر شخصًا.',
-    as: (name) => `المتابعة باسم ${keep(name)}`,
+    title: 'سجّل الدخول',
+    intro: 'حساب واحد لطلب معلّم ومتابعة أعمالك.',
+    google: 'المتابعة بحساب غوغل',
+    firstVisit: 'زيارتك الأولى؟ يُنشأ حسابك تلقائيًا. لا نرى أبدًا كلمة مرورك في غوغل.',
     draft: 'طلبك',
     draftPhotos: (n) => count(n, PHOTOS),
     draftVoice: 'رسالة صوتية',
     noPrice: 'ثمن مفتوح',
     afterLogin: 'سيُرسَل مباشرة بعد تسجيل الدخول.',
+    errors: {
+      email_conflict: 'عنوان غوغل هذا مرتبط بحساب آخر.',
+      identity: 'لم يتمكّن غوغل من التحقّق من حسابك. أعد المحاولة.',
+      oauth: 'لم يكتمل الدخول بحساب غوغل. أعد المحاولة.',
+    },
+  },
+
+  welcome: {
+    step: 'الخطوة الأخيرة',
+    title: 'كيف نتواصل معك؟',
+    intro: 'سيحتاج المعلّم الذي تختاره إلى اسمك ورقم هاتفك.',
+    withGoogle: 'متّصل بحساب غوغل',
+    name: 'الاسم الكامل',
+    nameError: 'اكتب اسمك.',
+    phone: 'رقم الهاتف',
+    phoneError: 'اكتب رقمًا مغربيًا، مثل \u20666\u00a012\u00a034\u00a056\u00a078\u2069.',
+    language: 'لغتك',
+    save: 'حفظ ومتابعة',
+    saving: 'جارٍ الحفظ…',
+    refused: 'تحقّق من اسمك ورقم هاتفك.',
+    failed: 'لم يُحفظ ملفّك. أعد المحاولة.',
+  },
+
+  account: {
+    title: 'حسابي',
+    phone: 'الهاتف',
+    email: 'البريد الإلكتروني',
+    language: 'اللغة',
     signOut: 'تسجيل الخروج',
-    signedInAs: (name) => `متّصل باسم ${keep(name)}`,
+    signOutFailed: 'تعذّر تسجيل الخروج. أعد المحاولة.',
   },
 
   map: {
@@ -527,6 +556,7 @@ export const ar: Texts = {
     offers: 'العروض · maalem',
     job: 'طلبي · maalem',
     login: 'تسجيل الدخول · maalem',
+    welcome: 'ملفّك · maalem',
     account: 'حسابي · maalem',
     maalemProfile: 'معلّم · maalem',
     maalemSpace: 'فضاء المعلّم · maalem',

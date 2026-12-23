@@ -4,7 +4,7 @@ import path from 'node:path';
 import { COMPUTER } from './playwright.config';
 import {
   cancelOpenJobs,
-  DevUser,
+  TestUser,
   expect,
   expectKeyboardReachesAll,
   expectLabelledFields,
@@ -91,12 +91,12 @@ async function check(
 async function walk(
   page: Page,
   request: APIRequestContext,
-  user: DevUser,
+  user: TestUser,
   language: Language,
   device: Device,
 ): Promise<void> {
   const w = WORDS[language];
-  const headers = { 'X-Dev-User': String(user.id) };
+  const headers = user.headers;
   const job = async (id: number) => (await request.get(`/api/v1/jobs/${id}`, { headers })).json();
 
   await cancelOpenJobs(request, user);

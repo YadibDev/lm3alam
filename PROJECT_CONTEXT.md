@@ -1,12 +1,12 @@
 # Project Context: Website Application
 
-> Status: Initial infrastructure stack agreed on 2026-12-22. Application features and domain requirements are not yet defined.
+> Status: Google OIDC sign-in and PostgreSQL-backed server sessions are implemented on the agreed infrastructure stack.
 
 ## 1. Project overview
 
-We are building a website application with a modern Angular frontend, a Python FastAPI backend, and a PostgreSQL relational database.
+We are building a website application with a modern Angular frontend, a Python FastAPI backend, and a PostgreSQL relational database. Users sign in with Google OIDC; FastAPI persists linked users and revocable server sessions.
 
-The immediate goal is a small, understandable Docker Compose setup for local development. Do not add extra services without a real requirement.
+Keep the Docker Compose setup small and understandable. Do not add extra services without a real requirement.
 
 ## 2. Agreed technology stack
 
@@ -42,7 +42,7 @@ The initial Compose setup has three services:
 ```text
 Browser
   |
-  | HTTP :8080 (local development)
+  | HTTPS :8443 (local development)
   v
 Nginx
   |-- /       -> Angular static files
@@ -70,7 +70,11 @@ project/
 │   ├── app/
 │   │   ├── __init__.py
 │   │   ├── main.py
+│   │   ├── auth/
+│   │   ├── models/
 │   │   └── database.py
+│   ├── alembic/
+│   ├── tests/
 │   ├── requirements.txt
 │   └── Dockerfile
 ├── nginx/
@@ -92,6 +96,11 @@ Copy `.env.example` to `.env` and replace the sample password.
 - `POSTGRES_PASSWORD`: local database password.
 - `DATABASE_URL`: SQLAlchemy connection URL.
 - `HTTP_PORT`: host port mapped to Nginx (default `8080`).
+- `HTTPS_PORT`: local TLS host port (default `8443`).
+- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: Google OAuth client credentials, supplied only to FastAPI.
+- `GOOGLE_REDIRECT_URI`: registered OAuth callback URL. Local development uses `https://localhost:8443/api/auth/google/callback`; production uses `https://<production-domain>/api/auth/google/callback`.
+- `AUTH_SESSION_SECRET`: at least 32 random bytes for signing the transient OAuth state cookie.
+- `AUTH_SESSION_DAYS`: server session lifetime in days (default `7`).
 
 Connection URL format:
 
@@ -108,6 +117,8 @@ Never commit `.env` or real secrets.
 - `backend` waits until the database is healthy before starting.
 - Backend source is bind-mounted for local development and Uvicorn runs with `--reload`.
 - Nginx serves the compiled Angular files and proxies `/api/` to `backend:8000`.
+- Google credentials and auth secrets are passed only to the backend container; they are not build arguments or browser configuration.
+- Run Alembic migrations with `make migrate` after the development stack starts.
 - PostgreSQL and FastAPI have no host-published ports in the default configuration.
 
 ## 7. Backend conventions
@@ -118,26 +129,21 @@ Never commit `.env` or real secrets.
 - FastAPI dependencies for request-scoped database sessions.
 - Pydantic models for API request and response validation.
 - Keep credentials in environment variables.
-- Add application models and feature modules only when requirements are known.
+- Google OIDC authorization-code flow with verified email claims.
+- Store only a digest of the opaque `lm3alam_session` cookie; never expose provider tokens to Angular.
+- Protect logout with the session CSRF token from `GET /api/auth/csrf`.
 
-A starter health endpoint is available at `GET /api/health`. It checks the database connection. FastAPI documentation is served at `/api/docs`.
+`GET /api/health` checks the database connection. Auth endpoints are `/api/auth/google/login`, `/api/auth/google/callback`, `/api/auth/me`, `/api/auth/csrf`, `PUT /api/auth/profile`, and `POST /api/auth/logout`. FastAPI documentation is served at `/api/docs`.
 
 ## 8. First-time setup
 
-First generate the Angular application in the repository root:
-
-```bash
-npx @angular/cli new frontend --routing --style=css --skip-git --skip-tests --ssr=false
-```
-
-If the CLI asks interactive setup questions, choose the defaults unless the project owner specifies otherwise.
-
-Then configure and start the containers:
+Configure Google OAuth in the Google Cloud console and register the local callback URI `https://localhost:8443/api/auth/google/callback`. Then configure and start the containers:
 
 ```bash
 cp .env.example .env
-# Edit .env and replace the sample password.
-docker compose up --build -d
+# Set the database password, Google client values, callback URI, and session secret.
+make up
+make migrate
 docker compose ps
 docker compose logs -f
 ```
@@ -168,7 +174,7 @@ Do not add these initially unless a requirement justifies them:
 - Kubernetes
 - Microservices
 - Separate API gateway
-- Authentication provider
+- Managed authentication provider (Google OIDC is integrated directly)
 - Monitoring stack
 - CI/CD pipeline
 - Cloud-specific infrastructure
@@ -182,7 +188,7 @@ Do not add these initially unless a requirement justifies them:
 - Do not expose PostgreSQL or FastAPI publicly by default.
 - Never hardcode or commit secrets.
 - Explain commands that can delete persistent data.
-- Do not assume application features, authentication, roles, or a hosting provider; they have not been specified.
+- The authentication behavior is documented in `docs/superpowers/specs/2026-12-22-google-auth-design.md`; no roles or application permissions are included.
 - Update this document when a stack or infrastructure decision is finalized.
 
 ## 11. Official documentation
@@ -246,12 +252,13 @@ certs/fullchain.pem
 certs/privkey.pem
 ```
 
-Create `.env.production` with production-specific database credentials, `HTTP_PORT=80`, `HTTPS_PORT=443`, and `TLS_CERT_DIR=./certs`. Do not commit this file or private keys.
+Create `.env.production` with production-specific database credentials, `HTTP_PORT=80`, `HTTPS_PORT=443`, and `TLS_CERT_DIR=./certs`. Set `GOOGLE_REDIRECT_URI` to `https://<production-domain>/api/auth/google/callback` and register that exact URI on the production Google OAuth client. Use production-only Google client credentials and a unique `AUTH_SESSION_SECRET` of at least 32 random bytes. Do not commit this file or private keys.
 
 Commands:
 
 ```bash
 make up-prod
+docker compose --env-file .env.production -f compose.yaml -f compose.prod.yaml exec backend alembic upgrade head
 make logs-prod
 make down-prod
 ```

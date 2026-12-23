@@ -1,0 +1,5 @@
+Revision files in this directory define the database schema.
+
+Run `alembic upgrade head` from `/app` in the backend container or from
+the `backend/` directory in the repository. The configuration resolves
+paths relative to this directory's parent.

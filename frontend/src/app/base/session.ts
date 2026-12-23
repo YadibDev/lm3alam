@@ -1,58 +1,55 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 
-import { Api, ApiError } from './api';
+import { AuthService } from '../auth/auth.service';
+import { hasChosenLanguage, language, setLanguage } from '../texts/texts';
+import { Api } from './api';
 import { JobListItem } from './types';
 
-export interface Me {
-  id: number;
-  name: string;
-  first_name: string;
-  photo_url: string | null;
-}
-
-/**
- * Who is signed in, and their newest active job (for "Mes travaux").
- * STAND-IN: person 1 replaces `load`, `signInAs` and `signOut` with the real login.
- */
+/** Who is signed in (from the login), and their newest active job (for "Mes travaux"). */
 @Injectable({ providedIn: 'root' })
 export class Session {
   private readonly api = inject(Api);
+  private readonly auth = inject(AuthService);
+  private readonly jobs = signal<JobListItem[]>([]);
 
-  readonly me = signal<Me | null>(null);
+  readonly me = this.auth.currentUser;
   readonly signedIn = computed(() => this.me() !== null);
   /** Newest active job first. Empty when signed out. */
-  readonly activeJobs = signal<JobListItem[]>([]);
+  readonly activeJobs = computed(() => (this.signedIn() ? this.jobs() : []));
   readonly activeJob = computed(() => this.activeJobs()[0] ?? null);
 
+  constructor() {
+    // The language chosen on this browser is kept in the account too.
+    effect(() => {
+      const chosen = language();
+      const user = this.me();
+      if (!user?.profile_complete || !user.phone || user.language === chosen) return;
+      const profile = { full_name: user.full_name, phone: user.phone, language: chosen };
+      untracked(() => this.auth.saveProfile(profile).subscribe({ error: () => undefined }));
+    });
+  }
+
   async load(): Promise<void> {
-    if (!this.api.devUser()) {
-      this.me.set(null);
-      return;
-    }
     try {
-      this.me.set(await this.api.get<Me>('/dev/me'));
+      const user = await firstValueFrom(this.auth.loadSession());
+      if (user?.profile_complete && !hasChosenLanguage()) setLanguage(user.language);
       await this.refreshJobs();
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 401) this.api.setDevUser(null);
-      this.me.set(null);
+    } catch {
+      // the server does not answer: the pages show their own errors
     }
   }
 
-  async signInAs(userId: number): Promise<void> {
-    this.api.setDevUser(userId);
-    await this.load();
-  }
-
+  /** The server says the session is over. */
   signOut(): void {
-    this.api.setDevUser(null);
-    this.me.set(null);
-    this.activeJobs.set([]);
+    this.auth.forget();
+    this.jobs.set([]);
   }
 
   async refreshJobs(): Promise<void> {
     if (!this.me()) return;
     try {
-      this.activeJobs.set(await this.api.get<JobListItem[]>('/jobs?state=active'));
+      this.jobs.set(await this.api.get<JobListItem[]>('/jobs?state=active'));
     } catch {
       // the header keeps the last list; pages show their own errors
     }

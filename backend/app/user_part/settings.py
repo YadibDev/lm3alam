@@ -28,7 +28,6 @@ def _bool(name: str, default: bool) -> bool:
 
 @dataclass
 class Settings:
-    app_env: str
     media_dir: Path
 
     # Sending a job
@@ -61,7 +60,6 @@ def load_settings() -> Settings:
     if not media_dir.is_absolute():
         media_dir = BACKEND_DIR / media_dir
     return Settings(
-        app_env=os.environ.get("APP_ENV", "").strip().lower(),
         media_dir=media_dir,
         job_open_minutes=_int("MAALEM_JOB_OPEN_MINUTES", 30),
         no_offer_minutes=_int("MAALEM_NO_OFFER_MINUTES", 5),

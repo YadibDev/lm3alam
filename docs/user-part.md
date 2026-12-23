@@ -305,7 +305,7 @@ COMMIT;
 
 Give each stand-in a clear name and list them in `docs/stand-ins.md`, so we can delete them later.
 
-- **Login (person 1).** All my requests use one function, `current_user`. If it does not exist, make one that reads a header `X-Dev-User`. It works only when `APP_ENV=dev`, and the server must refuse to start with it anywhere else.
+- **Login (person 1).** (Done: the real login is in place, see `docs/stand-ins.md`.) All my requests use one function, `current_user`. If it does not exist, make one that reads a header `X-Dev-User`. It works only when `APP_ENV=dev`, and the server must refuse to start with it anywhere else.
 - **Maalems (person 2).** If the tables are missing, create them exactly as in section 6 and tell me. Write a script `server/scripts/fake_maalem.py` that plays the maalem:
   - `offers 12` sends three offers to job 12: Youssef 180 DH fixed with the parts in 10 min, Said 50 DH visit in 15 min, Hassan 150 DH fixed without the parts in 25 min
   - `arrive 12`, `price 12 250`, `start 12`, `finish 12`

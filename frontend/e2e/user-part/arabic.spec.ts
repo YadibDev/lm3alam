@@ -127,7 +127,7 @@ test('a whole job in Arabic on a phone, with no French left', async ({ page, req
   await expectNoFrench(page);
 
   const closed = await (
-    await request.get(`/api/v1/jobs/${id}`, { headers: { 'X-Dev-User': String(fatima.id) } })
+    await request.get(`/api/v1/jobs/${id}`, { headers: fatima.headers })
   ).json();
   expect(closed.status).toBe('closed');
   expect(closed.my_rating.stars).toBe(5);
@@ -138,7 +138,7 @@ test('a reason chosen in Arabic is sent to the server in French', async ({ page,
   const fatima = await signIn(page, 'Fatima Zahra');
   await inArabic(page);
   await cancelOpenJobs(request, fatima);
-  const headers = { 'X-Dev-User': String(fatima.id) };
+  const headers = fatima.headers;
   const id = await sendJob(request, fatima, 150);
   fake('offers', id);
   const offers = (await (await request.get(`/api/v1/jobs/${id}/offers`, { headers })).json()) as {

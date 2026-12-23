@@ -14,7 +14,7 @@ Spec: `docs/user-part.md`. Stand-ins: `docs/stand-ins.md`. Branch: `user-part` (
 | Arabic pages (right to left) | done, texts to check by an Arabic speaker |
 | Bouch3ayb links | hidden for now (asked on 22 December 2026) |
 | All of Morocco, no hay list, big map | done (asked on 22 December 2026) |
-| 6. Join the parts | waiting: replace the stand-ins when persons 1, 2 and 4 are ready |
+| 6. Join the parts | login and account of person 1 joined (23 December 2026); person 2 still to come |
 
 **Next:** step 6, one stand-in at a time (`docs/stand-ins.md`). Before that, the open questions below.
 
@@ -50,7 +50,7 @@ cd backend && .venv/bin/alembic upgrade head && .venv/bin/python scripts/seed_de
 cd frontend && npx ng serve        # http://localhost:4200
 ```
 
-Send a job (Plombier, Fuite d'eau, 170 DH), sign in as Fatima Zahra, then play the maalem
+Send a job (Plombier, Fuite d'eau, 170 DH), sign in with Google, then play the maalem
 (in Arabic: press "العربية" on the home page, or open `http://localhost:4200/ar`)
 (`N` is the job number in the address `/jobs/N`):
 
@@ -76,14 +76,14 @@ cd backend
 
 ## What was tested
 
-- **Server, real PostgreSQL:** `cd backend && .venv/bin/python -m pytest tests/user_part -q` → 79 tests, a test per
+- **Server, real PostgreSQL:** `cd backend && .venv/bin/python -m pytest tests/user_part -q` → 77 tests, a test per
   rule with the bad cases (second open job, wrong price, price changed, offer gone, two accepts at the same time,
   limits of photos/voice/price changes, cancel rules, late and send again, maalem cancels, expiry, confirm, rating window,
   same press twice, the Arabic names in jobs, lists and offers, the place in Morocco: Las Palmas, Tindouf, Tarifa and
   Paris refused, Casablanca to Dakhla named by their town, far maalems not told).
 - **Small unit tests:** `cd frontend && node --test "src/app/{base,texts,user}/**/*.spec.ts"` → 23 tests (order of offers, numbers, places;
   the Arabic texts have exactly the French keys, no French word left, the Arabic plural forms, Moroccan month names).
-- **Browser, Playwright, phone screen 390×844:** `cd frontend && npx playwright test -c e2e/user-part` → 25 tests:
+- **Browser, Playwright, phone screen 390×844:** `cd frontend && npx playwright test -c e2e/user-part` → 29 tests:
   - the whole path: home → Plombier → Fuite d'eau → photo → voice message → 170 DH with the keyboard → login keeps
     the draft → sent → reload keeps price and time → 3 offers without reload → accept Said → final price 250 → accept →
     finish → 250 DH → 5 stars → closed;

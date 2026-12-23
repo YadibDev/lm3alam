@@ -8,7 +8,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, File, Form, Header, Response, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import select, text
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -18,7 +18,7 @@ from .auth import current_user
 from .errors import RuleError
 from .geo import LatLng, places_json
 from .models import ACTIVE_STATUSES, PAST_STATUSES, Job
-from .others import User, available_counts, photo_url
+from .others import User, available_counts
 from .settings import settings
 from .views import job_json, job_list_json, offers_json, trades_json
 
@@ -185,25 +185,3 @@ def post_cancel(job_id: int, body: Cancel, user: User = Depends(current_user), d
 def post_rating(job_id: int, body: NewRating, user: User = Depends(current_user), db: Session = Depends(get_db)):
     rating = deal.rate_job(db, user, job_id, body.stars, body.comment)
     return {"stars": rating.stars, "comment": rating.comment}
-
-
-# ------------------------------------------------ STAND-IN for the login of person 1
-
-
-@router.get("/dev/users", tags=["stand-in"])
-def dev_users(db: Session = Depends(get_db)):
-    """Test customers for the stand-in login page. Only with APP_ENV=dev."""
-    if settings.app_env != "dev":
-        raise RuleError("not_found", 404)
-    rows = db.execute(
-        text(
-            "SELECT u.id, u.full_name, u.photo_key FROM users u"
-            " WHERE NOT EXISTS (SELECT 1 FROM maalems m WHERE m.user_id = u.id) ORDER BY u.id LIMIT 20"
-        )
-    )
-    return [{"id": r.id, "name": r.full_name, "photo_url": photo_url(r.photo_key)} for r in rows]
-
-
-@router.get("/dev/me", tags=["stand-in"])
-def dev_me(user: User = Depends(current_user)):
-    return {"id": user.id, "name": user.full_name, "first_name": user.first_name, "photo_url": photo_url(user.photo_key)}

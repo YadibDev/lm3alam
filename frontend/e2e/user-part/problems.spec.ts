@@ -1,10 +1,19 @@
 import type { APIRequestContext } from '@playwright/test';
 
-import { cancelOpenJobs, DevUser, expect, fake, jobIdFrom, sendJob, signIn, test } from './helpers';
+import {
+  cancelOpenJobs,
+  TestUser,
+  expect,
+  fake,
+  jobIdFrom,
+  sendJob,
+  signIn,
+  test,
+} from './helpers';
 
 /** The problem table of docs/user-part.md (section 5), each line on a phone screen. */
 
-let user: DevUser;
+let user: TestUser;
 
 test.beforeEach(async ({ page, request }) => {
   user = await signIn(page, 'Nadia Amrani');
@@ -12,7 +21,7 @@ test.beforeEach(async ({ page, request }) => {
 });
 
 async function acceptOffer(request: APIRequestContext, jobId: number, name: string): Promise<void> {
-  const headers = { 'X-Dev-User': String(user.id) };
+  const headers = user.headers;
   const offers = (await (
     await request.get(`/api/v1/jobs/${jobId}/offers`, { headers })
   ).json()) as {
@@ -66,7 +75,7 @@ test('no offer after 5 minutes: "sous le prix habituel" only when it is true', a
         (
           await (
             await request.get(`/api/v1/jobs/${fair}`, {
-              headers: { 'X-Dev-User': String(user.id) },
+              headers: user.headers,
             })
           ).json()
         ).customer_price,

@@ -1,4 +1,4 @@
-import { expect, Page, test as base, APIRequestContext } from '@playwright/test';
+import { APIRequestContext, BrowserContext, expect, Page, test as base } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { deflateSync } from 'node:zlib';
@@ -14,25 +14,46 @@ export const test = base.extend({
 });
 export { expect };
 
-export interface DevUser {
+export interface TestUser {
   id: number;
   name: string;
+  /** The session cookie, for a browser. */
+  cookie: string;
+  /** The same session, for requests sent straight to the server. */
+  headers: { Cookie: string; 'X-CSRF-Token': string };
 }
 
-/** STAND-IN login: chooses a test person before the page loads. */
-export async function signIn(page: Page, name = 'Fatima Zahra'): Promise<DevUser> {
-  const user = await devUser(page.request, name);
-  await page.addInitScript((id) => localStorage.setItem('maalem.devUser', String(id)), user.id);
+const users = new Map<string, TestUser>();
+
+/** A test person with a real session, without Google. `--new`: a first login, no profile yet. */
+export function testUser(name: string): TestUser {
+  const known = users.get(name);
+  if (known) return known;
+  const out = execFileSync('bash', [path.join(__dirname, 'session.sh'), name], {
+    encoding: 'utf8',
+  });
+  const { csrf, ...person } = JSON.parse(out);
+  const headers = { Cookie: `lm3alam_session=${person.cookie}`, 'X-CSRF-Token': csrf };
+  const user: TestUser = { ...person, headers };
+  if (name !== '--new') users.set(name, user);
   return user;
 }
 
-export async function devUser(request: APIRequestContext, name: string): Promise<DevUser> {
-  const response = await request.get('/api/v1/dev/users');
-  expect(response.ok()).toBeTruthy();
-  const users = (await response.json()) as DevUser[];
-  const user = users.find((one) => one.name === name);
-  if (!user) throw new Error(`no stand-in user ${name}`);
+/** Signs a person in before the page loads, in French unless the test chose Arabic. */
+export async function signIn(page: Page, name = 'Fatima Zahra'): Promise<TestUser> {
+  const user = testUser(name);
+  await giveSession(page.context(), user);
+  // the account remembers the language of the test before
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('maalem.lang')) localStorage.setItem('maalem.lang', 'fr');
+  });
   return user;
+}
+
+export async function giveSession(context: BrowserContext, user: TestUser): Promise<void> {
+  await context.addCookies([
+    { name: 'lm3alam_session', value: user.cookie, url: 'http://127.0.0.1:4300', httpOnly: true },
+  ]);
 }
 
 /** The pages in Arabic from the first load (the choice is kept in the browser, like the switch does). */
@@ -83,11 +104,11 @@ export async function expectNoFrench(page: Page): Promise<void> {
 /** A job sent straight to the server (faster than the pages when the test is about something else). */
 export async function sendJob(
   request: APIRequestContext,
-  user: DevUser,
+  user: TestUser,
   price: number | null = 150,
 ): Promise<number> {
   const response = await request.post('/api/v1/jobs', {
-    headers: { 'X-Dev-User': String(user.id) },
+    headers: user.headers,
     data: {
       trade_id: 'plumber',
       problem_type_id: 'leak',
@@ -104,8 +125,8 @@ export async function sendJob(
 }
 
 /** Ends the open jobs of a user, so a test can send a new one (rule: one open job at a time). */
-export async function cancelOpenJobs(request: APIRequestContext, user: DevUser): Promise<void> {
-  const headers = { 'X-Dev-User': String(user.id) };
+export async function cancelOpenJobs(request: APIRequestContext, user: TestUser): Promise<void> {
+  const headers = user.headers;
   const response = await request.get('/api/v1/jobs?state=active', { headers });
   for (const job of (await response.json()) as { id: number; status: string }[]) {
     if (job.status === 'open' || job.status === 'assigned') {

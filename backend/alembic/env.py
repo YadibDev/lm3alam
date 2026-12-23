@@ -16,6 +16,7 @@ if config.config_file_name is not None and config.attributes.get("configure_logg
 
 # Import the models so `alembic revision --autogenerate` can see them.
 from app.database import Base  # noqa: E402
+import app.models  # noqa: E402,F401
 import app.user_part.models  # noqa: E402,F401
 
 target_metadata = Base.metadata

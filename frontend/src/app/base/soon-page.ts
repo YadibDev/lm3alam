@@ -5,7 +5,7 @@ import { texts } from '../texts/texts';
 import { Header } from './header';
 
 /**
- * STAND-IN for the pages of the others (account, maalem profile, maalem side)
+ * STAND-IN for the pages of the others (maalem profile, maalem side)
  * and for unknown addresses.
  */
 @Component({

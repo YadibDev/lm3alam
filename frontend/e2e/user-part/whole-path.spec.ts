@@ -3,9 +3,11 @@ import type { Browser, Page } from '@playwright/test';
 import { PHONE } from './playwright.config';
 import {
   cancelOpenJobs,
-  devUser,
+  TestUser,
+  testUser,
   expect,
   fake,
+  giveSession,
   jobIdFrom,
   png,
   sendJob,
@@ -19,7 +21,7 @@ import {
  * reloading, accept Said, accept his final price, confirm the amount and give 5 stars.
  */
 test('the whole path on a phone', async ({ page, request }) => {
-  const fatima = await devUser(request, 'Fatima Zahra');
+  const fatima = testUser('Fatima Zahra');
   await cancelOpenJobs(request, fatima);
 
   // Home → Plombier (signed out: the draft waits for the login)
@@ -32,13 +34,11 @@ test('the whole path on a phone', async ({ page, request }) => {
 
   // Step 1: the problem, a photo, a voice message
   await page.getByRole('button', { name: /Fuite d.eau/ }).click();
-  await page
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: 'fuite.png',
-      mimeType: 'image/png',
-      buffer: png(80, 60, [70, 110, 200]),
-    });
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'fuite.png',
+    mimeType: 'image/png',
+    buffer: png(80, 60, [70, 110, 200]),
+  });
   await expect(page.getByRole('button', { name: 'Retirer la photo 1' })).toBeVisible();
   await page.getByRole('button', { name: 'Enregistrer un message vocal' }).click();
   await page.waitForTimeout(1500);
@@ -58,7 +58,14 @@ test('the whole path on a phone', async ({ page, request }) => {
   // The login page keeps the draft and sends it right after
   await expect(page).toHaveURL(/\/login\?next=/);
   await expect(page.getByText(/Plombier · Fuite d.eau · 170 DH/)).toBeVisible();
-  await page.getByRole('button', { name: 'Continuer comme Fatima Zahra' }).click();
+  const next = new URL(page.url()).searchParams.get('next')!;
+  const google = page.getByRole('link', { name: 'Continuer avec Google' });
+  const link = new URL((await google.getAttribute('href'))!, page.url());
+  expect(link.pathname).toBe('/api/auth/google/login');
+  expect(link.searchParams.get('next')).toBe(next);
+  // Google cannot be used here: the session is set, then the page the server would send back to
+  await signIn(page);
+  await page.goto(next);
   await expect(page).toHaveURL(/\/jobs\/\d+$/);
   const jobId = jobIdFrom(page);
   await expect(page.getByRole('heading', { name: 'Votre demande est envoyée' })).toBeVisible();
@@ -72,7 +79,7 @@ test('the whole path on a phone', async ({ page, request }) => {
   await expect(page.locator('.price-block').first()).toContainText('170');
   await expect(page.getByText(/^(30|29) min$/).first()).toBeVisible();
   const sent = await (
-    await request.get(`/api/v1/jobs/${jobId}`, { headers: { 'X-Dev-User': String(fatima.id) } })
+    await request.get(`/api/v1/jobs/${jobId}`, { headers: fatima.headers })
   ).json();
   expect(sent.customer_price).toBe(170);
   expect(sent.media.map((m: { kind: string }) => m.kind).sort()).toEqual(['photo', 'voice']);
@@ -115,7 +122,7 @@ test('the whole path on a phone', async ({ page, request }) => {
   await expect(page.getByText('Merci pour votre note.')).toBeVisible();
 
   const closed = await (
-    await request.get(`/api/v1/jobs/${jobId}`, { headers: { 'X-Dev-User': String(fatima.id) } })
+    await request.get(`/api/v1/jobs/${jobId}`, { headers: fatima.headers })
   ).json();
   expect(closed.status).toBe('closed');
   expect(closed.amount_paid).toBe(250);
@@ -130,7 +137,7 @@ test('two users accept the same maalem: one winner', async ({
   baseURL,
 }) => {
   const fatima = await signIn(page, 'Fatima Zahra');
-  const omar = await devUser(request, 'Omar Benali');
+  const omar = testUser('Omar Benali');
   await cancelOpenJobs(request, fatima);
   await cancelOpenJobs(request, omar);
   const jobA = await sendJob(request, fatima);
@@ -138,7 +145,7 @@ test('two users accept the same maalem: one winner', async ({
   fake('offers', jobA);
   fake('offers', jobB);
 
-  const other = await phonePage(browser, baseURL!, omar.id);
+  const other = await phonePage(browser, baseURL!, omar);
   await page.goto(`/jobs/${jobA}/offers`);
   await other.goto(`/jobs/${jobB}/offers`);
   const acceptA = page
@@ -165,7 +172,7 @@ test('two users accept the same maalem: one winner', async ({
   await other.context().close();
 });
 
-async function phonePage(browser: Browser, baseURL: string, userId: number): Promise<Page> {
+async function phonePage(browser: Browser, baseURL: string, user: TestUser): Promise<Page> {
   const context = await browser.newContext({
     baseURL,
     viewport: PHONE,
@@ -177,6 +184,6 @@ async function phonePage(browser: Browser, baseURL: string, userId: number): Pro
   await context.route(/tile\.openstreetmap\.org/, (route) =>
     route.fulfill({ status: 200, contentType: 'image/png', body: png(1, 1, [218, 226, 236]) }),
   );
-  await context.addInitScript((id) => localStorage.setItem('maalem.devUser', String(id)), userId);
+  await giveSession(context, user);
   return context.newPage();
 }

@@ -77,7 +77,13 @@ export class TradeIcon {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (url()) {
-      <img [src]="url()" [alt]="alt()" [width]="size()" [height]="size()" />
+      <img
+        [src]="url()"
+        [alt]="alt()"
+        [width]="size()"
+        [height]="size()"
+        referrerpolicy="no-referrer"
+      />
     } @else {
       <span [attr.aria-label]="alt() || null" [attr.role]="alt() ? 'img' : null">{{
         letter()

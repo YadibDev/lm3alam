@@ -387,16 +387,47 @@ export const fr = {
   },
 
   login: {
-    title: 'Se connecter',
-    standIn: 'Connexion de test\u00a0: choisissez une personne.',
-    as: (name: string) => `Continuer comme ${name}`,
+    title: 'Connectez-vous',
+    intro: 'Un seul compte pour demander un maalem et suivre vos travaux.',
+    google: 'Continuer avec Google',
+    firstVisit:
+      'Première visite\u00a0? Votre compte est créé automatiquement. Nous ne voyons jamais votre mot de passe Google.',
     draft: 'Votre demande',
     draftPhotos: (n: number) => `${n} ${plural(n, 'photo', 'photos')}`,
     draftVoice: 'message vocal',
     noPrice: 'prix libre',
     afterLogin: 'Elle part juste après la connexion.',
+    errors: {
+      email_conflict: 'Cette adresse Google est déjà liée à un autre compte.',
+      identity: 'Google n’a pas pu vérifier votre compte. Réessayez.',
+      oauth: 'La connexion avec Google n’a pas abouti. Réessayez.',
+    },
+  },
+
+  welcome: {
+    step: 'Dernière étape',
+    title: 'Comment vous joindre\u00a0?',
+    intro: 'Le maalem que vous choisissez aura besoin de votre nom et de votre numéro.',
+    withGoogle: 'Connecté avec Google',
+    name: 'Nom complet',
+    nameError: 'Écrivez votre nom.',
+    phone: 'Numéro de téléphone',
+    phoneError:
+      'Écrivez un numéro marocain, par exemple \u20666\u00a012\u00a034\u00a056\u00a078\u2069.',
+    language: 'Votre langue',
+    save: 'Enregistrer et continuer',
+    saving: 'Enregistrement…',
+    refused: 'Vérifiez votre nom et votre numéro.',
+    failed: 'Votre profil n’a pas été enregistré. Réessayez.',
+  },
+
+  account: {
+    title: 'Mon compte',
+    phone: 'Téléphone',
+    email: 'E-mail',
+    language: 'Langue',
     signOut: 'Se déconnecter',
-    signedInAs: (name: string) => `Connecté comme ${name}`,
+    signOutFailed: 'La déconnexion a échoué. Réessayez.',
   },
 
   map: {
@@ -415,6 +446,7 @@ export const fr = {
     offers: 'Offres · maalem',
     job: 'Ma demande · maalem',
     login: 'Se connecter · maalem',
+    welcome: 'Votre profil · maalem',
     account: 'Mon compte · maalem',
     maalemProfile: 'Maalem · maalem',
     maalemSpace: 'Espace maalem · maalem',

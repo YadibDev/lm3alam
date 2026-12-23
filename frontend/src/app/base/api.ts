@@ -1,4 +1,8 @@
-import { Injectable, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { inject, Injectable, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+
+import { AuthService } from '../auth/auth.service';
 
 /** An error answer of the server: `code` is its `error` word (see texts/fr.ts, errors). */
 export class ApiError extends Error {
@@ -10,11 +14,6 @@ export class ApiError extends Error {
   }
 }
 
-// STAND-IN for the login of person 1: the chosen test user is sent in this header.
-// It works only when the server runs with APP_ENV=dev. See docs/stand-ins.md.
-const DEV_USER_KEY = 'maalem.devUser';
-const DEV_USER_HEADER = 'X-Dev-User';
-
 interface Options {
   idempotencyKey?: string;
   form?: FormData;
@@ -24,6 +23,7 @@ interface Options {
 export class Api {
   /** false after a request could not reach the server, true again after one works. */
   readonly online = signal(true);
+  private readonly auth = inject(AuthService);
   private readonly mediaUrls = new Map<string, Promise<string>>();
 
   constructor() {
@@ -31,16 +31,6 @@ export class Api {
       window.addEventListener('offline', () => this.online.set(false));
       window.addEventListener('online', () => this.online.set(true));
     }
-  }
-
-  devUser(): string | null {
-    return localStorage.getItem(DEV_USER_KEY);
-  }
-
-  setDevUser(id: number | null): void {
-    if (id === null) localStorage.removeItem(DEV_USER_KEY);
-    else localStorage.setItem(DEV_USER_KEY, String(id));
-    this.mediaUrls.clear();
   }
 
   get<T>(path: string): Promise<T> {
@@ -66,7 +56,7 @@ export class Api {
   mediaUrl(url: string): Promise<string> {
     let found = this.mediaUrls.get(url);
     if (!found) {
-      found = fetch(url, { headers: this.headers() }).then(async (response) => {
+      found = fetch(url).then(async (response) => {
         if (!response.ok) throw new ApiError(response.status, 'not_found');
         return URL.createObjectURL(await response.blob());
       });
@@ -76,11 +66,16 @@ export class Api {
     return found;
   }
 
-  private headers(): Record<string, string> {
-    const headers: Record<string, string> = { Accept: 'application/json' };
-    const user = this.devUser();
-    if (user) headers[DEV_USER_HEADER] = user;
-    return headers;
+  /** Every change of a signed-in user carries the CSRF token of the session. */
+  private async csrfToken(): Promise<string> {
+    try {
+      return await firstValueFrom(this.auth.getCsrfToken());
+    } catch (error) {
+      const status = error instanceof HttpErrorResponse ? error.status : 0;
+      if (status === 401) throw new ApiError(401, 'not_signed_in');
+      if (status === 0 || status >= 502) this.online.set(false);
+      throw new ApiError(status, status === 0 || status >= 502 ? 'network' : 'generic');
+    }
   }
 
   private async request<T>(
@@ -89,7 +84,10 @@ export class Api {
     body?: unknown,
     options: Options = {},
   ): Promise<T> {
-    const headers = this.headers();
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    if (method !== 'GET' && this.auth.currentUser()) {
+      headers['X-CSRF-Token'] = await this.csrfToken();
+    }
     if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey;
     let payload: BodyInit | undefined;
     if (options.form) {
@@ -125,6 +123,7 @@ export class Api {
       } catch {
         // not JSON: keep the general code
       }
+      if (code === 'bad_csrf_token') this.auth.forgetCsrfToken();
       throw new ApiError(response.status, code);
     }
     if (response.status === 204) return undefined as T;

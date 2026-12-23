@@ -3,24 +3,25 @@
 Things that are fake until the other parts are ready. Each one is marked `STAND-IN` in the code
 (`grep -rn STAND-IN backend frontend/src frontend/e2e`). Delete or replace them in step 6.
 
-## Login — person 1
+## Login — person 1: done
 
-| Where | What it does now | To do when the real login is ready |
-|---|---|---|
-| `backend/app/user_part/auth.py` | `current_user` reads the header `X-Dev-User` (a user id). `LOGIN_IS_STANDIN = True`: the server **refuses to start** unless `APP_ENV=dev`. | Make `current_user` read the real session, set `LOGIN_IS_STANDIN = False`. |
-| `backend/app/user_part/routes.py` (end) | `GET /api/v1/dev/users` and `GET /api/v1/dev/me` (404 unless `APP_ENV=dev`). | Delete. |
-| `frontend/src/app/base/login-page.ts`, route `/login` | Lists the test customers; "Continuer comme Fatima Zahra". Goes back to `next` and shows the job draft summary. | Replace with person 1's page; keep `next` and the draft summary (`JobDrafts` in `base/jobDraft.ts`). |
-| `frontend/src/app/base/api.ts`, `base/session.ts` | The chosen test user is kept in `localStorage` (`maalem.devUser`) and sent as `X-Dev-User`. | `Session.load`, `signInAs`, `signOut` call the real login. |
-| `frontend/public/people/`, `photo_url()` in `backend/app/user_part/others.py` | Test portraits served by the website. | Person 1 decides how photos of people are served. |
-| `setLanguage()` in `frontend/src/app/texts/texts.ts` | The chosen language (French or Arabic) is kept only in the browser (`localStorage`, `maalem.lang`). | Also save it in `users.language` and use it after the login. |
+The real login (Google, `backend/app/auth/`, `frontend/src/app/auth/`) replaced the test login. `current_user` in
+`backend/app/user_part/auth.py` reads its session, and changes need the header `X-CSRF-Token`.
+Still a stand-in: `frontend/public/people/` holds the portraits of the test people (`photo_url()` in
+`backend/app/auth/profile.py`); a user who signed in with Google has the Google photo.
+
+To act as a test person without Google (development only): `python scripts/test_session.py "Fatima Zahra"` in
+`backend/` prints the session cookie. The browser tests use it.
 
 ## Tables of the others — persons 1 and 2
 
 `backend/alembic/versions/standin_0001_users_maalems.py` (`users`, `maalems`) and
 `standin_0002_offers.py` (`maalem_trades`, `offers`, `price_changes`) create the tables exactly as in
-section 6 of `docs/user-part.md`. The chain is `standin_0001 → user_part_0001 → standin_0002 → user_part_0002`
-(`user_part_0002` writes the Arabic names of the problems). When persons 1 and 2 have their migrations, remove the
-two stand-ins, point `user_part_0001` at person 1's last migration and `user_part_0002` at person 2's.
+section 6 of `docs/user-part.md`. The chain is
+`standin_0001 → user_part_0001 → standin_0002 → user_part_0002 → auth_0001`
+(`user_part_0002` writes the Arabic names of the problems; `auth_0001` completes `users` for the login and adds
+`sessions`). There is one `users` table. The migrations already ran on the team's databases, so do not remove or
+reorder them: person 2 adds a new migration after the last one.
 
 ## The maalem side — person 2
 
@@ -42,7 +43,6 @@ Only for development and the tests; never in production.
 
 | Route | Owner |
 |---|---|
-| `/account` | person 1 |
 | `/maalems/:id` (maalem profile, opened from an offer on a phone) | person 1 |
 | `/maalem`, `/maalem/**` ("Passer en mode maalem", "Devenir maalem") | person 2 |
 

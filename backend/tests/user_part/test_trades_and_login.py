@@ -1,12 +1,8 @@
-"""GET /trades and the dev login stand-in."""
+"""GET /trades, and the login every other request needs."""
 
-import pytest
-
-from app.user_part import auth
 from app.user_part.geo import LatLng, area_name_ar
-from app.user_part.settings import settings
 
-from .helpers import HOME, headers, make_maalem, make_offer, make_user, send_job, set_status
+from .helpers import HOME, headers, job_body, make_maalem, make_offer, make_user, send_job, set_status
 
 
 def trade(payload: dict, trade_id: str) -> dict:
@@ -78,35 +74,18 @@ def test_available_count_near_a_place_uses_the_dispatch_radius(client):
 
 
 def test_requests_without_login_get_401(client):
-    assert client.get("/api/v1/jobs").status_code == 401
-    assert client.get("/api/v1/jobs", headers={"X-Dev-User": "abc"}).status_code == 401
-    response = client.get("/api/v1/jobs", headers=headers(9999))
-    assert response.status_code == 401
-    assert response.json() == {"error": "not_signed_in"}
+    for wrong in ({}, {"Cookie": "lm3alam_session=unknown"}, {"X-Dev-User": str(make_user())}):
+        response = client.get("/api/v1/jobs", headers=wrong)
+        assert response.status_code == 401
+        assert response.json() == {"error": "not_signed_in"}
 
 
-def test_dev_users_lists_customers_only(client):
-    fatima = make_user("Fatima Zahra")
-    make_maalem("Said")
-    users = client.get("/api/v1/dev/users").json()
-    assert [u["id"] for u in users] == [fatima]
-    me = client.get("/api/v1/dev/me", headers=headers(fatima)).json()
-    assert me["first_name"] == "Fatima"
-
-
-def test_server_refuses_to_start_with_dev_login_outside_dev(monkeypatch):
-    monkeypatch.setattr(settings, "app_env", "production")
-    with pytest.raises(RuntimeError):
-        auth.check_login_standin()
-    monkeypatch.setattr(settings, "app_env", "")
-    with pytest.raises(RuntimeError):
-        auth.check_login_standin()
-
-
-def test_dev_header_is_refused_outside_dev_even_if_started(client, monkeypatch):
-    fatima = make_user()
-    monkeypatch.setattr(settings, "app_env", "production")
-    assert client.get("/api/v1/jobs", headers=headers(fatima)).status_code == 401
+def test_a_change_needs_the_csrf_token(client):
+    only_cookie = {"Cookie": headers(make_user())["Cookie"]}
+    assert client.get("/api/v1/jobs", headers=only_cookie).status_code == 200
+    response = client.post("/api/v1/jobs", json=job_body(), headers=only_cookie)
+    assert response.status_code == 403
+    assert response.json() == {"error": "bad_csrf_token"}
 
 
 def test_arabic_names_are_in_standard_arabic(client):
