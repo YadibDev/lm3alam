@@ -1,4 +1,5 @@
-"""Accepting an offer, answering a final price, confirming the end, rating.
+"""Accepting an offer, answering a final price, saying the maalem arrived and finished,
+confirming the end, rating.
 
 Rules of docs/user-part.md, section 8: 9, 10, 11, 12, 13, 16, 17 and 18.
 """
@@ -13,7 +14,7 @@ from .errors import RuleError, not_found
 from .events import add_event, last_event
 from .jobs import expire_due_jobs, job_for_customer, lock, utcnow
 from .models import Job, Rating
-from .others import User, get_offer, get_price_change
+from .others import User, get_offer, get_price_change, pending_price
 from .settings import settings
 
 ONE_ACCEPTANCE_AT_A_TIME = 1  # key of the advisory lock of rule 10
@@ -170,6 +171,35 @@ def answer_price(db: Session, user: User, price_change_id: int, seen_amount: int
         add_event(
             db, job.id, user.id, "price_refused", price_change_id=change.id, amount=change.amount, kept=job.agreed_price
         )
+    db.commit()
+    return job
+
+
+def mark_arrived(db: Session, user: User, job_id: int) -> Job:
+    """The user says the maalem is at the house (the maalem side may say it too)."""
+    job = lock(db, job_for_customer(db, user.id, job_id))
+    if job.status in ("arrived", "working", "finished", "closed"):
+        return job  # already there, or the same press twice (rule 18)
+    if job.status != "assigned":
+        raise RuleError("job_gone")
+    job.status = "arrived"
+    add_event(db, job.id, user.id, "arrived_by_customer", maalem_id=job.maalem_id)
+    db.commit()
+    return job
+
+
+def mark_finished(db: Session, user: User, job_id: int) -> Job:
+    """The user says the work is over; then they confirm the amount paid and rate (rules 16, 17)."""
+    job = lock(db, job_for_customer(db, user.id, job_id))
+    if job.status in ("finished", "closed"):
+        return job  # the same press twice (rule 18)
+    if job.status not in ("arrived", "working"):
+        raise RuleError("job_gone")
+    if pending_price(db, job.id) is not None:
+        raise RuleError("price_waiting")  # the final price of the maalem needs an answer first
+    job.status = "finished"
+    job.finished_at = utcnow()
+    add_event(db, job.id, user.id, "finished_by_customer", maalem_id=job.maalem_id)
     db.commit()
     return job
 

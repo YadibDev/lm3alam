@@ -43,6 +43,7 @@ export class JobWay {
   protected readonly layout = inject(Layout);
   private readonly api = inject(Api);
   private readonly problemSheet = viewChild.required<ElementRef<HTMLDialogElement>>('problemSheet');
+  private readonly finishSheet = viewChild.required<ElementRef<HTMLDialogElement>>('finishSheet');
 
   protected readonly name = computed(() => this.job().maalem?.name ?? '');
   protected readonly phone = computed(() => this.job().maalem?.phone ?? null);
@@ -103,6 +104,37 @@ export class JobWay {
   protected cancelFromSheet(): void {
     this.problemSheet().nativeElement.close();
     this.cancel.emit();
+  }
+
+  /** "Saïd est arrivé": the job is at step 2, "Sur place". */
+  protected async arrived(): Promise<void> {
+    await this.move('arrived');
+  }
+
+  protected openFinish(): void {
+    this.error.set(null);
+    this.finishSheet().nativeElement.showModal();
+  }
+
+  /** "Oui, c'est terminé": the finish page comes next (amount paid, stars). */
+  protected async finished(): Promise<void> {
+    if (await this.move('finished')) this.finishSheet().nativeElement.close();
+  }
+
+  /** The maalem side cannot say it yet, so the user says it (POST /jobs/:id/arrived, /finished). */
+  private async move(step: 'arrived' | 'finished'): Promise<boolean> {
+    if (this.busy()) return false;
+    this.busy.set(true);
+    this.error.set(null);
+    try {
+      this.changed.emit(await this.api.post<Job>(`/jobs/${this.job().id}/${step}`));
+      return true;
+    } catch (problem) {
+      this.error.set(errorText(problem instanceof ApiError ? problem.code : 'generic'));
+      return false;
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   /** Problem table: the maalem is 20 minutes late → the same job goes out again (rule 15). */

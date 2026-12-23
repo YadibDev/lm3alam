@@ -171,6 +171,16 @@ def post_refuse_price(
     return job_json(db, deal.answer_price(db, user, price_change_id, body.amount, accept=False), user.id)
 
 
+@router.post("/jobs/{job_id}/arrived")
+def post_arrived(job_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    return job_json(db, deal.mark_arrived(db, user, job_id), user.id)
+
+
+@router.post("/jobs/{job_id}/finished")
+def post_finished(job_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    return job_json(db, deal.mark_finished(db, user, job_id), user.id)
+
+
 @router.post("/jobs/{job_id}/confirm")
 def post_confirm(job_id: int, body: Confirm, user: User = Depends(current_user), db: Session = Depends(get_db)):
     return job_json(db, deal.confirm_job(db, user, job_id, body.amount_paid), user.id)

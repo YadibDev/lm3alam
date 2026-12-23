@@ -41,6 +41,9 @@ Spec: `docs/user-part.md`. Stand-ins: `docs/stand-ins.md`. Branch: `user-part` (
 - **First page** (23 December 2026): `/` shows the page of person 4 that presents maalem (`landing/`, copied
   from their branch) to visitors; someone signed in goes straight to the home page, now at `/home`
   (`base/visitor-guard.ts`). The "Accueil" and back links of the user pages lead to `/home`.
+- **The user moves the job on** (23 December 2026): the maalem side has no buttons for it yet, so after accepting an
+  offer the user presses "Youssef est arrivé", then "Le travail est terminé" (a question first), then gives the
+  amount paid and the stars on the finish page (`POST /jobs/:id/arrived`, `/finished`).
 - **Tests**: see below.
 
 ## How to try it

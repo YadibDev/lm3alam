@@ -26,6 +26,7 @@
         <p class="late-text">{{ t.job.lateText(arrivesAt(), trade()) }}</p>
         <div class="stack">
           <ng-container *ngTemplateOutlet="callButton" />
+          <ng-container *ngTemplateOutlet="moveButton" />
           <button
             type="button"
             class="btn btn-ink-outline big"
@@ -103,6 +104,10 @@
             <p>{{ deal.text }}</p>
           </div>
         }
+        <ng-container *ngTemplateOutlet="moveButton" />
+        @if (error()) {
+          <p class="error-box" role="alert">{{ error() }}</p>
+        }
       }
 
       <div class="grow"></div>
@@ -125,6 +130,19 @@
   </div>
 </div>
 
+<!-- The maalem side cannot say it yet: the user says he arrived, then that the work is over. -->
+<ng-template #moveButton>
+  @if (job.status === 'assigned') {
+    <button type="button" class="btn btn-ink big" [disabled]="busy()" (click)="arrived()">
+      <app-icon name="circle-check" [size]="24" />{{ t.job.markArrived(name()) }}
+    </button>
+  } @else {
+    <button type="button" class="btn btn-ink big" [disabled]="busy()" (click)="openFinish()">
+      <app-icon name="circle-check" [size]="24" />{{ t.job.markFinished }}
+    </button>
+  }
+</ng-template>
+
 <ng-template #callButton>
   @if (phone(); as phone) {
     <a class="btn btn-main call" [href]="'tel:' + phone"
@@ -132,6 +150,22 @@
     >
   }
 </ng-template>
+
+<dialog #finishSheet class="sheet" aria-labelledby="finish-title">
+  <h2 id="finish-title">{{ t.job.finishSure(name()) }}</h2>
+  <p class="muted">{{ t.job.finishSureText }}</p>
+  @if (error()) {
+    <p class="error-box" role="alert">{{ error() }}</p>
+  }
+  <div class="sheet-actions">
+    <button type="button" class="btn btn-main" [disabled]="busy()" (click)="finished()">
+      {{ t.job.finishYes }}
+    </button>
+    <button type="button" class="btn btn-ink-outline" (click)="finishSheet.close()">
+      {{ t.job.finishNo }}
+    </button>
+  </div>
+</dialog>
 
 <dialog #problemSheet class="sheet" aria-labelledby="problem-title">
   <h2 id="problem-title">{{ t.problem.title }}</h2>
@@ -143,8 +177,7 @@
         </button>
       } @else {
         <p class="info-box">
-          <span class="strong block">{{ t.problem.late }}</span
-          >{{ t.problem.lateNotYet(20) }}
+          <span class="strong block">{{ t.problem.late }}</span>{{ t.problem.lateNotYet(20) }}
         </p>
       }
     }
