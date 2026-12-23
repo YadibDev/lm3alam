@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.responses import RedirectResponse
 
-from app import user_part
+from app import live, maalem_part, user_part
 from app.auth.dependencies import require_csrf
 from app.auth.google import (
     GoogleIdentityError,
@@ -18,6 +18,7 @@ from app.auth.google import (
     create_google_oauth,
     validate_google_callback,
 )
+from app.auth.password import Credentials, NewCredentials, forget_tries, limit_tries, register, sign_in
 from app.auth.profile import ProfileUpdate, serialize_user
 from app.auth.sessions import (
     create_session,
@@ -34,7 +35,7 @@ from app.database import get_db
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Each part can add its own start/stop work here.
-    async with user_part.lifespan(app):
+    async with user_part.lifespan(app), live.lifespan():
         yield
 
 
@@ -60,6 +61,8 @@ app.add_middleware(
 app.include_router(bouch3ayb_router)
 
 user_part.install(app)  # person 3: /api/v1 requests of the normal user
+maalem_part.install(app)  # person 2: /api/v1/maalem and /api/v1/notifications
+app.include_router(live.router)  # /api/v1/live: tells the open pages what changed
 
 
 @app.get("/api/health", tags=["health"])
@@ -109,6 +112,36 @@ async def google_callback(
         return back_to_login("identity")
     finally:
         request.session.clear()
+
+
+@app.post("/api/auth/register", tags=["auth"], status_code=201)
+def register_with_password(
+    credentials: NewCredentials,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+):
+    """A new account, signed in. The profile form asks for the name and phone next."""
+    limit_tries(request, credentials.email)
+    user = register(db, credentials)
+    create_session(db, user, response, auth_settings.session_days)
+    db.commit()
+    return serialize_user(user)
+
+
+@app.post("/api/auth/login", tags=["auth"])
+def login_with_password(
+    credentials: Credentials,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+):
+    limit_tries(request, credentials.email)
+    user = sign_in(db, credentials)
+    forget_tries(request, credentials.email)
+    create_session(db, user, response, auth_settings.session_days)
+    db.commit()
+    return serialize_user(user)
 
 
 @app.get("/api/auth/me", tags=["auth"])

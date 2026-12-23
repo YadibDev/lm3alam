@@ -31,7 +31,7 @@ export function watchJob(jobId: Signal<number>): JobWatch {
   const error = signal<string | null>(null);
   const now = signal(Date.now());
   let offset = 0;
-  let busy = false;
+  let last = Promise.resolve();
 
   const set = (fresh: Job) => {
     offset = clockOffset(fresh.server_time);
@@ -44,9 +44,7 @@ export function watchJob(jobId: Signal<number>): JobWatch {
       void session.refreshJobs();
   };
 
-  const reload = async () => {
-    if (busy) return;
-    busy = true;
+  const load = async () => {
     const id = jobId();
     try {
       const fresh = await api.get<Job>(`/jobs/${id}`);
@@ -56,10 +54,10 @@ export function watchJob(jobId: Signal<number>): JobWatch {
       const code = problem instanceof ApiError ? problem.code : 'generic';
       if (code !== 'network' || !job())
         error.set(errorText(code === 'not_found' ? 'not_found' : code) || texts.page.error);
-    } finally {
-      busy = false;
     }
   };
+  /** One after the other, so an older answer never replaces a newer one. */
+  const reload = () => (last = last.then(load));
 
   effect((onCleanup) => {
     const id = jobId();
@@ -67,7 +65,7 @@ export function watchJob(jobId: Signal<number>): JobWatch {
     error.set(null);
     void reload();
     // A closed, cancelled or expired job does not change any more: no need to ask again.
-    onCleanup(onJobChanged(id, () => FINAL.has(job()?.status ?? '') || void reload()));
+    onCleanup(onJobChanged(id, () => FINAL.has(job()?.status ?? '') || reload()));
   });
 
   const tick = setInterval(() => now.set(Date.now() + offset), 5000);

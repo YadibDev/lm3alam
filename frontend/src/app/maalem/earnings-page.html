@@ -1,0 +1,80 @@
+@if (earnings(); as earnings) {
+  <div class="top">
+    <app-maalem-header [earnings]="true">
+      <h1>{{ words().week }}</h1>
+      <p class="num big-price week">
+        {{ amount(earnings.week) }} <span class="dh">{{ t.price.dh }}</span>
+      </p>
+    </app-maalem-header>
+    <dl>
+      <div>
+        <dt>{{ words().ratedBy(earnings.ratings_count) }}</dt>
+        <dd class="num">{{ rating(earnings.rating) || '–' }}</dd>
+      </div>
+      <div>
+        <dt>{{ words().cancelled(earnings.cancellations) }}</dt>
+        <dd class="num">{{ earnings.cancellations }}</dd>
+      </div>
+    </dl>
+  </div>
+  <main>
+    <h2>{{ words().yourJobs }}</h2>
+    @if (earnings.jobs.length) {
+      <div class="card">
+        <div class="row columns small muted" aria-hidden="true">
+          @for (column of words().columns; track column) {
+            <span>{{ column }}</span>
+          }
+        </div>
+        <ul>
+          @for (job of earnings.jobs; track job.id) {
+            <li class="row">
+              <span class="job strong">
+                <app-trade-icon [trade]="job.trade_id" [size]="38" />
+                {{ job.visit_only ? words().visitOnly : nameOf(job.problem) }}
+              </span>
+              <span class="who">
+                <span class="day"
+                  >{{ dayLabel(job.closed_at) }}<span class="comma">{{ t.comma }}</span></span
+                >
+                <span class="customer">{{ job.customer }}</span>
+              </span>
+              <span class="stars">
+                @if (job.stars) {
+                  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"
+                    />
+                  </svg>
+                  <span aria-hidden="true">{{ job.stars }}</span>
+                  <span class="visually-hidden">{{ t.offers.stars(job.stars) }}</span>
+                }
+              </span>
+              <span class="num paid"
+                >{{ amount(job.amount) }} <span class="dh">{{ t.price.dh }}</span></span
+              >
+            </li>
+          }
+        </ul>
+      </div>
+      @if (earnings.next) {
+        <button
+          type="button"
+          class="btn btn-ink-outline"
+          [disabled]="loadingMore()"
+          (click)="more()"
+        >
+          {{ words().more }}
+        </button>
+      }
+      @if (error()) {
+        <p class="error-box" role="alert">{{ error() }}</p>
+      }
+    } @else {
+      <p class="slot">{{ words().noEarnings }}</p>
+    }
+  </main>
+} @else {
+  <app-maalem-header [earnings]="true" />
+  <app-page-state [error]="error()" (retry)="start()" />
+}

@@ -49,16 +49,16 @@ shell-db: ## Open PostgreSQL interactive terminal (psql)
 
 TEST_RUN := $(COMPOSE) run --rm --no-deps backend sh -c
 
-test: ## Run all backend tests
+test: ## Run all backend tests (the user part needs TEST_DATABASE_URL, else it is skipped)
 	@$(TEST_RUN) "pip install -q --root-user-action=ignore -r requirements-dev.txt && pytest -p no:cacheprovider"
 
 test-level: ## Run one test level (usage: make test-level level=easy|medium|hard)
 	@test -n "$(level)" || (echo 'Usage: make test-level level=easy'; exit 1)
 	@$(TEST_RUN) "pip install -q --root-user-action=ignore -r requirements-dev.txt && pytest -p no:cacheprovider -m $(level)"
 
-test-front: ## Run all Angular tests (first run installs the packages)
+test-front: ## Run the Angular tests (first run installs the packages)
 	@docker run --rm -u $$(id -u):$$(id -g) -e HOME=/tmp -e CI=1 -v "$(CURDIR)/frontend":/app -w /app node:22-alpine \
-		sh -c "[ -d node_modules/vitest ] || npm ci --no-audit --no-fund; npx ng test --no-watch --no-progress"
+		sh -c "[ -d node_modules/vitest ] && [ -d node_modules/leaflet ] || npm ci --no-audit --no-fund; npx ng test --no-watch --no-progress"
 
 exam: ## Score Bouch3ayb on 30 questions it was not tuned on
 	@$(TEST_RUN) "python evals/chat_exam.py"

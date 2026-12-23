@@ -18,6 +18,7 @@ if config.config_file_name is not None and config.attributes.get("configure_logg
 from app.database import Base  # noqa: E402
 import app.models  # noqa: E402,F401
 import app.user_part.models  # noqa: E402,F401
+import app.maalem_part.models  # noqa: E402,F401
 
 target_metadata = Base.metadata
 

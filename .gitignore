@@ -25,12 +25,6 @@ dist/
 coverage/
 npm-debug.log*
 
-# User part: photos and voice messages saved in development, browser test output
-backend/var/
-frontend/test-results/
-frontend/playwright-report/
-frontend/e2e/user-part/screens/
-
 # Editors, OS and local tools
 /.vscode/
 .idea/
@@ -43,3 +37,9 @@ Thumbs.db
 # Local drafts and backups
 /bouch3ayb-design.html
 *-backup.tar.gz
+
+# User part: photos and voice messages saved in development, browser test output
+backend/var/
+frontend/test-results/
+frontend/playwright-report/
+frontend/e2e/user-part/screens/

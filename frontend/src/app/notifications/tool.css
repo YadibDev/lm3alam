@@ -1,0 +1,17 @@
+/* The square white buttons next to the title: refresh and notifications. */
+.tool {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+}
+.tool:hover {
+  border-color: var(--ink);
+}
+.tool:disabled {
+  color: var(--muted);
+}

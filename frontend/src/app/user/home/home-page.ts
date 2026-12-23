@@ -25,12 +25,13 @@ import {
   texts,
 } from '../../texts/texts';
 import { Icon } from '../../base/icon';
+import { Bell } from '../../notifications/bell';
 
 /** Route `/home`: choose a trade. */
 @Component({
   selector: 'app-home-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, RouterLink, TradeIcon, Avatar, PageState, Icon],
+  imports: [NgTemplateOutlet, RouterLink, TradeIcon, Avatar, PageState, Icon, Bell],
   templateUrl: './home-page.html',
   styleUrl: './home-page.css',
 })

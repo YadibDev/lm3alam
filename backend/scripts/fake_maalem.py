@@ -36,6 +36,7 @@ except ImportError:
 
 from sqlalchemy import text  # noqa: E402
 
+import app.maalem_part.notifications  # noqa: E402,F401  (so these actions notify too)
 from app.database import SessionLocal  # noqa: E402
 from app.user_part.events import add_event  # noqa: E402
 from app.user_part.jobs import maalem_cancels  # noqa: E402

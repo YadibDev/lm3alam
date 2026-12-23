@@ -43,7 +43,7 @@ AUTH_SESSION_DAYS=7
 
 Generate a unique `AUTH_SESSION_SECRET` with a password manager or a cryptographically secure random generator. Keep Google credentials and the session secret in environment configuration only; Compose passes them to FastAPI and does not include them in the Angular build or browser assets.
 
-The browser signs in at `/login`; after the first Google sign-in, `/welcome` asks once for the name, phone and language (saved with `PUT /api/auth/profile`, not verified yet), then `/account` shows them. FastAPI stores Google-linked users and revocable server sessions in PostgreSQL. The `lm3alam_session` cookie is HttpOnly, Secure, and SameSite=Lax. `/api/auth/me` reports the current user, `/api/auth/csrf` provides the token required for logout, and `POST /api/auth/logout` revokes the session.
+The browser signs in at `/login` with Google, or with an email and a password (`/register` makes the account; `POST /api/auth/register` and `/api/auth/login`, scrypt hashes, 10 tries per 15 minutes). The email is not verified and there is no password reset yet: both need a mail service. An email belongs to one account, Google or password. After the first sign-in, `/welcome` asks once for the name, phone and language (saved with `PUT /api/auth/profile`, not verified yet), then `/account` shows them. FastAPI stores Google-linked users and revocable server sessions in PostgreSQL. The `lm3alam_session` cookie is HttpOnly, Secure, and SameSite=Lax. `/api/auth/me` reports the current user, `/api/auth/csrf` provides the token required for logout, and `POST /api/auth/logout` revokes the session.
 
 ## Useful commands
 

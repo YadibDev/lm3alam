@@ -74,7 +74,7 @@ def find_or_create_google_user(
         email_owner = db.scalar(
             select(User.id).where(
                 User.email == email,
-                User.google_subject != subject,
+                User.google_subject.is_distinct_from(subject),  # empty for an account with a password
             )
         )
         if email_owner is not None:

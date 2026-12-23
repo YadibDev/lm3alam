@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { setLanguage } from '../texts/texts';
 import { Bouch3ayb } from './bouch3ayb';
 import { Model3d } from './model3d';
 
@@ -16,6 +17,7 @@ describe('Bouch3ayb on the page', () => {
 
   beforeEach(async () => {
     localStorage.clear();
+    setLanguage('fr');
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
@@ -95,7 +97,30 @@ describe('Bouch3ayb on the page', () => {
   it('hard: the arrow keys move the icon and the place is remembered', async () => {
     find('.b3')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
     await page.whenStable();
-    expect(JSON.parse(localStorage.getItem('bouch3ayb-position')!).x).toBeLessThan(1);
+    expect(JSON.parse(localStorage.getItem('bouch3ayb-place')!).x).toBeLessThan(1);
+  });
+
+  describe('the language of the site', () => {
+    const left = () => parseFloat(find('.b3')!.style.left);
+
+    it('easy: French on the right, Arabic on the left, and it follows a change at once', async () => {
+      expect(left()).toBeGreaterThan(innerWidth / 2);
+      setLanguage('ar');
+      await page.whenStable();
+      expect(left()).toBe(16);
+      await click('.b3');
+      expect(find('[role=dialog]')!.textContent).toContain('أنا بوشعيب');
+      expect(find('[role=dialog]')!.textContent).not.toContain('Salam');
+    });
+
+    it('medium: tells the API that the site is in Arabic', async () => {
+      setLanguage('ar');
+      await page.whenStable();
+      await click('.b3');
+      await click('.trades button');
+      const call = TestBed.inject(HttpTestingController).expectOne('/api/chat');
+      expect(call.request.body).toMatchObject({ question: 'عندي تسرب ديال الما', site: 'ar' });
+    });
   });
 
   describe('the tape', () => {

@@ -1,0 +1,144 @@
+@let job = this.job();
+<header class="bar">
+  <a class="back" [routerLink]="back()" [attr.aria-label]="words().back">
+    <app-icon name="chevron-left" [size]="28" />
+  </a>
+  @if (job) {
+    <span class="step-title grow">{{ nameOf(job.problem) }}</span>
+    @if (job.distance_km !== null) {
+      <span class="km"
+        ><span class="num">{{ oneDecimal(job.distance_km) }}</span>
+        <span class="num unit">{{ words().km }}</span></span
+      >
+    }
+  }
+  <div class="ruler-marks down"></div>
+</header>
+
+@if (job) {
+  @let offer = job.my_offer;
+  @if (view() === 'sent' || view() === 'accepted') {
+    <section class="result">
+      <h2>
+        <span class="tick"><app-icon name="check" [size]="26" [stroke]="3" /></span>
+        {{ view() === 'sent' ? words().sentTitle : words().acceptedTitle }}
+      </h2>
+      <p class="muted">{{ view() === 'sent' ? words().sentText : words().acceptedText }}</p>
+    </section>
+    <section class="price-block mine">
+      <div class="ruler-marks"></div>
+      <span class="strong">{{
+        offer!.kind === 'visit' ? words().yourVisit : words().yourFixed
+      }}</span>
+      <span class="big-price"
+        ><span class="num">{{ offer!.amount }}</span
+        ><span class="num dh">{{ t.price.dh }}</span></span
+      >
+    </section>
+    <section class="summary">
+      <span>
+        <span class="strong block">{{ nameOf(job.problem) }}{{ t.comma }}{{ areaOf(job) }}</span>
+        @if (job.customer_price !== null) {
+          <span class="small muted">{{ words().customerOffersPrice(job.customer_price) }}</span>
+        }
+      </span>
+      <span class="eta strong"
+        ><app-icon name="clock" [size]="22" />{{ words().arriveIn(offer!.eta_minutes) }}</span
+      >
+    </section>
+    @if (job.contact; as contact) {
+      <section class="contact">
+        <h3>{{ contact.name }}</h3>
+        @if (contact.address_note) {
+          <p class="muted" dir="auto">{{ contact.address_note }}</p>
+        }
+        <div class="actions">
+          <a class="btn btn-ink-outline" [href]="map()" target="_blank" rel="noopener">{{
+            words().directions
+          }}</a>
+          @if (contact.phone) {
+            <a class="btn btn-ink-outline" [href]="'tel:' + contact.phone"
+              ><app-icon name="phone" [size]="20" />{{ words().call }}
+              <span class="phone" dir="ltr">{{ phoneNumber(contact.phone) }}</span></a
+            >
+          }
+        </div>
+      </section>
+    }
+    @if (view() === 'sent') {
+      <p class="slot wait">{{ words().answerHere }}</p>
+      @if (message()) {
+        <p class="error-box note" role="alert">{{ message() }}</p>
+      }
+      <div class="change">
+        <button type="button" class="btn btn-ink-outline" (click)="editing.set(true)">
+          {{ words().edit }}
+        </button>
+        <button type="button" class="btn btn-red" [disabled]="busy()" (click)="withdraw(offer!.id)">
+          {{ words().withdraw }}
+        </button>
+      </div>
+    }
+  } @else {
+    <section class="details" [class.no-photo]="!photos().length">
+      @if (photos()[0]; as photo) {
+        <app-media-img class="photo" [url]="photo.url" [alt]="words().photo" />
+      }
+      <div class="about">
+        <div class="title">
+          <span>
+            <h2>{{ nameOf(job.problem) }}</h2>
+            <p class="muted">{{ areaOf(job) }}{{ t.comma }}{{ ago(job.sent_at, now()) }}</p>
+          </span>
+          @if (job.distance_km !== null) {
+            <span class="km"
+              ><span class="num">{{ oneDecimal(job.distance_km) }}</span>
+              <span class="num unit">{{ words().km }}</span></span
+            >
+          }
+        </div>
+        <p>
+          {{
+            job.customer_price === null
+              ? words().yourTurn
+              : words().customerOffersPrice(job.customer_price)
+          }}
+        </p>
+        @if (voice(); as voice) {
+          <app-voice-player [url]="voice.url" />
+        }
+      </div>
+      @if (job.description) {
+        <p class="description" dir="auto">{{ job.description }}</p>
+      }
+      @if (photos().length > 1) {
+        <div class="more">
+          @for (photo of photos().slice(1); track photo.id) {
+            <app-media-img class="photo" [url]="photo.url" [alt]="words().photo" />
+          }
+        </div>
+      }
+    </section>
+    @switch (view()) {
+      @case ('form') {
+        <app-offer-form
+          [job]="job"
+          [waiting]="editing() ? offer : null"
+          (sent)="done()"
+          (kept)="editing.set(false)"
+        />
+      }
+      @case ('answered') {
+        <p class="info-box note">
+          <strong>{{ words().states[offer!.state] }}.</strong>
+          {{ words().answers[offer!.refused ? 'refused' : offer!.state] }}
+        </p>
+      }
+      @default {
+        <p class="info-box note">{{ words().closed }}</p>
+      }
+    }
+  }
+} @else {
+  <app-page-state [error]="error()" (retry)="load()" />
+}

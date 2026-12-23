@@ -73,6 +73,7 @@ export class Model3d {
     });
     effect(() => this.model()?.size(this.width(), this.height(), this.scale()));
     effect(() => this.model()?.setSide(this.side()));
+    effect(() => this.model()?.setLabel(this.label()));
     effect(() => {
       const model = this.model();
       if (!model) return;

@@ -20,6 +20,159 @@
       <h1>{{ words().title }}</h1>
       <p class="intro">{{ words().intro }}</p>
       <div class="actions">
+        <a routerLink="/" class="btn btn-main start">{{ words().start }}</a>
+        <button type="button" class="btn btn-ink-outline ask" (click)="ask()">
+          {{ words().ask }}
+        </button>
+      </div>
+    </div>
+
+    <section class="demo" aria-labelledby="demo-title">
+      <h2 id="demo-title">{{ words().demoTitle }}</h2>
+      <app-price-picker [(value)]="price" [min]="50" [usual]="usual" [legend]="legend()" />
+      <h3>{{ words().demoReplies }}</h3>
+      <ul>
+        @for (reply of replies(); track reply.name) {
+          <li>
+            <app-avatar [url]="reply.photo" [size]="48" />
+            <span class="who">
+              <span class="strong">{{ reply.name }}</span>
+              <span class="small muted">{{ t.offers.arrivesIn(reply.eta) }}</span>
+              <span class="small muted">{{ reply.kind }}</span>
+            </span>
+            <span class="amount">
+              <span class="num big">{{ reply.amount }}</span>
+              <span class="num dh">{{ t.price.dh }}</span>
+            </span>
+          </li>
+        }
+      </ul>
+      <p class="small muted note">{{ words().demoNote }}</p>
+    </section>
+  </div>
+  <div class="ruler-marks down"></div>
+</div>
+
+<main>
+  <section class="wide band">
+    <h2>{{ words().how }}</h2>
+    <ol class="steps">
+      @for (step of words().steps; track $index) {
+        <li>
+          <app-icon [name]="stepIcons[$index]" [size]="44" [stroke]="1.8" />
+          <h3>{{ step.title }}</h3>
+          <p>{{ step.text }}</p>
+        </li>
+      }
+    </ol>
+  </section>
+
+  @if (trades().length) {
+    <section class="wide band white">
+      <h2>{{ words().trades }}</h2>
+      <div class="trades">
+        @for (trade of trades(); track trade.id) {
+          @if (trade.is_open) {
+            <a class="trade" [routerLink]="['/new', trade.id]">
+              <app-trade-icon [trade]="trade.id" [size]="88" />
+              <span class="trade-name">{{ nameOf(trade) }}</span>
+            </a>
+          } @else {
+            <div class="trade closed">
+              <app-trade-icon [trade]="trade.id" [closed]="true" [size]="88" />
+              <span class="trade-name">{{ nameOf(trade) }}</span>
+              <span class="small">{{ t.home.soon }}</span>
+            </div>
+          }
+        }
+      </div>
+    </section>
+  }
+
+  <section class="wide band promise">
+    <div>
+      <h2>{{ words().promise }}</h2>
+      <p>{{ words().promiseText }}</p>
+    </div>
+    <ul>
+      @for (rule of words().rules; track $index) {
+        <li>
+          <span class="amount">
+            <span class="num big">{{ rule.big }}</span>
+            <span class="num dh">{{ rule.unit }}</span>
+          </span>
+          <span>{{ rule.text }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="wide band b3">
+    <div class="b3-figure">
+      @defer (on viewport) {
+        <app-model3d [width]="300" [height]="320" [scale]="2.9">
+          <svg width="240" height="240" viewBox="16 14 58 58"><use href="#b3face" /></svg>
+        </app-model3d>
+      } @placeholder {
+        <span></span>
+      }
+    </div>
+    <div>
+      <h2>{{ words().b3Title }}</h2>
+      <p>{{ words().b3Text }}</p>
+      <div class="questions">
+        @for (question of words().b3Questions; track $index) {
+          <button type="button" class="btn btn-outline" (click)="ask(question)">
+            {{ question }}
+          </button>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="wide band maalem">
+    <div>
+      <h2>{{ words().maalemTitle }}</h2>
+      <p>{{ words().maalemText }}</p>
+    </div>
+    <a routerLink="/maalem" class="btn btn-ink join">
+      <app-icon name="hammer" [size]="22" />{{ t.header.becomeMaalem }}
+    </a>
+  </section>
+</main>
+
+<footer class="wide">
+  <span class="logo">{{ t.brand }}</span>
+  <nav [attr.aria-label]="t.brand">
+    <a routerLink="/" class="link">{{ words().start }}</a>
+    <a routerLink="/maalem" class="link">{{ t.header.becomeMaalem }}</a>
+    <button type="button" class="link" [attr.lang]="other()" (click)="switchLanguage()">
+      {{ names[other()] }}
+    </button>
+  </nav>
+</footer>
+<div class="hero">
+  <header class="wide top">
+    <a routerLink="/" class="logo" [attr.aria-label]="t.homeLabel">{{ t.brand }}</a>
+    <span class="top-links">
+      <button type="button" class="link lang" [attr.lang]="other()" (click)="switchLanguage()">
+        {{ names[other()] }}
+      </button>
+      @if (session.me(); as me) {
+        <a routerLink="/account" [attr.aria-label]="t.header.account">
+          <app-avatar [url]="me.photo_url" [name]="me.first_name" [size]="44" />
+        </a>
+      } @else {
+        <a routerLink="/login" class="btn btn-ink">{{ t.header.signIn }}</a>
+      }
+    </span>
+  </header>
+
+  <div class="wide hero-body">
+    <div class="pitch">
+      <h1>{{ words().title }}</h1>
+      <p class="intro">{{ words().intro }}</p>
+      <div class="actions">
         <a routerLink="/home" class="btn btn-main start">{{ words().start }}</a>
         <button type="button" class="btn btn-ink-outline ask" (click)="ask()">
           {{ words().ask }}

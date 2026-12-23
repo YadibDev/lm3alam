@@ -284,3 +284,12 @@ a.trade:hover {
   font-size: 16px;
   line-height: 24px;
 }
+
+@media (max-width: 379px) {
+  .hero-top .logo {
+    font-size: 26px;
+  }
+  .hero-links {
+    gap: 8px;
+  }
+}
