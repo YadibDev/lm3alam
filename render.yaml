@@ -1,0 +1,36 @@
+# Render's free plan: the whole website in one service (deploy/render/Dockerfile).
+# The database is on Neon: its connection string goes in DATABASE_URL.
+# Render reads this file when a Blueprint is made from the repository (New > Blueprint).
+services:
+  - type: web
+    name: maalem
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    dockerfilePath: ./deploy/render/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    # Only a change of what the image holds builds it again: the free plan counts build minutes.
+    buildFilter:
+      paths:
+        - frontend/**
+        - backend/app/**
+        - backend/alembic/**
+        - backend/alembic.ini
+        - backend/requirements.txt
+        - deploy/render/**
+      ignoredPaths:
+        - frontend/e2e/**
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL # Neon: Connect, then copy the connection string
+        sync: false
+      - key: GOOGLE_CLIENT_ID # the same values as in .env
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: AUTH_SESSION_SECRET
+        generateValue: true
