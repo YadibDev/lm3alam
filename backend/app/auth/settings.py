@@ -35,7 +35,12 @@ class GoogleAuthSettings:
             )
 
         redirect_uri = values["GOOGLE_REDIRECT_URI"]
-        if urlsplit(redirect_uri).scheme != "https":
+        address = urlsplit(redirect_uri)
+        # Plain HTTP only on the developer's own computer (`ng serve`), as Google does.
+        if address.scheme != "https" and (address.scheme, address.hostname) != (
+            "http",
+            "localhost",
+        ):
             raise AuthConfigurationError("GOOGLE_REDIRECT_URI must use HTTPS")
 
         session_secret = values["AUTH_SESSION_SECRET"]

@@ -52,16 +52,15 @@ def find_or_create_google_user(
     statement = insert.values(
         google_subject=subject,
         email=email,
-        name=display_name,
-        picture=picture,
+        full_name=display_name,
+        photo_key=picture,
         updated_at=func.now(),
     )
     statement = statement.on_conflict_do_update(
         index_elements=[User.google_subject],
         set_={
             "email": statement.excluded.email,
-            "name": statement.excluded.name,
-            "picture": statement.excluded.picture,
+            "photo_key": statement.excluded.photo_key,  # the name is the user's own now
             "updated_at": func.now(),
         },
     )

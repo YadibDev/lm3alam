@@ -31,13 +31,22 @@ class ProfileUpdate(BaseModel):
         return f"+212{match.group(1)}"
 
 
+def photo_url(photo_key: str | None) -> str | None:
+    """The address of a person's photo: Google's, or a test portrait (frontend/public/people/)."""
+    if photo_key and photo_key.startswith("https://"):
+        return photo_key
+    if photo_key and photo_key.startswith("people/"):
+        return f"/{photo_key}"
+    return None
+
+
 def serialize_user(user: User) -> dict[str, Any]:
     return {
-        "id": str(user.id),
+        "id": user.id,
         "email": user.email,
-        "name": user.name,
-        "picture": user.picture,
         "full_name": user.full_name,
+        "first_name": user.first_name,
+        "photo_url": photo_url(user.photo_key),
         "phone": user.phone,
         "language": user.language,
         "profile_complete": user.profile_complete,

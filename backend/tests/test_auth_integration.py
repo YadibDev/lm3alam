@@ -102,7 +102,7 @@ async def test_callback_creates_account_and_replayed_code_creates_no_session(
             follow_redirects=False,
         )
         assert successful_callback.status_code == 303
-        assert successful_callback.headers["location"] == "/account"
+        assert successful_callback.headers["location"] == "/welcome"
         assert _row_counts(auth_db) == (1, 1)
 
         second_state, second_nonce = await _start_login(client)
@@ -185,8 +185,8 @@ async def test_callback_email_conflict_rejects_without_creating_user_or_session(
             User(
                 google_subject="existing-google-user",
                 email="person@example.com",
-                name="Existing User",
-                picture=None,
+                full_name="Existing User",
+                photo_key=None,
             )
         )
         db.commit()
@@ -215,7 +215,7 @@ async def test_callback_email_conflict_rejects_without_creating_user_or_session(
     with auth_db() as db:
         existing_user = db.scalar(select(User))
         assert existing_user.google_subject == "existing-google-user"
-        assert existing_user.name == "Existing User"
+        assert existing_user.full_name == "Existing User"
 
 
 @pytest.mark.anyio
@@ -229,8 +229,8 @@ async def test_expired_or_revoked_session_is_anonymous_on_auth_endpoints(
         user = User(
             google_subject="endpoint-google-user",
             email="endpoint@example.com",
-            name="Endpoint User",
-            picture=None,
+            full_name="Endpoint User",
+            photo_key=None,
         )
         db.add(user)
         db.flush()

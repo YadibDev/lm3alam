@@ -1,10 +1,17 @@
 <app-auth-frame>
-  <h1>Connectez-vous</h1>
-  <p class="intro">Un seul compte pour demander un maalem et suivre vos travaux.</p>
-  @if (errorMessage) {
-    <p class="error-box" role="alert">{{ errorMessage }}</p>
+  <h1>{{ t.login.title }}</h1>
+  <p class="intro">{{ t.login.intro }}</p>
+  @if (error(); as error) {
+    <p class="error-box" role="alert">{{ error }}</p>
   }
-  <a class="btn btn-main google" href="/api/auth/google/login">
+  @if (summary(); as summary) {
+    <section class="card draft" aria-labelledby="draft-title">
+      <h2 id="draft-title" class="strong">{{ t.login.draft }}</h2>
+      <p>{{ summary }}</p>
+      <p class="small muted">{{ t.login.afterLogin }}</p>
+    </section>
+  }
+  <a class="btn btn-main google" [href]="googleLink">
     <span class="tile">
       <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
         <path
@@ -25,10 +32,7 @@
         />
       </svg>
     </span>
-    Continuer avec Google
+    {{ t.login.google }}
   </a>
-  <p class="small muted note">
-    Première visite&nbsp;? Votre compte est créé automatiquement. Nous ne voyons jamais votre mot de
-    passe Google.
-  </p>
+  <p class="small muted note">{{ t.login.firstVisit }}</p>
 </app-auth-frame>

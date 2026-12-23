@@ -42,8 +42,8 @@ def _create_user(db_factory):
         user = User(
             google_subject="session-test-subject",
             email="user@example.com",
-            name="Session Test User",
-            picture="https://example.com/avatar.png",
+            full_name="Session Test User",
+            photo_key="https://example.com/avatar.png",
         )
         db.add(user)
         db.commit()
@@ -124,11 +124,11 @@ async def test_me_returns_public_user_fields_only(auth_db):
     assert response.json() == {
         "authenticated": True,
         "user": {
-            "id": str(_user_id(auth_db)),
+            "id": _user_id(auth_db),
             "email": "user@example.com",
-            "name": "Session Test User",
-            "picture": "https://example.com/avatar.png",
-            "full_name": None,
+            "full_name": "Session Test User",
+            "first_name": "Session",
+            "photo_url": "https://example.com/avatar.png",
             "phone": None,
             "language": "fr",
             "profile_complete": False,

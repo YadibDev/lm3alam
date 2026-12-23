@@ -3,36 +3,42 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { EMPTY, of, throwError } from 'rxjs';
-import { App } from './app';
 import { AuthService, AuthUser } from './auth/auth.service';
 import { Account } from './pages/account/account';
 import { Login } from './pages/login/login';
 import { Welcome } from './pages/welcome/welcome';
+import { language, setLanguage } from './texts/texts';
 
 describe('authentication views', () => {
   const user: AuthUser = {
-    id: '36a75a46-6fa3-4c50-a1de-b192e5108f11',
+    id: 7,
     email: 'person@example.com',
-    name: 'Google Person',
-    picture: null,
     full_name: 'Fatima Zahra',
+    first_name: 'Fatima',
+    photo_url: null,
     phone: '+212612345678',
     language: 'fr',
     profile_complete: true,
   };
-  const newcomer: AuthUser = { ...user, full_name: null, phone: null, profile_complete: false };
+  const newcomer: AuthUser = {
+    ...user,
+    full_name: 'Google Person',
+    phone: null,
+    profile_complete: false,
+  };
   const auth = {
     currentUser: signal<AuthUser | null>(null),
-    logoutError: signal<string | null>(null),
-    loadSession: vi.fn(() => of(null)),
+    logoutFailed: signal(false),
+    forget: vi.fn(),
     logout: vi.fn(() => EMPTY),
     saveProfile: vi.fn(),
   };
 
   beforeEach(() => {
     auth.currentUser.set(null);
-    auth.logoutError.set(null);
-    auth.loadSession.mockClear();
+    auth.logoutFailed.set(false);
+    localStorage.clear();
+    setLanguage('fr');
     auth.logout.mockClear();
     auth.saveProfile.mockReset().mockReturnValue(of(user));
     TestBed.configureTestingModule({
@@ -40,19 +46,28 @@ describe('authentication views', () => {
     });
   });
 
-  it('loads the existing session when the app starts', () => {
-    TestBed.createComponent(App);
-    expect(auth.loadSession).toHaveBeenCalledOnce();
-  });
-
   it('links the login page to the backend Google login endpoint', () => {
     const fixture = TestBed.createComponent(Login);
     fixture.detectChanges();
 
-    const link = fixture.nativeElement.querySelector('a');
-    expect(link.getAttribute('href')).toBe('/api/auth/google/login');
+    const link = fixture.nativeElement.querySelector('a.google');
+    expect(link.getAttribute('href')).toMatch(/^\/api\/auth\/google\/login\??$/);
     expect(link.textContent).toContain('Continuer avec Google');
     expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('takes the page the visitor wanted along to Google', () => {
+    TestBed.overrideProvider(ActivatedRoute, {
+      useValue: {
+        snapshot: { queryParamMap: convertToParamMap({ next: '/new/plumber?step=2&send=1' }) },
+      },
+    });
+    const fixture = TestBed.createComponent(Login);
+    fixture.detectChanges();
+
+    const link = fixture.nativeElement.querySelector('a.google').getAttribute('href');
+    const next = new URL(link, 'https://localhost').searchParams.get('next');
+    expect(next).toBe('/new/plumber?step=2&send=1');
   });
 
   it.each(['email_conflict', 'identity', 'oauth'])('explains the %s login error', (error) => {
@@ -74,7 +89,7 @@ describe('authentication views', () => {
     expect(text).toContain('Fatima Zahra');
     expect(text).toContain('+212 6 12 34 56 78');
     expect(text).toContain(user.email);
-    fixture.nativeElement.querySelector('button').click();
+    fixture.nativeElement.querySelector('main button').click();
     expect(auth.logout).toHaveBeenCalledOnce();
   });
 
@@ -106,7 +121,7 @@ describe('authentication views', () => {
       expect(page.querySelector<HTMLInputElement>('#full-name')!.value).toBe('Google Person');
       type('phone', '0612345678');
       expect(page.querySelector<HTMLInputElement>('#phone')!.value).toBe('6 12 34 56 78');
-      page.querySelector<HTMLInputElement>('input[value="ar"]')!.click();
+      page.querySelector<HTMLElement>('.languages [lang="ar"]')!.click();
       submit();
 
       expect(auth.saveProfile).toHaveBeenCalledWith({
@@ -114,7 +129,8 @@ describe('authentication views', () => {
         phone: '+212612345678',
         language: 'ar',
       });
-      expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith('/account');
+      expect(language()).toBe('ar'); // the page follows at once
+      expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith('/', { replaceUrl: true });
     });
 
     it('points at the missing fields instead of saving', () => {

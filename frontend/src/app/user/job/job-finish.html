@@ -1,0 +1,136 @@
+@let job = this.job();
+<div class="page" [class.desk]="layout.desktop()">
+  @if (layout.desktop() || job.status !== 'finished') {
+    <app-header active="jobs" />
+  }
+  <main class="page-main main">
+    @if (job.status === 'finished') {
+      <header class="step-head top">
+        <a routerLink="/" class="back" [attr.aria-label]="t.header.back"
+          ><app-icon name="chevron-left" [size]="28"
+        /></a>
+        <span class="step-title">{{ t.finish.header }}</span>
+      </header>
+      <div class="cols">
+        <div class="paid">
+          <h1 class="page-title title">{{ t.finish.howMuch }}</h1>
+          <div class="amount-box">
+            <input
+              class="num amount-input"
+              inputmode="numeric"
+              maxlength="6"
+              autocomplete="off"
+              [attr.aria-label]="t.finish.amountLabel"
+              [value]="amountText()"
+              (input)="typedAmount($event)"
+            />
+            <span class="num dh" aria-hidden="true">{{ t.price.dh }}</span>
+          </div>
+          @if (amountNote(); as note) {
+            <p
+              class="note"
+              [class.green]="note.kind === 'same'"
+              [class.red]="note.kind === 'more'"
+              [class.muted]="note.kind === 'less'"
+            >
+              <app-icon
+                [name]="note.kind === 'same' ? 'check' : 'info'"
+                [size]="24"
+                [stroke]="2.5"
+              />{{ note.text }}
+            </p>
+          }
+        </div>
+        <section class="rate" [class.card]="layout.desktop()">
+          @if (job.maalem && !job.my_rating) {
+            <ng-container *ngTemplateOutlet="rateBlock" />
+          }
+          @if (error()) {
+            <p class="error-box" role="alert">{{ error() }}</p>
+          }
+          @if (layout.desktop()) {
+            <button type="button" class="btn btn-main" [disabled]="busy()" (click)="confirm()">
+              {{ t.finish.confirm }}
+            </button>
+          }
+        </section>
+      </div>
+      @if (!layout.desktop()) {
+        <div class="grow"></div>
+        <div class="bottom-bar">
+          <button type="button" class="btn btn-main" [disabled]="busy()" (click)="confirm()">
+            {{ t.finish.confirm }}
+          </button>
+        </div>
+      }
+    } @else {
+      <div class="closed">
+        <h1 class="page-title">
+          {{ job.result === 'visit_only' ? t.closed.titleVisit : t.closed.title }}
+        </h1>
+        <div class="card summary">
+          <app-avatar [url]="job.maalem?.photo_url ?? null" [name]="name()" [size]="56" />
+          <span class="grow">
+            <span class="strong block">{{ nameOf(job.problem) }}</span>
+            <span class="muted block">{{ t.closed.by(name()) }}</span>
+          </span>
+          @if (job.amount_paid !== null) {
+            <span class="paid-amount">
+              <span class="small muted block">{{
+                job.result === 'visit_only' ? t.closed.visitOnly : t.closed.paid
+              }}</span>
+              <span class="num big-num">{{ job.amount_paid }} {{ t.price.dh }}</span>
+            </span>
+          }
+        </div>
+        @if (job.result === 'visit_only') {
+          <p class="info-box">{{ t.finalPrice.refused }}</p>
+        }
+        @if (job.my_rating; as mine) {
+          <div class="card mine">
+            <p class="strong">{{ t.closed.yourRating }}</p>
+            <app-stars [value]="mine.stars" [readonly]="true" [size]="28" />
+            @if (mine.comment) {
+              <p dir="auto">{{ mine.comment }}</p>
+            }
+            <p class="green small">{{ t.closed.thanks }}</p>
+          </div>
+        } @else if (job.can_rate) {
+          <section class="card rate-later">
+            <ng-container *ngTemplateOutlet="rateBlock" />
+            <p class="small muted">{{ t.closed.rateUntil }}</p>
+            @if (error()) {
+              <p class="error-box" role="alert">{{ error() }}</p>
+            }
+            <button type="button" class="btn btn-main" [disabled]="busy()" (click)="rate()">
+              {{ t.finish.rate }}
+            </button>
+          </section>
+        }
+        <a class="btn btn-outline" [routerLink]="['/new', job.trade.id]">{{ t.closed.newJob }}</a>
+      </div>
+    }
+  </main>
+</div>
+
+<ng-template #rateBlock>
+  <div class="who">
+    <app-avatar
+      [url]="job.maalem?.photo_url ?? null"
+      [name]="name()"
+      [size]="layout.desktop() ? 72 : 56"
+    />
+    <h2 class="how">{{ t.finish.how(name()) }}</h2>
+  </div>
+  <app-stars class="stars" [(value)]="stars" [label]="t.finish.starsLabel" />
+  <div class="field">
+    <label for="comment" class="field-label">{{ t.finish.comment }}</label>
+    <textarea
+      id="comment"
+      class="input comment"
+      maxlength="500"
+      [value]="comment()"
+      (input)="typedComment($event)"
+    ></textarea>
+  </div>
+</ng-template>

@@ -1,0 +1,137 @@
+@let job = watch.job();
+<div class="page">
+  <app-header active="jobs" />
+  @if (!job || job.status !== 'open' || offers() === null) {
+    <main class="page-main">
+      <app-page-state [error]="watch.error() ?? offersError()" (retry)="watch.reload()" />
+    </main>
+  } @else {
+    <main class="page-main body" [class.wide]="layout.desktop()">
+      <div class="left">
+        <div class="head">
+          <h1 class="page-title title">{{ title() }}</h1>
+          <span
+            class="timer"
+            [attr.aria-label]="t.offers.timeLeft + ' : ' + t.sent.minutesLong(minutesLeft())"
+          >
+            <app-icon name="hourglass" [size]="layout.desktop() ? 26 : 20" /><span class="num">{{
+              t.sent.minutes(minutesLeft())
+            }}</span>
+          </span>
+        </div>
+
+        <div class="summary">
+          @if (layout.desktop() && photo(); as photo) {
+            <app-media-img class="photo" [url]="photo.url" [alt]="t.sent.photoOf" />
+          }
+          <span class="grow">
+            <span class="strong block"
+              >{{ nameOf(job.problem) }}{{ t.comma }}{{ areaOf(job) }}</span
+            >
+            <span class="small block what-price">
+              {{
+                job.customer_price === null
+                  ? t.offers.noPrice
+                  : t.offers.yourPrice + ' ' + job.customer_price + ' ' + t.price.dh
+              }}
+            </span>
+          </span>
+          <button type="button" class="link tall" (click)="priceSheet.open(job)">
+            {{ t.offers.edit }}
+          </button>
+          @if (layout.desktop()) {
+            <button type="button" class="link tall red" (click)="cancelSheet.open(job)">
+              {{ t.offers.cancel }}
+            </button>
+          }
+        </div>
+
+        @if (taken(); as taken) {
+          <div class="taken" role="status">
+            <app-avatar [url]="taken.photo" [name]="taken.name" [size]="44" />
+            <p>
+              <span class="strong block">{{ t.offers.taken(taken.name) }}</span>
+              {{ t.offers.takenWhat }}
+            </p>
+          </div>
+        }
+        @if (message()) {
+          <p class="error-box" role="alert">{{ message() }}</p>
+        }
+
+        @if (shown().length) {
+          <div class="sort-row">
+            <span class="strong" [class.visually-hidden]="!layout.desktop()" id="sort-label">{{
+              t.offers.sortBy
+            }}</span>
+            <div class="sort" role="group" aria-labelledby="sort-label">
+              <button
+                type="button"
+                [class.on]="sort() === 'price'"
+                [attr.aria-pressed]="sort() === 'price'"
+                (click)="sortBy('price')"
+              >
+                {{ t.offers.sortPrice }}
+              </button>
+              <button
+                type="button"
+                [class.on]="sort() === 'eta'"
+                [attr.aria-pressed]="sort() === 'eta'"
+                (click)="sortBy('eta')"
+              >
+                {{ t.offers.sortEta }}
+              </button>
+              <button
+                type="button"
+                [class.on]="sort() === 'rating'"
+                [attr.aria-pressed]="sort() === 'rating'"
+                (click)="sortBy('rating')"
+              >
+                {{ t.offers.sortRating }}
+              </button>
+            </div>
+          </div>
+          <div class="list" aria-live="polite">
+            @for (offer of shown(); track offer.id) {
+              <app-offer-card
+                [offer]="offer"
+                [chosen]="picked()?.id === offer.id"
+                [busy]="busy()"
+                (accept)="accept(offer)"
+                (pick)="pick(offer)"
+              />
+            }
+          </div>
+        } @else {
+          <div class="slot list">{{ t.offers.none }}</div>
+        }
+
+        <div class="foot">
+          <p class="muted live">{{ t.offers.liveNote }}</p>
+        </div>
+        @if (!layout.desktop()) {
+          <button type="button" class="btn btn-red cancel" (click)="cancelSheet.open(job)">
+            {{ t.offers.cancel }}
+          </button>
+        }
+      </div>
+
+      @if (layout.desktop()) {
+        <div class="right">
+          @if (picked(); as offer) {
+            <app-maalem-panel
+              [offer]="offer"
+              [tradeId]="job.trade.id"
+              [busy]="busy()"
+              (accept)="accept(offer)"
+            />
+          } @else {
+            <p class="card choose muted">{{ t.offers.choose }}</p>
+          }
+        </div>
+      }
+    </main>
+  }
+</div>
+<app-cancel-sheet #cancelSheet (cancelled)="jobChanged($event)" />
+<app-price-sheet #priceSheet (changed)="jobChanged($event)" />

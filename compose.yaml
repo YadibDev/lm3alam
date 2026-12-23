@@ -27,6 +27,10 @@ services:
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:?Set GOOGLE_REDIRECT_URI in .env}
       AUTH_SESSION_SECRET: ${AUTH_SESSION_SECRET:?Set AUTH_SESSION_SECRET in .env}
       AUTH_SESSION_DAYS: ${AUTH_SESSION_DAYS:-7}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      # dev: the scripts that add test data may run (docs/stand-ins.md). Never in production.
+      APP_ENV: ${APP_ENV:-dev}
+      MEDIA_DIR: ${MEDIA_DIR:-var/media}
     depends_on:
       db:
         condition: service_healthy

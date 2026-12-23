@@ -50,7 +50,7 @@ def test_invalid_google_identity_claims_are_rejected(db_factory, claims):
         assert db.scalar(select(func.count()).select_from(User)) == 0
 
 
-def test_repeated_google_subject_updates_verified_profile_and_normalizes_email(db_factory):
+def test_repeated_google_subject_updates_email_and_photo_but_keeps_the_name(db_factory):
     with db_factory() as db:
         original = find_or_create_google_user(db, _claims())
         db.commit()
@@ -67,8 +67,8 @@ def test_repeated_google_subject_updates_verified_profile_and_normalizes_email(d
 
         assert updated.id == original.id
         assert updated.email == "newaddress@example.com"
-        assert updated.name == "Updated Name"
-        assert updated.picture is None
+        assert updated.full_name == "Google Person"
+        assert updated.photo_key is None
 
 
 def test_changed_email_conflict_rejects_without_mutating_either_user(db_factory):
@@ -97,9 +97,9 @@ def test_changed_email_conflict_rejects_without_mutating_either_user(db_factory)
         stored_original = db.get(User, original.id)
         stored_owner = db.get(User, owner.id)
         assert stored_original.email == "old@example.com"
-        assert stored_original.name == "Google Person"
+        assert stored_original.full_name == "Google Person"
         assert stored_owner.email == "owned@example.com"
-        assert stored_owner.name == "Email Owner"
+        assert stored_owner.full_name == "Email Owner"
 
 
 def test_concurrent_callbacks_for_same_subject_create_one_user(db_factory):

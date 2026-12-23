@@ -1,4 +1,6 @@
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
+from urllib.parse import urlencode
 
 from authlib.integrations.base_client import OAuthError
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
@@ -8,6 +10,7 @@ from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.responses import RedirectResponse
 
+from app import user_part
 from app.auth.dependencies import require_csrf
 from app.auth.google import (
     GoogleIdentityError,
@@ -21,9 +24,19 @@ from app.auth.sessions import (
     expire_session_cookie,
     get_session,
 )
+from app.auth.next_page import safe_next
 from app.auth.settings import GoogleAuthSettings
 from app.auth.users import EmailConflictError, find_or_create_google_user
+from app.bouch3ayb.router import router as bouch3ayb_router
 from app.database import get_db
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Each part can add its own start/stop work here.
+    async with user_part.lifespan(app):
+        yield
+
 
 auth_settings = GoogleAuthSettings.from_env()
 google_oauth = create_google_oauth(auth_settings)
@@ -34,6 +47,7 @@ app = FastAPI(
     version="0.1.0",
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
+    lifespan=lifespan,
 )
 app.add_middleware(
     SessionMiddleware,
@@ -43,6 +57,9 @@ app.add_middleware(
     same_site="lax",
     https_only=True,
 )
+app.include_router(bouch3ayb_router)
+
+user_part.install(app)  # person 3: /api/v1 requests of the normal user
 
 
 @app.get("/api/health", tags=["health"])
@@ -51,8 +68,16 @@ def health_check(db: Session = Depends(get_db)):
     return {"status": "ok", "database": "connected"}
 
 
+def _page(path: str, next_page: str, **query: str) -> str:
+    """A page of the website that must lead on to `next_page`."""
+    if next_page != "/":
+        query["next"] = next_page
+    return f"{path}?{urlencode(query)}" if query else path
+
+
 @app.get("/api/auth/google/login", tags=["auth"])
-async def google_login(request: Request):
+async def google_login(request: Request, next: str = "/"):
+    request.session["next"] = safe_next(next)
     return await build_google_login_redirect(request, google_client, auth_settings)
 
 
@@ -61,19 +86,27 @@ async def google_callback(
     request: Request,
     db: Session = Depends(get_db),
 ):
+    next_page = safe_next(request.session.get("next"))
+
+    def back_to_login(error: str) -> RedirectResponse:
+        return RedirectResponse(_page("/login", next_page, error=error), status_code=303)
+
     try:
         claims = await validate_google_callback(request, google_client)
         user = find_or_create_google_user(db, claims)
-        response = RedirectResponse("/account", status_code=303)
+        response = RedirectResponse(
+            next_page if user.profile_complete else _page("/welcome", next_page),
+            status_code=303,
+        )
         create_session(db, user, response, auth_settings.session_days)
         db.commit()
         return response
     except EmailConflictError:
-        return RedirectResponse("/login?error=email_conflict", status_code=303)
+        return back_to_login("email_conflict")
     except OAuthError:
-        return RedirectResponse("/login?error=oauth", status_code=303)
+        return back_to_login("oauth")
     except (GoogleIdentityError, JoseError):
-        return RedirectResponse("/login?error=identity", status_code=303)
+        return back_to_login("identity")
     finally:
         request.session.clear()
 

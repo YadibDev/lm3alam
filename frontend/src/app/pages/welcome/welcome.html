@@ -1,23 +1,21 @@
 <app-auth-frame>
-  <p class="step">Dernière étape</p>
-  <h1>Comment vous joindre&nbsp;?</h1>
-  <p class="intro">Le maalem que vous choisissez aura besoin de votre nom et de votre numéro.</p>
+  <p class="step">{{ t.welcome.step }}</p>
+  <h1>{{ t.welcome.title }}</h1>
+  <p class="intro">{{ t.welcome.intro }}</p>
 
   @if (user(); as user) {
     <div class="card google-account">
-      @if (user.picture) {
-        <img [src]="user.picture" alt="" width="44" height="44" referrerpolicy="no-referrer" />
-      }
+      <app-avatar [url]="user.photo_url" [name]="user.first_name" [size]="44" />
       <span class="who">
-        <span class="small muted">Connecté avec Google</span>
-        <span class="email">{{ user.email }}</span>
+        <span class="small muted">{{ t.welcome.withGoogle }}</span>
+        <span class="email" dir="auto">{{ user.email }}</span>
       </span>
     </div>
   }
 
   <form [formGroup]="form" (ngSubmit)="save()" novalidate>
     <div class="field">
-      <label for="full-name">Nom complet</label>
+      <label for="full-name">{{ t.welcome.name }}</label>
       <input
         id="full-name"
         class="input"
@@ -29,13 +27,13 @@
         [attr.aria-describedby]="showError('fullName') ? 'full-name-error' : null"
       />
       @if (showError('fullName')) {
-        <p id="full-name-error" class="field-error">Écrivez votre nom.</p>
+        <p id="full-name-error" class="field-error">{{ t.welcome.nameError }}</p>
       }
     </div>
 
     <div class="field">
-      <label for="phone">Numéro de téléphone</label>
-      <div class="phone" [class.invalid]="showError('phone')">
+      <label for="phone">{{ t.welcome.phone }}</label>
+      <div class="phone" dir="ltr" [class.invalid]="showError('phone')">
         <span class="prefix" aria-hidden="true">+212</span>
         <input
           id="phone"
@@ -49,23 +47,19 @@
         />
       </div>
       @if (showError('phone')) {
-        <p id="phone-error" class="field-error">
-          Écrivez un numéro marocain, par exemple 6&nbsp;12&nbsp;34&nbsp;56&nbsp;78.
-        </p>
+        <p id="phone-error" class="field-error">{{ t.welcome.phoneError }}</p>
       }
     </div>
 
     <fieldset>
-      <legend>Votre langue</legend>
+      <legend>{{ t.welcome.language }}</legend>
       <div class="languages">
-        <label>
-          <input type="radio" value="fr" formControlName="language" />
-          <span>Français</span>
-        </label>
-        <label>
-          <input type="radio" value="ar" formControlName="language" />
-          <span lang="ar">العربية</span>
-        </label>
+        @for (code of languages; track code) {
+          <label>
+            <input type="radio" name="language" [value]="code" formControlName="language" />
+            <span [attr.lang]="code">{{ names[code] }}</span>
+          </label>
+        }
       </div>
     </fieldset>
 
@@ -73,7 +67,7 @@
       <p class="error-box" role="alert">{{ error() }}</p>
     }
     <button class="btn btn-main" type="submit" [disabled]="saving()">
-      {{ saving() ? 'Enregistrement…' : 'Enregistrer et continuer' }}
+      {{ saving() ? t.welcome.saving : t.welcome.save }}
     </button>
   </form>
 </app-auth-frame>

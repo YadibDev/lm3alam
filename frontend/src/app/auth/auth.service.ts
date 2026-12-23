@@ -1,30 +1,19 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import { Router } from '@angular/router';
-import {
-  catchError,
-  finalize,
-  map,
-  Observable,
-  of,
-  shareReplay,
-  switchMap,
-  tap,
-  throwError,
-} from 'rxjs';
+import { catchError, finalize, map, Observable, of, shareReplay, tap, throwError } from 'rxjs';
+
+import { Language } from '../texts/texts';
 
 export interface AuthUser {
-  id: string;
+  id: number;
   email: string;
-  name: string;
-  picture: string | null;
-  full_name: string | null;
+  full_name: string;
+  first_name: string;
+  photo_url: string | null;
   phone: string | null;
   language: Language;
   profile_complete: boolean;
 }
-
-export type Language = 'fr' | 'ar';
 
 export interface ProfileUpdate {
   full_name: string;
@@ -41,16 +30,15 @@ interface CsrfResponse {
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
-  private readonly router = inject(Router);
   private readonly userState = signal<AuthUser | null>(null);
   private readonly sessionLoaded = signal(false);
-  private readonly logoutErrorState = signal<string | null>(null);
+  private readonly logoutFailedState = signal(false);
   private csrfTokenValue: string | null = null;
   private sessionRequest: Observable<AuthUser | null> | null = null;
   private csrfRequest: Observable<string> | null = null;
 
   readonly currentUser = this.userState.asReadonly();
-  readonly logoutError = this.logoutErrorState.asReadonly();
+  readonly logoutFailed = this.logoutFailedState.asReadonly();
 
   loadSession(): Observable<AuthUser | null> {
     if (this.sessionLoaded()) {
@@ -103,51 +91,36 @@ export class AuthService {
     return request;
   }
 
-  /** The CSRF token is added by the interceptor. */
+  /** The interceptor adds the CSRF token to this and to every other change. */
   saveProfile(profile: ProfileUpdate): Observable<AuthUser> {
-    return this.http.put<AuthUser>('/api/auth/profile', profile).pipe(
-      tap((user) => this.userState.set(user)),
-      catchError((error: unknown) => {
-        if (error instanceof HttpErrorResponse && error.status === 401) {
-          this.finishLogout();
-        }
-        return throwError(() => error);
-      }),
-    );
+    return this.http
+      .put<AuthUser>('/api/auth/profile', profile)
+      .pipe(tap((user) => this.userState.set(user)));
   }
 
+  /** Works too when the session had already ended on the server. */
   logout(): Observable<void> {
-    this.logoutErrorState.set(null);
-    return this.getCsrfToken().pipe(
-      switchMap((token) =>
-        this.http.post<void>(
-          '/api/auth/logout',
-          {},
-          {
-            headers: { 'X-CSRF-Token': token },
-          },
-        ),
-      ),
-      tap(() => this.finishLogout()),
+    this.logoutFailedState.set(false);
+    return this.http.post<void>('/api/auth/logout', {}).pipe(
       catchError((error: unknown) => {
-        if (error instanceof HttpErrorResponse && error.status === 401) {
-          this.finishLogout();
-          return of(undefined);
-        }
-        this.logoutErrorState.set(
-          error instanceof HttpErrorResponse && error.status === 403
-            ? 'Votre session n’a pas pu être fermée. Réessayez.'
-            : 'La déconnexion a échoué. Réessayez.',
-        );
+        if (error instanceof HttpErrorResponse && error.status === 401) return of(undefined);
+        this.forgetCsrfToken();
+        this.logoutFailedState.set(true);
         return throwError(() => error);
       }),
+      tap(() => this.forget()),
     );
   }
 
-  private finishLogout(): void {
+  /** The session is over: nobody is signed in in this page any more. */
+  forget(): void {
     this.userState.set(null);
     this.sessionLoaded.set(true);
+    this.forgetCsrfToken();
+  }
+
+  /** The server refused the token: the next change asks for a new one. */
+  forgetCsrfToken(): void {
     this.csrfTokenValue = null;
-    void this.router.navigateByUrl('/login');
   }
 }

@@ -1,30 +1,56 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { CanActivateFn, Router, UrlTree } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 
 import { AuthService, AuthUser } from './auth.service';
+import { nextParams, safeNext } from './next';
 
-/** The one page a visitor belongs on: sign in, then fill the profile, then the account. */
-function homeOf(user: AuthUser | null): string {
-  if (!user) return '/login';
-  return user.profile_complete ? '/account' : '/welcome';
+type Visitor = 'signed out' | 'no profile yet' | 'ready';
+
+function visitor(user: AuthUser | null): Visitor {
+  if (!user) return 'signed out';
+  return user.profile_complete ? 'ready' : 'no profile yet';
 }
 
-function onlyFor(page: string): CanActivateFn {
-  return () => {
+/** `redirect` says where the visitor must go instead, or null to show the page. */
+function guard(
+  redirect: (router: Router, who: Visitor, url: string, next: string) => UrlTree | null,
+): CanActivateFn {
+  return (route, state) => {
     const router = inject(Router);
     return inject(AuthService)
       .loadSession()
       .pipe(
         catchError(() => of(null)), // the server does not answer: treat as signed out
         map((user) => {
-          const home = homeOf(user);
-          return home === page || router.createUrlTree([home]);
+          const next = safeNext(route.queryParamMap.get('next'));
+          return redirect(router, visitor(user), state.url, next) ?? true;
         }),
       );
   };
 }
 
-export const guestGuard = onlyFor('/login');
-export const incompleteProfileGuard = onlyFor('/welcome');
-export const authGuard = onlyFor('/account');
+const to = (router: Router, page: string, next: string) =>
+  router.createUrlTree([page], { queryParams: nextParams(next) });
+
+/** The login page. */
+export const guestGuard = guard((router, who, _url, next) => {
+  if (who === 'signed out') return null;
+  return who === 'ready' ? router.parseUrl(next) : to(router, '/welcome', next);
+});
+
+/** The profile form, shown once after the first login. */
+export const incompleteProfileGuard = guard((router, who, _url, next) => {
+  if (who === 'no profile yet') return null;
+  return who === 'ready' ? router.parseUrl(next) : to(router, '/login', next);
+});
+
+/** Pages that need a login. */
+export const authGuard = guard((router, who, url) =>
+  who === 'signed out' ? to(router, '/login', url) : null,
+);
+
+/** Every other page: a signed-in user fills the profile form first. */
+export const finishProfileGuard = guard((router, who, url) =>
+  who === 'no profile yet' ? to(router, '/welcome', url) : null,
+);

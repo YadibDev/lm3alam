@@ -43,7 +43,7 @@ AUTH_SESSION_DAYS=7
 
 Generate a unique `AUTH_SESSION_SECRET` with a password manager or a cryptographically secure random generator. Keep Google credentials and the session secret in environment configuration only; Compose passes them to FastAPI and does not include them in the Angular build or browser assets.
 
-The browser signs in at `/login`. FastAPI stores Google-linked users and revocable server sessions in PostgreSQL. The `lm3alam_session` cookie is HttpOnly, Secure, and SameSite=Lax. `/api/auth/me` reports the current user, `/api/auth/csrf` provides the token required for logout, and `POST /api/auth/logout` revokes the session.
+The browser signs in at `/login`; after the first Google sign-in, `/welcome` asks once for the name, phone and language (saved with `PUT /api/auth/profile`, not verified yet), then `/account` shows them. FastAPI stores Google-linked users and revocable server sessions in PostgreSQL. The `lm3alam_session` cookie is HttpOnly, Secure, and SameSite=Lax. `/api/auth/me` reports the current user, `/api/auth/csrf` provides the token required for logout, and `POST /api/auth/logout` revokes the session.
 
 ## Useful commands
 
@@ -79,7 +79,7 @@ make clean                         # DESTRUCTIVE: delete containers and database
 
 **Requirements:** GNU Make and Docker Compose v2 must be installed on the host. The `test-api` target also requires `curl`.
 
-The `migration` and `migrate` targets become usable after Alembic has been initialized and configured for the project's SQLAlchemy metadata.
+The development backend applies the migrations each time it starts; `make migrate` runs them by hand.
 
 
 ## HTTPS and deployment modes

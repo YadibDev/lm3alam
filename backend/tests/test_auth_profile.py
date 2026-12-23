@@ -1,13 +1,16 @@
+from urllib.parse import parse_qs, urlparse
+
 import httpx
 import pytest
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 from starlette.responses import Response
 
+from app.auth.next_page import safe_next
 from app.auth.sessions import SESSION_COOKIE_NAME, create_session
 from app.auth.users import find_or_create_google_user
 from app.database import Base, get_db
-from app.main import app
+from app.main import app, google_oauth
 from app.models.user import User
 
 CLAIMS = {
@@ -73,7 +76,7 @@ async def test_new_google_user_has_an_incomplete_profile(signed_in):
         user = (await client.get("/api/auth/me")).json()["user"]
 
     assert user["profile_complete"] is False
-    assert user["full_name"] is None
+    assert user["full_name"] == "Google Person"
     assert user["phone"] is None
     assert user["language"] == "fr"
 
@@ -104,7 +107,6 @@ async def test_next_google_login_keeps_the_saved_profile(profile_db, signed_in):
         db.commit()
 
     user = _saved_user(profile_db)
-    assert user.name == "New Google Name"
     assert user.full_name == "Fatima Zahra"
     assert user.profile_complete is True
 
@@ -153,3 +155,56 @@ async def test_profile_needs_a_session_and_a_csrf_token(profile_db, signed_in):
     assert no_session.status_code == 401
     assert no_csrf.status_code == 403
     assert _saved_user(profile_db).profile_complete is False
+
+
+@pytest.mark.parametrize(
+    ("asked", "given"),
+    [
+        ("/new/plumber?step=2&send=1", "/new/plumber?step=2&send=1"),
+        (None, "/"),
+        ("", "/"),
+        ("https://evil.com", "/"),
+        ("//evil.com", "/"),
+        ("/\\evil.com", "/"),
+        ("/\t/evil.com", "/"),
+    ],
+)
+def test_next_is_always_a_page_of_this_website(asked, given):
+    assert safe_next(asked) == given
+
+
+@pytest.mark.anyio
+async def test_google_login_leads_back_to_the_page_the_user_wanted(profile_db, monkeypatch):
+    google = google_oauth.create_client("google")
+    nonce = None
+
+    async def metadata():
+        return {"authorization_endpoint": "https://accounts.google.com/auth"}
+
+    async def token(_request):
+        return {"userinfo": {**CLAIMS, "nonce": nonce}}
+
+    monkeypatch.setattr(google, "load_server_metadata", metadata)
+    monkeypatch.setattr(google, "authorize_access_token", token)
+    wanted = "/new/plumber?step=2&send=1"
+
+    async def sign_in(client, state=None):
+        nonlocal nonce
+        login = await client.get("/api/auth/google/login", params={"next": wanted})
+        query = parse_qs(urlparse(login.headers["location"]).query)
+        nonce = query["nonce"][0]
+        callback = await client.get(
+            "/api/auth/google/callback", params={"state": state or query["state"][0], "code": "x"}
+        )
+        page = urlparse(callback.headers["location"])
+        return page.path, parse_qs(page.query), callback.headers["location"]
+
+    async with _client() as client:
+        assert (await sign_in(client, state="wrong"))[:2] == (
+            "/login",
+            {"error": ["oauth"], "next": [wanted]},
+        )
+        assert (await sign_in(client))[:2] == ("/welcome", {"next": [wanted]})
+        csrf = (await client.get("/api/auth/csrf")).json()["csrf_token"]
+        await client.put("/api/auth/profile", json=PROFILE, headers={"X-CSRF-Token": csrf})
+        assert (await sign_in(client))[2] == wanted

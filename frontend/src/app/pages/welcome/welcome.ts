@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, ElementRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormControl,
@@ -7,10 +8,14 @@ import {
   ReactiveFormsModule,
   ValidationErrors,
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+
 import { AuthFrame } from '../../auth-frame/auth-frame';
-import { AuthService, Language } from '../../auth/auth.service';
+import { AuthService } from '../../auth/auth.service';
+import { nextParams, safeNext } from '../../auth/next';
 import { moroccanDigits, spacedPhone } from '../../auth/phone';
+import { Avatar } from '../../base/icons';
+import { Language, language, LANGUAGE_NAMES, setLanguage, texts } from '../../texts/texts';
 
 function nameValidator(control: AbstractControl<string>): ValidationErrors | null {
   return control.value.trim().length >= 2 ? null : { name: true };
@@ -22,28 +27,39 @@ function phoneValidator(control: AbstractControl<string>): ValidationErrors | nu
 
 /** Shown once, after the first Google sign-in. Nothing here is verified yet. */
 @Component({
-  imports: [AuthFrame, ReactiveFormsModule],
   selector: 'app-welcome',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [AuthFrame, Avatar, ReactiveFormsModule],
   styleUrl: './welcome.css',
   templateUrl: './welcome.html',
 })
 export class Welcome {
+  protected readonly t = texts;
+  protected readonly languages: readonly Language[] = ['fr', 'ar'];
+  protected readonly names = LANGUAGE_NAMES;
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  private readonly next = safeNext(inject(ActivatedRoute).snapshot.queryParamMap.get('next'));
 
   readonly user = this.auth.currentUser;
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
 
   readonly form = new FormGroup({
-    fullName: new FormControl(this.user()?.full_name ?? this.user()?.name ?? '', {
+    fullName: new FormControl(this.user()?.full_name ?? '', {
       nonNullable: true,
       validators: nameValidator,
     }),
     phone: new FormControl('', { nonNullable: true, validators: phoneValidator }),
-    language: new FormControl<Language>(this.user()?.language ?? 'fr', { nonNullable: true }),
+    language: new FormControl<Language>(language(), { nonNullable: true }),
   });
+
+  constructor() {
+    // The page speaks the chosen language at once.
+    this.form.controls.language.valueChanges.pipe(takeUntilDestroyed()).subscribe(setLanguage);
+  }
 
   showError(field: 'fullName' | 'phone'): boolean {
     const control = this.form.controls[field];
@@ -72,14 +88,16 @@ export class Welcome {
     this.auth
       .saveProfile({ full_name: fullName.trim(), phone: `+212${digits}`, language })
       .subscribe({
-        next: () => void this.router.navigateByUrl('/account'),
+        next: () => void this.router.navigateByUrl(this.next, { replaceUrl: true }),
         error: (error: unknown) => {
           this.saving.set(false);
-          this.error.set(
-            error instanceof HttpErrorResponse && error.status === 422
-              ? 'Vérifiez votre nom et votre numéro.'
-              : 'Votre profil n’a pas été enregistré. Réessayez.',
-          );
+          const status = error instanceof HttpErrorResponse ? error.status : 0;
+          if (status === 401) {
+            this.auth.forget();
+            void this.router.navigate(['/login'], { queryParams: nextParams(this.next) });
+            return;
+          }
+          this.error.set(status === 422 ? texts.welcome.refused : texts.welcome.failed);
         },
       });
   }

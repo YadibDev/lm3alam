@@ -7,7 +7,7 @@ import pytest
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 
-from app.auth.settings import GoogleAuthSettings
+from app.auth.settings import AuthConfigurationError, GoogleAuthSettings
 from app.database import Base, get_db
 from app.models.session import Session as AuthSession
 from app.models.user import User
@@ -158,7 +158,7 @@ async def test_valid_callback_creates_google_user(monkeypatch, tmp_path):
             )
 
         assert response.status_code == 303
-        assert response.headers["location"] == "/account"
+        assert response.headers["location"] == "/welcome"
         session_cookie = next(
             value
             for value in response.headers.get_list("set-cookie")
@@ -181,3 +181,26 @@ async def test_valid_callback_creates_google_user(monkeypatch, tmp_path):
     finally:
         app.dependency_overrides.pop(get_db, None)
         engine.dispose()
+
+
+@pytest.mark.parametrize(
+    ("redirect_uri", "accepted"),
+    [
+        ("https://maalem.example/api/auth/google/callback", True),
+        ("http://localhost:4200/api/auth/google/callback", True),
+        ("http://maalem.example/api/auth/google/callback", False),
+        ("http://localhost.evil.com/api/auth/google/callback", False),
+    ],
+)
+def test_the_callback_uses_https_except_on_localhost(redirect_uri, accepted):
+    environment = {
+        "GOOGLE_CLIENT_ID": "id",
+        "GOOGLE_CLIENT_SECRET": "secret",
+        "GOOGLE_REDIRECT_URI": redirect_uri,
+        "AUTH_SESSION_SECRET": "x" * 32,
+    }
+    if accepted:
+        assert GoogleAuthSettings.from_env(environment).redirect_uri == redirect_uri
+    else:
+        with pytest.raises(AuthConfigurationError):
+            GoogleAuthSettings.from_env(environment)

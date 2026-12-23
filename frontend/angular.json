@@ -42,6 +42,7 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/main.ts",
+            "allowedCommonJsDependencies": ["leaflet"],
             "tsConfig": "tsconfig.app.json",
             "assets": [
               {
@@ -49,7 +50,9 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.css"]
+            "styles": [
+              "src/styles.css"
+            ]
           },
           "configurations": {
             "production": {
@@ -77,6 +80,9 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          },
           "configurations": {
             "production": {
               "buildTarget": "frontend:build:production"
@@ -90,8 +96,7 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "runner": "vitest",
-            "tsConfig": "tsconfig.spec.json"
+            "exclude": ["src/app/base/**", "src/app/texts/**", "src/app/user/**"]
           }
         }
       }

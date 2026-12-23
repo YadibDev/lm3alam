@@ -133,7 +133,7 @@ Never commit `.env` or real secrets.
 - Store only a digest of the opaque `lm3alam_session` cookie; never expose provider tokens to Angular.
 - Protect logout with the session CSRF token from `GET /api/auth/csrf`.
 
-`GET /api/health` checks the database connection. Auth endpoints are `/api/auth/google/login`, `/api/auth/google/callback`, `/api/auth/me`, `/api/auth/csrf`, and `POST /api/auth/logout`. FastAPI documentation is served at `/api/docs`.
+`GET /api/health` checks the database connection. Auth endpoints are `/api/auth/google/login`, `/api/auth/google/callback`, `/api/auth/me`, `/api/auth/csrf`, `PUT /api/auth/profile`, and `POST /api/auth/logout`. FastAPI documentation is served at `/api/docs`.
 
 ## 8. First-time setup
 

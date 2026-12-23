@@ -1,7 +1,6 @@
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService, AuthUser } from './auth.service';
 import { authInterceptor } from './auth.interceptor';
@@ -9,14 +8,13 @@ import { authInterceptor } from './auth.interceptor';
 describe('AuthService', () => {
   let auth: AuthService;
   let http: HttpTestingController;
-  let router: Router;
 
   const user: AuthUser = {
-    id: '36a75a46-6fa3-4c50-a1de-b192e5108f11',
+    id: 7,
     email: 'person@example.com',
-    name: 'Google Person',
-    picture: null,
     full_name: 'Fatima Zahra',
+    first_name: 'Fatima',
+    photo_url: null,
     phone: '+212612345678',
     language: 'fr',
     profile_complete: true,
@@ -27,13 +25,10 @@ describe('AuthService', () => {
       providers: [
         provideHttpClient(withInterceptors([authInterceptor])),
         provideHttpClientTesting(),
-        provideRouter([]),
       ],
     });
     auth = TestBed.inject(AuthService);
     http = TestBed.inject(HttpTestingController);
-    router = TestBed.inject(Router);
-    vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
   });
 
   afterEach(() => http.verify());
@@ -69,20 +64,6 @@ describe('AuthService', () => {
     expect(auth.currentUser()?.full_name).toBe('Omar');
   });
 
-  it('returns to login when the session ended before the profile was saved', async () => {
-    await loadAuthenticatedUser();
-    const saving = firstValueFrom(
-      auth.saveProfile({ full_name: 'Omar', phone: '+212612345678', language: 'fr' }),
-    );
-    http
-      .expectOne('/api/auth/csrf')
-      .flush({ detail: 'Not authenticated' }, { status: 401, statusText: 'Unauthorized' });
-
-    await expect(saving).rejects.toMatchObject({ status: 401 });
-    expect(auth.currentUser()).toBeNull();
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/login');
-  });
-
   it('retrieves CSRF before posting logout', async () => {
     await loadAuthenticatedUser();
     const logout = firstValueFrom(auth.logout());
@@ -97,7 +78,6 @@ describe('AuthService', () => {
 
     await logout;
     expect(auth.currentUser()).toBeNull();
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/login');
   });
 
   it('clears local auth after CSRF retrieval returns 401 without retrying', async () => {
@@ -111,7 +91,6 @@ describe('AuthService', () => {
     http.expectNone('/api/auth/logout');
     http.expectNone('/api/auth/csrf');
     expect(auth.currentUser()).toBeNull();
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/login');
   });
 
   it('clears local auth after logout returns 401 without retrying', async () => {
@@ -126,7 +105,6 @@ describe('AuthService', () => {
     http.expectNone('/api/auth/logout');
     http.expectNone('/api/auth/csrf');
     expect(auth.currentUser()).toBeNull();
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/login');
   });
 
   it('shows a 403 logout error without clearing auth or retrying', async () => {
@@ -140,10 +118,11 @@ describe('AuthService', () => {
     await expect(logout).rejects.toMatchObject({ status: 403 });
     http.expectNone('/api/auth/logout');
     expect(auth.currentUser()).toEqual(user);
-    expect(auth.logoutError()).toBeTruthy();
+    expect(auth.logoutFailed()).toBe(true);
   });
 
-  it('adds CSRF to state-changing API requests only', () => {
+  it('adds CSRF to state-changing API requests only', async () => {
+    await loadAuthenticatedUser();
     const client = TestBed.inject(HttpClient);
     for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
       client.request(method, '/api/resource').subscribe();
@@ -161,5 +140,13 @@ describe('AuthService', () => {
     const readRequest = http.expectOne('/api/resource');
     expect(readRequest.request.headers.has('X-CSRF-Token')).toBe(false);
     readRequest.flush(null);
+  });
+
+  it('sends the requests of a visitor without a login as they are', () => {
+    TestBed.inject(HttpClient).post('/api/chat', {}).subscribe();
+    http.expectNone('/api/auth/csrf');
+    const request = http.expectOne('/api/chat');
+    expect(request.request.headers.has('X-CSRF-Token')).toBe(false);
+    request.flush(null);
   });
 });
