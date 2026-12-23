@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Api } from '../base/api';
 import { Icon } from '../base/icon';
 import { Avatar, TradeIcon } from '../base/icons';
+import { Logo } from '../base/logo';
 import { PricePicker } from '../base/price-picker';
 import { Session } from '../base/session';
 import { Trade, TradesResponse } from '../base/types';
@@ -26,7 +27,7 @@ const USUAL = { low: 100, high: 200 };
 /** Route `/about`: presents maalem to someone who does not know it yet. */
 @Component({
   selector: 'app-landing-page',
-  imports: [RouterLink, Icon, Avatar, TradeIcon, PricePicker, Model3d],
+  imports: [RouterLink, Icon, Avatar, TradeIcon, PricePicker, Model3d, Logo],
   templateUrl: './landing-page.html',
   styleUrl: './landing-page.css',
 })

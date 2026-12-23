@@ -1,6 +1,6 @@
 <div class="hero">
   <header class="wide top">
-    <a routerLink="/" class="logo" [attr.aria-label]="t.homeLabel">{{ t.brand }}</a>
+    <a routerLink="/" class="logo" [attr.aria-label]="t.homeLabel"><app-logo /></a>
     <span class="top-links">
       <button type="button" class="link lang" [attr.lang]="other()" (click)="switchLanguage()">
         {{ names[other()] }}
@@ -142,7 +142,7 @@
 </main>
 
 <footer class="wide">
-  <span class="logo">{{ t.brand }}</span>
+  <span class="logo"><app-logo /></span>
   <nav [attr.aria-label]="t.brand">
     <a routerLink="/home" class="link">{{ words().start }}</a>
     <a routerLink="/maalem" class="link">{{ t.header.becomeMaalem }}</a>

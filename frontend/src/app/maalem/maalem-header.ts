@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { timeOfDay } from '../base/format';
 import { Avatar } from '../base/icons';
+import { Logo } from '../base/logo';
 import { texts } from '../texts/texts';
 import { MaalemStore } from './maalem-store';
 import { words } from './words';
@@ -11,12 +12,14 @@ import { words } from './words';
  * On "Gains" the money takes the place of the switch. */
 @Component({
   selector: 'app-maalem-header',
-  imports: [RouterLink, Avatar],
+  imports: [RouterLink, Avatar, Logo],
   template: `
     @if (store.me(); as me) {
       <header class="wide" [class.off]="!earnings() && !me.is_available" [class.money]="earnings()">
         <nav [attr.aria-label]="words().menu">
-          <a routerLink="/maalem" class="logo" [attr.aria-label]="t.homeLabel">{{ t.brand }}</a>
+          <a routerLink="/maalem" class="logo" [attr.aria-label]="t.homeLabel"
+            ><app-logo class="case-on-phone"
+          /></a>
           <a
             routerLink="/maalem"
             class="tab"
@@ -91,6 +94,8 @@ import { words } from './words';
       gap: 2px;
     }
     .logo {
+      display: flex;
+      align-items: center;
       margin-inline-end: 12px;
       font-size: 29px;
       line-height: 44px;

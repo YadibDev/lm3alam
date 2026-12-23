@@ -20,7 +20,11 @@ import { texts } from '../texts/texts';
     <span class="word">{{ t.brand }}<span class="tape" aria-hidden="true"></span></span>
   `,
   styles: `
+    /* its own colours on every page (the maalem side turns --blue into ink) */
     :host {
+      --logo-blue: #1e46b8;
+      --logo-tape: #ffc21a;
+      --logo-ink: #0f1b3d;
       display: inline-flex;
       align-items: flex-end;
       gap: 0.2em;
@@ -33,14 +37,14 @@ import { texts } from '../texts/texts';
       height: 1.12em;
     }
     .body {
-      fill: var(--blue);
+      fill: var(--logo-blue);
     }
     .window {
-      fill: var(--tape);
+      fill: var(--logo-tape);
     }
     .m {
       fill: none;
-      stroke: var(--ink);
+      stroke: var(--logo-ink);
       stroke-width: 2.6;
       stroke-linecap: round;
     }
@@ -55,13 +59,19 @@ import { texts } from '../texts/texts';
       height: 0.235em;
       margin-block-start: 0.06em;
       margin-inline: -0.5em -0.12em;
-      border: 1px solid var(--ink);
+      border: 1px solid var(--logo-ink);
       background:
-        repeating-linear-gradient(to right, var(--ink) 0 1px, transparent 1px 0.12em) 0 0 / 100% 45%
-          no-repeat,
-        repeating-linear-gradient(to right, var(--ink) 0 1px, transparent 1px 0.48em) 0 0 / 100% 70%
-          no-repeat,
-        var(--tape);
+        repeating-linear-gradient(to right, var(--logo-ink) 0 1px, transparent 1px 0.12em) 0 0 /
+          100% 45% no-repeat,
+        repeating-linear-gradient(to right, var(--logo-ink) 0 1px, transparent 1px 0.48em) 0 0 /
+          100% 70% no-repeat,
+        var(--logo-tape);
+    }
+    /* where a phone has no room for the name beside the rest (the page asks with this class) */
+    @media (max-width: 419px) {
+      :host(.case-on-phone) .word {
+        display: none;
+      }
     }
     .tape::after {
       content: '';
@@ -70,7 +80,7 @@ import { texts } from '../texts/texts';
       inset-inline-end: -0.1em;
       width: 0.1em;
       border-radius: 1px;
-      background: var(--ink);
+      background: var(--logo-ink);
     }
   `,
 })

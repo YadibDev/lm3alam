@@ -21,6 +21,12 @@ h3 {
   font-weight: 700;
   letter-spacing: -0.05em;
 }
+/* the logo, the language and "Se connecter" stay on one line on a small phone */
+@media (max-width: 379px) {
+  .logo {
+    font-size: 22px;
+  }
+}
 .amount {
   display: flex;
   align-items: baseline;
