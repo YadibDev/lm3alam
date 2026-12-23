@@ -90,6 +90,13 @@ export const routes: Routes = [
     title: 'login',
   },
   {
+    path: 'register',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./pages/login/login').then((m) => m.Login),
+    data: { register: true },
+    title: 'register',
+  },
+  {
     path: 'welcome',
     canActivate: [incompleteProfileGuard],
     loadComponent: () => import('./pages/welcome/welcome').then((m) => m.Welcome),

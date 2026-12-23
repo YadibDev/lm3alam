@@ -18,7 +18,7 @@ To act as a test person without Google (development only): `python scripts/test_
 `backend/alembic/versions/standin_0001_users_maalems.py` (`users`, `maalems`) and
 `standin_0002_offers.py` (`maalem_trades`, `offers`, `price_changes`) create the tables exactly as in
 section 6 of `docs/user-part.md`. The chain is
-`standin_0001 → user_part_0001 → standin_0002 → user_part_0002 → auth_0001 → maalem_part_0001`
+`standin_0001 → user_part_0001 → standin_0002 → user_part_0002 → auth_0001 → maalem_part_0001 → auth_0002`
 (`user_part_0002` writes the Arabic names of the problems; `auth_0001` completes `users` for the login and adds
 `sessions`). There is one `users` table. The migrations already ran on the team's databases, so do not remove or
 reorder them: person 2 adds a new migration after the last one.

@@ -25,7 +25,7 @@ function phoneValidator(control: AbstractControl<string>): ValidationErrors | nu
   return moroccanDigits(control.value) ? null : { phone: true };
 }
 
-/** Shown once, after the first Google sign-in. Nothing here is verified yet. */
+/** Shown once, after the first sign-in. Nothing here is verified yet. */
 @Component({
   selector: 'app-welcome',
   changeDetection: ChangeDetectionStrategy.OnPush,

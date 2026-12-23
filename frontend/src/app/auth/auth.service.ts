@@ -91,6 +91,17 @@ export class AuthService {
     return request;
   }
 
+  /** With an email and a password. `register` makes the account first. */
+  signIn(how: 'login' | 'register', email: string, password: string): Observable<AuthUser> {
+    return this.http.post<AuthUser>(`/api/auth/${how}`, { email, password }).pipe(
+      tap((user) => {
+        this.forgetCsrfToken();
+        this.userState.set(user);
+        this.sessionLoaded.set(true);
+      }),
+    );
+  }
+
   /** The interceptor adds the CSRF token to this and to every other change. */
   saveProfile(profile: ProfileUpdate): Observable<AuthUser> {
     return this.http

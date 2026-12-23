@@ -22,6 +22,8 @@ class User(Base):
     # Empty for the test people of scripts/seed_dev.py, who never sign in with Google.
     google_subject: Mapped[str | None] = mapped_column(String(255), unique=True)
     email: Mapped[str | None] = mapped_column(String(320), unique=True)
+    # Empty for Google accounts. See app/auth/password.py.
+    password_hash: Mapped[str | None] = mapped_column(Text)
     # Google's name at the first sign-in, then what the user writes in the profile.
     full_name: Mapped[str] = mapped_column(Text, default="", server_default="")
     # Not verified, so not unique: anyone could type someone else's number.

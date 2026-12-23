@@ -1,5 +1,5 @@
 <app-auth-frame>
-  <h1>{{ t.login.title }}</h1>
+  <h1>{{ register() ? t.login.registerTitle : t.login.title }}</h1>
   <p class="intro">{{ t.login.intro }}</p>
   @if (error(); as error) {
     <p class="error-box" role="alert">{{ error }}</p>
@@ -34,5 +34,55 @@
     </span>
     {{ t.login.google }}
   </a>
-  <p class="small muted note">{{ t.login.firstVisit }}</p>
+  <p class="or" aria-hidden="true">{{ t.login.or }}</p>
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="email">{{ t.login.email }}</label>
+      <input
+        id="email"
+        class="input"
+        type="email"
+        dir="ltr"
+        autocomplete="username"
+        maxlength="320"
+        formControlName="email"
+        [attr.aria-invalid]="showError('email')"
+        [attr.aria-describedby]="showError('email') ? 'email-error' : null"
+      />
+      @if (showError('email')) {
+        <p id="email-error" class="field-error">{{ t.login.emailError }}</p>
+      }
+    </div>
+    <div class="field">
+      <label for="password">{{ t.login.password }}</label>
+      <input
+        id="password"
+        class="input"
+        type="password"
+        dir="ltr"
+        maxlength="128"
+        formControlName="password"
+        [attr.autocomplete]="register() ? 'new-password' : 'current-password'"
+        [attr.aria-invalid]="showError('password')"
+        [attr.aria-describedby]="register() || showError('password') ? 'password-help' : null"
+      />
+      @if (register() || showError('password')) {
+        <p id="password-help" [class]="showError('password') ? 'field-error' : 'small muted'">
+          {{ register() ? t.login.passwordRule : t.login.passwordError }}
+        </p>
+      }
+    </div>
+    @if (failed()) {
+      <p class="error-box" role="alert">{{ failed() }}</p>
+    }
+    <button class="btn btn-ink-outline full" type="submit" [disabled]="busy()">
+      {{ register() ? t.login.register : t.login.signIn }}
+    </button>
+  </form>
+  <p class="note">
+    {{ register() ? t.login.haveAccount : t.login.noAccount }}
+    <a class="link" [routerLink]="register() ? '/login' : '/register'" [queryParams]="keepNext">{{
+      register() ? t.login.signIn : t.login.register
+    }}</a>
+  </p>
 </app-auth-frame>

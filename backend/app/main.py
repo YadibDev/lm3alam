@@ -18,6 +18,7 @@ from app.auth.google import (
     create_google_oauth,
     validate_google_callback,
 )
+from app.auth.password import Credentials, NewCredentials, forget_tries, limit_tries, register, sign_in
 from app.auth.profile import ProfileUpdate, serialize_user
 from app.auth.sessions import (
     create_session,
@@ -110,6 +111,36 @@ async def google_callback(
         return back_to_login("identity")
     finally:
         request.session.clear()
+
+
+@app.post("/api/auth/register", tags=["auth"], status_code=201)
+def register_with_password(
+    credentials: NewCredentials,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+):
+    """A new account, signed in. The profile form asks for the name and phone next."""
+    limit_tries(request, credentials.email)
+    user = register(db, credentials)
+    create_session(db, user, response, auth_settings.session_days)
+    db.commit()
+    return serialize_user(user)
+
+
+@app.post("/api/auth/login", tags=["auth"])
+def login_with_password(
+    credentials: Credentials,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+):
+    limit_tries(request, credentials.email)
+    user = sign_in(db, credentials)
+    forget_tries(request, credentials.email)
+    create_session(db, user, response, auth_settings.session_days)
+    db.commit()
+    return serialize_user(user)
 
 
 @app.get("/api/auth/me", tags=["auth"])
