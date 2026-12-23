@@ -23,7 +23,9 @@ section 6 of `docs/user-part.md`. The chain is
 `sessions`). There is one `users` table. The migrations already ran on the team's databases, so do not remove or
 reorder them: person 2 adds a new migration after the last one.
 
-## The maalem side — person 2
+## The maalem side — person 2: done
+
+A real maalem does the whole job on `/maalem` (`docs/maalem-part.md`). The script below is only for the tests.
 
 | Where | What it does now |
 |---|---|
@@ -43,8 +45,7 @@ Every page exists now. `frontend/src/app/base/soon-page.ts` is only used for unk
 `/ar` and `/fr` are not "Bientôt" pages any more: they choose the language and open `/` (the first page
 for visitors, the home page `/home` for someone signed in).
 
-**Bouch3ayb (person 4) is hidden for now:** no link on any page and no `/bouch3ayb` page. To bring it back,
-revert the commit "User part website: hide Bouch3ayb for now" (`git log --grep Bouch3ayb`).
+Bouch3ayb (person 4) is on every page (`frontend/src/app/bouch3ayb/`).
 
 ## Data the team must still give
 

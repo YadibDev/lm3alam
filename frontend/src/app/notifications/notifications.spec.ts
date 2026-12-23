@@ -4,6 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 
 import { AuthService, AuthUser } from '../auth/auth.service';
+import { Api } from '../base/api';
 import { onJobChanged } from '../base/job-changes';
 import { setLanguage } from '../texts/texts';
 import { Bell, notificationPageSize } from './bell';
@@ -33,9 +34,13 @@ class FakeSource {
   onmessage?: (event: { data: string }) => void;
   onerror?: () => void;
   close = vi.fn();
+  beat?: () => void;
   constructor(readonly url: string) {
     FakeSource.last = this;
     FakeSource.opened++;
+  }
+  addEventListener(_kind: 'beat', heard: () => void): void {
+    this.beat = heard;
   }
   say = (job: number, news: boolean) => this.onmessage?.({ data: JSON.stringify({ job, news }) });
 }
@@ -197,6 +202,29 @@ describe('Notifications', () => {
     ]);
     shown[0].onclick!();
     expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith('/jobs/30');
+  });
+
+  it('notices a connection that went silent, and says so at once', async () => {
+    await connect();
+    vi.useFakeTimers();
+    try {
+      FakeSource.last.beat!();
+      vi.advanceTimersByTime(10_000);
+      FakeSource.last.beat!(); // the server is still there
+      vi.advanceTimersByTime(10_000);
+      expect(FakeSource.opened).toBe(1);
+      vi.stubGlobal('fetch', async () => {
+        throw new TypeError('no network');
+      });
+      const silent = FakeSource.last;
+      vi.advanceTimersByTime(3_000);
+      expect(silent.close).toHaveBeenCalled();
+      expect(FakeSource.opened).toBe(2); // tries again
+      await vi.advanceTimersByTimeAsync(10);
+      expect(TestBed.inject(Api).online()).toBe(false); // the red bar
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('stops at the sign-out, and forgets the notifications', async () => {

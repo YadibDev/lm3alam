@@ -8,6 +8,7 @@
   [class.left]="onLeft()"
   [class.drag]="dragging()"
   [class.open]="chat.isOpen()"
+  [class.away]="chat.onPage()"
   [style.left.px]="at().x"
   [style.top.px]="at().y"
   (pointerdown)="grab($event)"
@@ -27,6 +28,8 @@
     [side]="onLeft() ? 1 : -1"
     [open]="tapeOut()"
     [calmFps]="chat.isOpen() ? 8 : 0"
+    [load]="solid() && !chat.onPage()"
+    [visible]="!chat.onPage()"
   >
     <svg class="flat" viewBox="8 6 74 82">
       <path

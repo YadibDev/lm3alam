@@ -15,7 +15,7 @@ from app.user_part.errors import not_found
 from app.user_part.geo import LatLng
 from app.user_part.models import JobMedia
 
-from . import notifications, offers
+from . import notifications, offers, work
 from .current import Maalem, current_maalem, get_maalem, register_maalem, set_available
 from .earnings import earnings_json
 from .views import job_detail_json, jobs_json, maalem_json, notifications_json, offer_json, offers_json
@@ -28,6 +28,12 @@ class OfferTerms(BaseModel):
     amount: int
     parts_included: bool = False
     eta_minutes: Literal[10, 15, 30, 45]
+
+
+class FinalPrice(BaseModel):
+    amount: int
+    parts_included: bool = False
+    reason: str = Field(default="", max_length=300)
 
 
 class NewMaalem(BaseModel):
@@ -109,7 +115,57 @@ def post_offer(
     return offer_json(offers.send_offer(db, maalem, job_id, body))
 
 
-# ---------------------------------------------------------------- "Mes candidatures"
+# ---------------------------------------------------------------- the chosen maalem does the job
+# Each answers the job like GET /maalem/jobs/{id}. 409 `job_gone` when it is not their turn.
+
+
+@router.post("/maalem/jobs/{job_id}/arrived")
+def post_arrived(job_id: int, maalem: Maalem = Depends(current_maalem), db: Session = Depends(get_db)):
+    work.arrive(db, maalem, job_id)
+    return get_job(job_id, maalem, db)
+
+
+@router.post("/maalem/jobs/{job_id}/price")
+def post_price(
+    job_id: int,
+    body: FinalPrice,
+    maalem: Maalem = Depends(current_maalem),
+    db: Session = Depends(get_db),
+):
+    """The final price, or a later change. The customer accepts or refuses it. 422 `bad_price`."""
+    work.send_price(db, maalem, job_id, body.amount, body.parts_included, body.reason)
+    return get_job(job_id, maalem, db)
+
+
+@router.delete("/maalem/jobs/{job_id}/price")
+def delete_price(job_id: int, maalem: Maalem = Depends(current_maalem), db: Session = Depends(get_db)):
+    """Take back the price that waits for the customer."""
+    work.take_back_price(db, maalem, job_id)
+    return get_job(job_id, maalem, db)
+
+
+@router.post("/maalem/jobs/{job_id}/start")
+def post_start(job_id: int, maalem: Maalem = Depends(current_maalem), db: Session = Depends(get_db)):
+    """409 `price_waiting`, or `price_needed`: a visit needs an accepted final price first."""
+    work.start(db, maalem, job_id)
+    return get_job(job_id, maalem, db)
+
+
+@router.post("/maalem/jobs/{job_id}/finish")
+def post_finish(job_id: int, maalem: Maalem = Depends(current_maalem), db: Session = Depends(get_db)):
+    """The customer then confirms the amount paid. 409 `price_waiting`."""
+    work.finish(db, maalem, job_id)
+    return get_job(job_id, maalem, db)
+
+
+@router.post("/maalem/jobs/{job_id}/cancel")
+def post_cancel(job_id: int, maalem: Maalem = Depends(current_maalem), db: Session = Depends(get_db)):
+    """Until the work starts. The job goes out again to the others."""
+    work.cancel(db, maalem, job_id)
+    return get_job(job_id, maalem, db)
+
+
+# ---------------------------------------------------------------- "Mes offres"
 
 
 @router.get("/maalem/offers")

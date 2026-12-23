@@ -31,6 +31,7 @@ const offer = (id: number, state: OfferState = 'pending') => ({
 });
 const job = (id: number, name = 'Fuite d’eau', my_offer: object | null = null) => ({
   id,
+  status: 'open',
   is_open: true,
   problem: { id: 'leak', name, name_ar: 'تسرّب الماء' },
   description: '',
@@ -44,6 +45,7 @@ const job = (id: number, name = 'Fuite d’eau', my_offer: object | null = null)
   my_offer,
   media: [],
   contact: null,
+  work: null as object | null,
 });
 const page = (...offers: object[]) => ({ offers, counts: {}, next: null });
 
@@ -152,13 +154,13 @@ describe('The maalem side', () => {
 
     answers['/maalem/jobs/8'] = chosen('arrived');
     await open({ id: '8' });
-    expect(text()).toContain('Vous êtes chez le client.');
+    expect(text()).toContain('Vous êtes chez le client');
     expect(now()).toBe('2 Sur place');
     expect(text()).not.toContain('J’arrive en');
 
     answers['/maalem/jobs/8'] = chosen('closed', 250);
     await open({ id: '8' });
-    expect(text()).toContain('Travail terminé. Le client a payé 250 DH.');
+    expect(text()).toContain('Vous avez reçu 250 DH.');
     expect(all('.progress .step.done').length).toBe(4);
   });
 
@@ -213,7 +215,7 @@ describe('The maalem side', () => {
     await settle();
     expect(all('app-job-card').length).toBe(0);
     expect(text()).toContain('Votre proposition : 50 DH la visite');
-    expect(all('.tabs [aria-current]')[0].textContent).toContain('Mes candidatures');
+    expect(all('.tabs [aria-current]')[0].textContent).toContain('Mes offres');
   });
 
   it('a filter asks the server, and says when it is empty', async () => {
@@ -223,7 +225,7 @@ describe('The maalem side', () => {
     await settle();
     expect(asked).toContain('GET /maalem/offers?limit=20&state=rejected');
     expect(button('Refusées').getAttribute('aria-pressed')).toBe('true');
-    expect(text()).toContain('Aucune candidature dans cette catégorie.');
+    expect(text()).toContain('Aucune offre dans cette catégorie.');
   });
 
   it('keeps done offers separate from all and provides the filter in Arabic', async () => {
@@ -263,7 +265,7 @@ describe('The maalem side', () => {
     expect(asked.filter((path) => path === 'GET /maalem/jobs').length).toBe(1);
     expect(button('Actualiser').disabled).toBe(false);
     expect(all('app-job-card').length).toBe(1);
-    expect(all('.toast')[0].textContent).toContain('Les offres sont à jour.');
+    expect(all('.toast')[0].textContent).toContain('Les travaux sont à jour.');
   });
 
   it('a job that arrives while the list is loading is shown', async () => {
@@ -328,6 +330,117 @@ describe('The maalem side', () => {
     expect(button('30').getAttribute('aria-pressed')).toBe('true');
   });
 
+  describe('the chosen maalem does the job', () => {
+    /** Job 1, accepted, at some step. */
+    const mine = (status: string, work: object = {}, amount_paid: number | null = null) => ({
+      ...job(1, 'Fuite d’eau', offer(1, 'accepted')),
+      status,
+      is_open: false,
+      amount_paid,
+      work: {
+        arrives_at: null,
+        visit_price: 50,
+        agreed_price: null,
+        parts_included: null,
+        pending_price: null,
+        result: null,
+        ...work,
+      },
+    });
+    const press = async (name: string) => {
+      button(name).click();
+      await settle();
+    };
+
+    it('from the door to the end, with the final price of a visit', async () => {
+      answers['/maalem/jobs/1'] = mine('assigned');
+      answers['/maalem/jobs/1/arrived'] = mine('arrived');
+      await open({ id: '1' });
+      await press('Je suis arrivé');
+      expect(asked).toContain('POST /maalem/jobs/1/arrived');
+      expect(text()).toContain('Regardez le problème, puis envoyez le prix final.');
+      expect(text()).not.toContain('Commencer le travail');
+
+      const pending_price = { amount: 160, parts_included: true, reason: 'Le tuyau est cassé.' };
+      answers['/maalem/jobs/1/price'] = answers['/maalem/jobs/1'] = mine('arrived', {
+        pending_price,
+      });
+      button('Monter de 10 dirhams').click();
+      (all('.check input')[0] as HTMLInputElement).click();
+      const reason = all('#reason')[0] as HTMLTextAreaElement;
+      reason.value = 'Le tuyau est cassé.';
+      reason.dispatchEvent(new Event('input'));
+      view.detectChanges();
+      await press('Envoyer le prix final\u00a0: 160 DH');
+      expect(sent['/maalem/jobs/1/price']).toEqual(pending_price);
+      expect(text()).toContain('Le client doit accepter 160 DH avant la suite.');
+      expect(text()).not.toContain('Commencer le travail');
+
+      // the customer accepts: the page hears it
+      answers['/maalem/jobs/1'] = mine('arrived', { agreed_price: 160 });
+      answers['/maalem/jobs/1/start'] = mine('working', { agreed_price: 160 });
+      jobChanged(1);
+      await settle();
+      expect(text()).toContain('Prix accepté');
+      await press('Commencer le travail');
+      expect(text()).toContain('Le travail a commencé');
+      expect(text()).not.toContain('Annuler ce travail');
+
+      answers['/maalem/jobs/1/finish'] = mine('finished', { agreed_price: 160 });
+      await press('Travail terminé');
+      expect(asked).not.toContain('POST /maalem/jobs/1/finish'); // asks first
+      await press('Oui, c’est terminé');
+      expect(text()).toContain('Le client confirme le montant payé.');
+      expect(all('app-job-work').length).toBe(0);
+    });
+
+    it('cancels only after a yes', async () => {
+      answers['/maalem/jobs/1'] = mine('assigned', { agreed_price: 150 });
+      await open({ id: '1' });
+      await press('Annuler ce travail');
+      await press('Non, garder ce travail');
+      expect(asked).not.toContain('POST /maalem/jobs/1/cancel');
+      answers['/maalem/jobs/1/cancel'] = job(1, 'Fuite d’eau', offer(1, 'cancelled'));
+      await press('Annuler ce travail');
+      await press('Oui, annuler');
+      expect(asked).toContain('POST /maalem/jobs/1/cancel');
+      expect(text()).toContain('Ce travail a été annulé après l’accord.');
+    });
+
+    it('takes a price back, and shows why the server refused a step', async () => {
+      const pending_price = { amount: 300, parts_included: false, reason: '' };
+      answers['/maalem/jobs/1'] = mine('working', { agreed_price: 150, pending_price });
+      answers['/maalem/jobs/1/price'] = mine('working', { agreed_price: 150 });
+      await open({ id: '1' });
+      await press('Retirer ce prix');
+      expect(asked).toContain('DELETE /maalem/jobs/1/price');
+      answers['/maalem/jobs/1/finish'] = 409;
+      await press('Travail terminé');
+      await press('Oui, c’est terminé');
+      expect(all('app-job-work [role=alert]').length).toBe(1);
+      expect(button('Travail terminé').disabled).toBe(false);
+    });
+
+    it('says what the maalem received', async () => {
+      const closed = { agreed_price: 160, result: 'repaired' };
+      answers['/maalem/jobs/1'] = mine('closed', closed, 160);
+      await open({ id: '1' });
+      expect(text()).toContain('Vous avez reçu 160 DH.');
+      expect(all('app-job-work').length).toBe(0);
+    });
+  });
+
+  it('withdraws an offer only after a yes', async () => {
+    answers['/maalem/jobs/1'] = job(1, 'Fuite d’eau', offer(1));
+    await open({ id: '1' });
+    button('Retirer mon offre').click();
+    await settle();
+    expect(asked).not.toContain('POST /maalem/offers/1/withdraw');
+    (all('dialog .danger')[0] as HTMLButtonElement).click();
+    await settle();
+    expect(asked).toContain('POST /maalem/offers/1/withdraw');
+  });
+
   it('switched off: a pause instead of the jobs', async () => {
     answers['/maalem/me'] = { ...ME, is_available: false };
     await open();
@@ -345,8 +458,13 @@ describe('The maalem side', () => {
     auth.currentUser.set(null);
     await open();
     const links = all('.stranger a').map((a) => a.getAttribute('href'));
-    expect(links).toEqual(['/register?next=%2Fmaalem', '/login?next=%2Fmaalem', '/']);
+    expect(links).toEqual(['/register?next=%2Fmaalem', '/login?next=%2Fmaalem', '/home']);
     expect(asked).toEqual([]);
+    expect(all('app-header .logo').length).toBe(1);
+    button('العربية').click();
+    view.detectChanges();
+    expect(all('h1')[0].textContent).toContain('انضمّ كمعلّم');
+    setLanguage('fr');
   });
 
   it('a customer becomes a maalem', async () => {

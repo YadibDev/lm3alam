@@ -27,7 +27,7 @@ router = APIRouter(prefix="/api/v1", tags=["live"])
 
 CHANNEL = "maalem_live"
 EVERYTHING = {"job": 0, "news": True}  # messages may have been lost: ask again
-BEAT_SECONDS = 25  # nginx closes a silent connection after 60
+BEAT_SECONDS = 5  # a page that hears nothing for a while knows it is offline (notifications/live.ts)
 LIFE_SECONDS = 300  # then the page connects again, and the login is checked again
 
 # The open pages of each person. Only touched by the event loop.
@@ -68,7 +68,7 @@ async def _messages(user_id: int):
             try:
                 message = await asyncio.wait_for(queue.get(), min(BEAT_SECONDS, left))
             except TimeoutError:
-                yield ":\n\n"
+                yield "event: beat\ndata:\n\n"
                 continue
             if message is None:
                 return

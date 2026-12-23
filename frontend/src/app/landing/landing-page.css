@@ -28,6 +28,9 @@ h3 {
 }
 
 /* ---------------------------------------------------------------- first screen */
+.yellow {
+  background: var(--tape);
+}
 .hero {
   position: relative;
   padding-bottom: 64px;
@@ -43,9 +46,10 @@ h3 {
 .top {
   min-height: 76px;
 }
-.lang {
-  min-height: var(--touch);
-  padding: 0 6px;
+/* blue on yellow is hard to read when small */
+.top app-language-button {
+  --blue: var(--ink);
+  --blue-dark: var(--ink);
 }
 .hero-body {
   display: grid;
@@ -254,27 +258,29 @@ a.trade:hover {
   font-size: 17px;
 }
 
-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 32px;
-  /* the last links stay readable next to Bouch3ayb */
-  padding-block: 28px 132px;
-  background: var(--white);
+@media (max-width: 379px) {
+  .logo {
+    font-size: 26px;
+  }
+  .top .btn {
+    padding-inline: 12px;
+  }
+  .demo app-price-picker {
+    --big: 62px;
+  }
 }
-footer nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 28px;
+@media (max-width: 349px) {
+  .logo {
+    font-size: 22px;
+  }
+  .top-links {
+    gap: 0;
+  }
+  .top .btn {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
 }
-footer .link {
-  display: flex;
-  align-items: center;
-  min-height: var(--touch);
-}
-
 @media (min-width: 700px) {
   .logo {
     font-size: 36px;

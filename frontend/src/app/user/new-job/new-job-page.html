@@ -100,7 +100,11 @@
 </ng-template>
 
 <ng-template #pricePart>
-  <h2 class="title price-title">{{ t.newJob.howMuch }}</h2>
+  @if (layout.desktop()) {
+    <h2 class="title price-title">{{ t.newJob.howMuch }}</h2>
+  } @else {
+    <h1 class="title price-title">{{ t.newJob.howMuch }}</h1>
+  }
   @if (unknownPrice()) {
     <div class="unknown card">
       <p class="strong">{{ t.newJob.unknownInfo1(trade()) }}</p>
@@ -127,7 +131,7 @@
     <div class="error-box send-error" role="alert">
       <p>{{ error.text }}</p>
       @if (error.jobLink) {
-        <a class="link" [routerLink]="error.jobLink">{{ t.errors.seeMyJob }}</a>
+        <a class="link tall" [routerLink]="error.jobLink">{{ t.errors.seeMyJob }}</a>
       }
     </div>
   }
@@ -203,21 +207,27 @@
         <app-page-state [error]="loadError()" (retry)="load()" />
       </main>
     } @else if (phoneStep() === 1) {
-      <main class="page-main side step1">
-        <ng-container *ngTemplateOutlet="problemPart" />
-        <ng-container *ngTemplateOutlet="helpPart" />
+      <main class="page-main">
+        <div class="page-main side step1">
+          <ng-container *ngTemplateOutlet="problemPart" />
+          <ng-container *ngTemplateOutlet="helpPart" />
+        </div>
+        <div class="bottom-bar">
+          <button type="button" class="btn btn-main" (click)="next()">
+            {{ t.newJob.continue }}
+          </button>
+        </div>
       </main>
-      <div class="bottom-bar">
-        <button type="button" class="btn btn-main" (click)="next()">{{ t.newJob.continue }}</button>
-      </div>
     } @else {
-      <main class="page-main step2">
-        <ng-container *ngTemplateOutlet="placePart" />
-        <ng-container *ngTemplateOutlet="pricePart" />
+      <main class="page-main">
+        <div class="page-main step2">
+          <ng-container *ngTemplateOutlet="placePart" />
+          <ng-container *ngTemplateOutlet="pricePart" />
+        </div>
+        <div class="bottom-bar">
+          <ng-container *ngTemplateOutlet="sendPart" />
+        </div>
       </main>
-      <div class="bottom-bar">
-        <ng-container *ngTemplateOutlet="sendPart" />
-      </div>
     }
   </div>
 }

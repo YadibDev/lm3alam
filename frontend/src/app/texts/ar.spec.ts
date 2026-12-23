@@ -106,7 +106,8 @@ describe('Arabic texts', () => {
     assert.equal(ar.sent.minutesLong(30), '30 دقيقة');
     assert.equal(ar.sent.minutesLong(5), '5 دقائق');
     assert.equal(ar.sent.minutesLong(2), 'دقيقتين');
-    assert.equal(ar.sent.minutes(30), '30 د'); // short, next to a big number
+    assert.equal(ar.sent.minutes(30), '30 دقيقة'); // the whole word: "د" alone is not clear
+    assert.equal(ar.sent.minutes(5), '5 دقائق');
     assert.equal(ar.offers.reviews(12), '12 تقييمًا');
     assert.equal(ar.finish.star(5), '5 نجمات');
   });

@@ -21,6 +21,7 @@ interface Words {
   write: string;
   send: string;
   failed: string;
+  tooMany: string;
 }
 
 const WORDS: Record<Language, Words> = {
@@ -44,6 +45,7 @@ const WORDS: Record<Language, Words> = {
     write: 'Écrivez ici',
     send: 'Envoyer',
     failed: 'Je n’ai pas pu répondre. Envoyez votre message encore une fois.',
+    tooMany: 'Vous posez beaucoup de questions. Attendez une minute, puis réessayez.',
   },
   ar: {
     name: 'بوشعيب',
@@ -65,6 +67,7 @@ const WORDS: Record<Language, Words> = {
     write: 'كتبو هنا',
     send: 'إرسال',
     failed: 'ما قدرتش نجاوب. عاودو صيفطو الرسالة.',
+    tooMany: 'سولتو بزاف ديال الأسئلة. تسناو دقيقة وعاودو.',
   },
 };
 

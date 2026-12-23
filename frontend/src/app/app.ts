@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 import { Bouch3ayb } from './bouch3ayb/bouch3ayb';
+import { words as helper } from './bouch3ayb/words';
 import { Api } from './base/api';
 import { Live } from './notifications/live';
 import { texts } from './texts/texts';
@@ -18,7 +19,7 @@ import { Icon } from './base/icon';
       </div>
     }
     <router-outlet />
-    <app-bouch3ayb />
+    <app-bouch3ayb role="complementary" [attr.aria-label]="helper().name" />
   `,
   styles: `
     .offline {
@@ -45,4 +46,5 @@ export class App {
 
   protected readonly api = inject(Api);
   protected readonly t = texts;
+  protected readonly helper = helper;
 }

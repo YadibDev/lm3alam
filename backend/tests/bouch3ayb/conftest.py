@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 # At the top, so the chat tests and this client use the same copy of the app: the user part imports it again.
+from app import limits  # isort: skip
 from app.main import app
 
 
@@ -19,6 +20,7 @@ def client():
 @pytest.fixture
 def ask(client):
     def _ask(question, topic=None):
+        limits.forget_all()  # these tests ask more than one person would
         response = client.post("/api/chat", json={"question": question, "topic": topic})
         assert response.status_code == 200, response.text
         return response.json()

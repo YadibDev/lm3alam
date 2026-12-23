@@ -1,10 +1,8 @@
-<div class="hero">
-  <header class="wide top">
+<header class="yellow">
+  <div class="wide top">
     <a routerLink="/" class="logo" [attr.aria-label]="t.homeLabel">{{ t.brand }}</a>
     <span class="top-links">
-      <button type="button" class="link lang" [attr.lang]="other()" (click)="switchLanguage()">
-        {{ names[other()] }}
-      </button>
+      <app-language-button />
       @if (session.me(); as me) {
         <a routerLink="/account" [attr.aria-label]="t.header.account">
           <app-avatar [url]="me.photo_url" [name]="me.first_name" [size]="44" />
@@ -13,47 +11,49 @@
         <a routerLink="/login" class="btn btn-ink">{{ t.header.signIn }}</a>
       }
     </span>
-  </header>
-
-  <div class="wide hero-body">
-    <div class="pitch">
-      <h1>{{ words().title }}</h1>
-      <p class="intro">{{ words().intro }}</p>
-      <div class="actions">
-        <a routerLink="/home" class="btn btn-main start">{{ words().start }}</a>
-        <button type="button" class="btn btn-ink-outline ask" (click)="ask()">
-          {{ words().ask }}
-        </button>
-      </div>
-    </div>
-
-    <section class="demo" aria-labelledby="demo-title">
-      <h2 id="demo-title">{{ words().demoTitle }}</h2>
-      <app-price-picker [(value)]="price" [min]="50" [usual]="usual" [legend]="legend()" />
-      <h3>{{ words().demoReplies }}</h3>
-      <ul>
-        @for (reply of replies(); track reply.name) {
-          <li>
-            <app-avatar [url]="reply.photo" [size]="48" />
-            <span class="who">
-              <span class="strong">{{ reply.name }}</span>
-              <span class="small muted">{{ t.offers.arrivesIn(reply.eta) }}</span>
-              <span class="small muted">{{ reply.kind }}</span>
-            </span>
-            <span class="amount">
-              <span class="num big">{{ reply.amount }}</span>
-              <span class="num dh">{{ t.price.dh }}</span>
-            </span>
-          </li>
-        }
-      </ul>
-      <p class="small muted note">{{ words().demoNote }}</p>
-    </section>
   </div>
-  <div class="ruler-marks down"></div>
-</div>
+</header>
 
 <main>
+  <div class="hero">
+    <div class="wide hero-body">
+      <div class="pitch">
+        <h1>{{ words().title }}</h1>
+        <p class="intro">{{ words().intro }}</p>
+        <div class="actions">
+          <a routerLink="/home" class="btn btn-main start">{{ words().start }}</a>
+          <button type="button" class="btn btn-ink-outline ask" (click)="ask()">
+            {{ words().ask }}
+          </button>
+        </div>
+      </div>
+
+      <section class="demo" aria-labelledby="demo-title">
+        <h2 id="demo-title">{{ words().demoTitle }}</h2>
+        <app-price-picker [(value)]="price" [min]="50" [usual]="usual" [legend]="legend()" />
+        <h3>{{ words().demoReplies }}</h3>
+        <ul>
+          @for (reply of replies(); track reply.name) {
+            <li>
+              <app-avatar [url]="reply.photo" [size]="48" />
+              <span class="who">
+                <span class="strong">{{ reply.name }}</span>
+                <span class="small muted">{{ t.offers.arrivesIn(reply.eta) }}</span>
+                <span class="small muted">{{ reply.kind }}</span>
+              </span>
+              <span class="amount">
+                <span class="num big">{{ reply.amount }}</span>
+                <span class="num dh">{{ t.price.dh }}</span>
+              </span>
+            </li>
+          }
+        </ul>
+        <p class="small muted note">{{ words().demoNote }}</p>
+      </section>
+    </div>
+    <div class="ruler-marks down"></div>
+  </div>
+
   <section class="wide band">
     <h2>{{ words().how }}</h2>
     <ol class="steps">
@@ -140,14 +140,3 @@
     </a>
   </section>
 </main>
-
-<footer class="wide">
-  <span class="logo">{{ t.brand }}</span>
-  <nav [attr.aria-label]="t.brand">
-    <a routerLink="/home" class="link">{{ words().start }}</a>
-    <a routerLink="/maalem" class="link">{{ t.header.becomeMaalem }}</a>
-    <button type="button" class="link" [attr.lang]="other()" (click)="switchLanguage()">
-      {{ names[other()] }}
-    </button>
-  </nav>
-</footer>

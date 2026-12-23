@@ -175,10 +175,16 @@ def sent_offers(db: Session, job_id: int) -> list:
     )
 
 
+def count_sent_offers_of(db: Session, job_ids: list[int]) -> dict[int, int]:
+    rows = db.execute(
+        text("SELECT job_id, count(*) AS n FROM offers WHERE job_id = ANY(:jobs) AND status = 'sent' GROUP BY job_id"),
+        {"jobs": job_ids},
+    )
+    return {r.job_id: r.n for r in rows}
+
+
 def count_sent_offers(db: Session, job_id: int) -> int:
-    return db.execute(
-        text("SELECT count(*) FROM offers WHERE job_id = :job AND status = 'sent'"), {"job": job_id}
-    ).scalar_one()
+    return count_sent_offers_of(db, [job_id]).get(job_id, 0)
 
 
 def get_offer(db: Session, offer_id: int):
@@ -208,21 +214,32 @@ def get_price_change(db: Session, price_change_id: int):
     ).first()
 
 
-def agreed_parts(db: Session, job_id: int) -> bool | None:
-    """With the parts or not, for the price the user accepted last: a final price, else the offer."""
-    row = db.execute(
+def jobs_with_pending_price(db: Session, job_ids: list[int]) -> set[int]:
+    return set(
+        db.scalars(
+            text("SELECT job_id FROM price_changes WHERE job_id = ANY(:jobs) AND status = 'pending'"), {"jobs": job_ids}
+        )
+    )
+
+
+def agreed_parts_of(db: Session, job_ids: list[int]) -> dict[int, bool]:
+    """With the parts or not, for the price the user accepted last on each job: a final price, else the offer."""
+    rows = db.execute(
         text(
-            "SELECT parts_included FROM price_changes WHERE job_id = :job AND status = 'accepted'"
-            " ORDER BY id DESC LIMIT 1"
+            """
+            SELECT DISTINCT ON (job_id) job_id, parts_included FROM (
+                SELECT job_id, parts_included, id, 1 AS rank FROM price_changes
+                WHERE job_id = ANY(:jobs) AND status = 'accepted'
+                UNION ALL
+                SELECT job_id, parts_included, id, 2 FROM offers WHERE job_id = ANY(:jobs) AND status = 'accepted'
+            ) agreed
+            ORDER BY job_id, rank, id DESC
+            """
         ),
-        {"job": job_id},
-    ).first()
-    if row is None:
-        row = db.execute(
-            text(
-                "SELECT parts_included FROM offers WHERE job_id = :job AND status = 'accepted'"
-                " ORDER BY id DESC LIMIT 1"
-            ),
-            {"job": job_id},
-        ).first()
-    return row.parts_included if row else None
+        {"jobs": job_ids},
+    )
+    return {r.job_id: r.parts_included for r in rows}
+
+
+def agreed_parts(db: Session, job_id: int) -> bool | None:
+    return agreed_parts_of(db, [job_id]).get(job_id)

@@ -305,7 +305,7 @@ def test_when_the_chosen_maalem_cancels_the_others_can_answer_again(client, peop
     assert news(client, fatima) == ["offer_new", "maalem_cancelled", "offer_new", "offer_new"]
 
 
-# ---------------------------------------------------------------- "Mes candidatures"
+# ---------------------------------------------------------------- "Mes offres"
 
 
 def test_filters_counts_and_pages(client, people):
