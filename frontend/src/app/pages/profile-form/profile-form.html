@@ -1,0 +1,59 @@
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <div class="field">
+    <label for="full-name">{{ t.welcome.name }}</label>
+    <input
+      id="full-name"
+      class="input"
+      type="text"
+      autocomplete="name"
+      maxlength="120"
+      formControlName="fullName"
+      [attr.aria-invalid]="showError('fullName')"
+      [attr.aria-describedby]="showError('fullName') ? 'full-name-error' : null"
+    />
+    @if (showError('fullName')) {
+      <p id="full-name-error" class="field-error">{{ t.welcome.nameError }}</p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="phone">{{ t.welcome.phone }}</label>
+    <div class="phone" dir="ltr" [class.invalid]="showError('phone')">
+      <span class="prefix" aria-hidden="true">+212</span>
+      <input
+        id="phone"
+        type="tel"
+        autocomplete="tel"
+        placeholder="6 12 34 56 78"
+        formControlName="phone"
+        (blur)="formatPhone()"
+        [attr.aria-invalid]="showError('phone')"
+        [attr.aria-describedby]="showError('phone') ? 'phone-error' : null"
+      />
+    </div>
+    @if (showError('phone')) {
+      <p id="phone-error" class="field-error">{{ t.welcome.phoneError }}</p>
+    }
+  </div>
+
+  @if (withLanguage()) {
+    <fieldset>
+      <legend>{{ t.welcome.language }}</legend>
+      <div class="languages">
+        @for (code of languages; track code) {
+          <label>
+            <input type="radio" name="language" [value]="code" formControlName="language" />
+            <span [attr.lang]="code">{{ names[code] }}</span>
+          </label>
+        }
+      </div>
+    </fieldset>
+  }
+
+  @if (error()) {
+    <p class="error-box" role="alert">{{ error() }}</p>
+  }
+  <button class="btn btn-main" type="submit" [disabled]="saving()">
+    {{ saving() ? t.welcome.saving : submitLabel() }}
+  </button>
+</form>

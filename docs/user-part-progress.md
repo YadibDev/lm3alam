@@ -79,14 +79,14 @@ cd backend
 
 ## What was tested
 
-- **Server, real PostgreSQL:** `cd backend && .venv/bin/python -m pytest tests/user_part -q` → 77 tests, a test per
+- **Server, real PostgreSQL:** `cd backend && .venv/bin/python -m pytest tests/user_part -q` → 84 tests, a test per
   rule with the bad cases (second open job, wrong price, price changed, offer gone, two accepts at the same time,
   limits of photos/voice/price changes, cancel rules, late and send again, maalem cancels, expiry, confirm, rating window,
   same press twice, the Arabic names in jobs, lists and offers, the place in Morocco: Las Palmas, Tindouf, Tarifa and
   Paris refused, Casablanca to Dakhla named by their town, far maalems not told).
 - **Small unit tests:** `cd frontend && node --test "src/app/{base,texts,user}/**/*.spec.ts"` → 23 tests (order of offers, numbers, places;
   the Arabic texts have exactly the French keys, no French word left, the Arabic plural forms, Moroccan month names).
-- **Browser, Playwright, phone screen 390×844:** `cd frontend && npx playwright test -c e2e/user-part` → 29 tests:
+- **Browser, Playwright, phone screen 390×844:** `cd frontend && npx playwright test -c e2e/user-part` → 37 tests:
   - the whole path: home → Plombier → Fuite d'eau → photo → voice message → 170 DH with the keyboard → login keeps
     the draft → sent → reload keeps price and time → 3 offers without reload → accept Said → final price 250 → accept →
     finish → 250 DH → 5 stars → closed;

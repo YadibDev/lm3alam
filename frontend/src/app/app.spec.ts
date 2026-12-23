@@ -140,8 +140,8 @@ describe('authentication views', () => {
     const text = fixture.nativeElement.textContent;
     expect(text).toContain('Fatima Zahra');
     expect(text).toContain('+212 6 12 34 56 78');
-    expect(text).toContain(user.email);
-    fixture.nativeElement.querySelector('main button').click();
+    const settings = fixture.nativeElement.querySelectorAll('.setting');
+    settings[settings.length - 1].click();
     expect(auth.logout).toHaveBeenCalledOnce();
   });
 

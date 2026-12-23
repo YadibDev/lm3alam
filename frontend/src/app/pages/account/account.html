@@ -1,36 +1,168 @@
+<ng-template #price let-row>
+  @if (row.word) {
+    <span class="muted word">{{ row.word }}</span>
+  } @else {
+    <span class="price">
+      <span class="num">{{ row.price }}</span>
+      <span class="num dh">{{ t.price.dh }}</span>
+    </span>
+  }
+</ng-template>
+
 <div class="page">
   <app-header />
-  <main class="page-main side">
+  <main class="page-main" [class.wide]="layout.desktop()" [class.side]="!layout.desktop()">
     @if (user(); as user) {
-      <h1>{{ t.account.title }}</h1>
-      <section class="card">
-        <div class="who">
-          <app-avatar [url]="user.photo_url" [name]="user.first_name" [size]="64" />
-          <p class="name" dir="auto">{{ user.full_name }}</p>
+      <div class="who">
+        <app-avatar
+          [url]="user.photo_url"
+          [name]="user.first_name"
+          [size]="layout.desktop() ? 88 : 64"
+        />
+        <div class="who-text">
+          <h1 dir="auto">{{ user.full_name }}</h1>
+          <span class="muted phone" dir="ltr">{{ phone() }}</span>
         </div>
-        <dl>
-          <div>
-            <dt>{{ t.account.phone }}</dt>
-            <dd dir="ltr">{{ phone() }}</dd>
-          </div>
-          @if (user.email) {
-            <div>
-              <dt>{{ t.account.email }}</dt>
-              <dd dir="auto">{{ user.email }}</dd>
+      </div>
+
+      <a routerLink="/maalem" class="maalem-mode">
+        <app-icon name="hammer" [size]="28" [stroke]="2.2" />
+        <span class="grow">
+          <span class="mode-title block">{{ t.header.maalemMode }}</span>
+          <span class="small block">{{ t.home.getJobs }}</span>
+        </span>
+        <app-icon name="chevron-right" [stroke]="2.4" />
+      </a>
+
+      <section class="jobs" aria-labelledby="jobs-title">
+        <h2 id="jobs-title">{{ t.header.myJobs }}</h2>
+        @if (jobs(); as rows) {
+          @if (!rows.length) {
+            <div class="card empty">
+              <p>{{ t.account.noJobs }}</p>
+              <a routerLink="/" class="btn btn-outline">{{ t.account.findMaalem }}</a>
             </div>
+          } @else if (layout.desktop()) {
+            <table class="card">
+              <thead>
+                <tr>
+                  <th scope="col" class="col-job">{{ t.account.job }}</th>
+                  <th scope="col">{{ t.account.maalem }}</th>
+                  <th scope="col">{{ t.account.date }}</th>
+                  <th scope="col" class="end">{{ t.account.paid }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of rows; track row.job.id) {
+                  <tr>
+                    <th scope="row">
+                      <a [routerLink]="['/jobs', row.job.id]" class="job">
+                        <app-trade-icon [trade]="row.job.trade.id" [size]="40" />
+                        {{ nameOf(row.job.problem) }}
+                      </a>
+                    </th>
+                    <td>
+                      <bdi>{{ row.job.maalem_name ?? '–' }}</bdi>
+                    </td>
+                    <td>{{ row.date }}</td>
+                    <td class="end">
+                      <ng-container *ngTemplateOutlet="price; context: { $implicit: row }" />
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <ul class="card rows">
+              @for (row of showAll() ? rows : rows.slice(0, FIRST); track row.job.id) {
+                <li>
+                  <a [routerLink]="['/jobs', row.job.id]" class="job row">
+                    <app-trade-icon [trade]="row.job.trade.id" [size]="36" />
+                    <span class="grow">
+                      <span class="block strong">{{ nameOf(row.job.problem) }}</span>
+                      <span class="block small muted">
+                        @if (row.job.maalem_name) {
+                          <bdi>{{ row.job.maalem_name }}</bdi>{{ t.comma }}
+                        }
+                        {{ row.date }}
+                      </span>
+                    </span>
+                    <ng-container *ngTemplateOutlet="price; context: { $implicit: row }" />
+                  </a>
+                </li>
+              }
+            </ul>
+            @if (!showAll() && rows.length > FIRST) {
+              <button type="button" class="btn btn-outline" (click)="showAll.set(true)">
+                {{ t.account.seeAll }}
+              </button>
+            }
           }
-          <div>
-            <dt>{{ t.account.language }}</dt>
-            <dd>{{ names[language()] }}</dd>
-          </div>
-        </dl>
+        } @else {
+          <app-page-state [error]="jobsError()" (retry)="loadJobs()" />
+        }
       </section>
-      @if (logoutFailed()) {
-        <p class="error-box" role="alert">{{ t.account.signOutFailed }}</p>
-      }
-      <button class="btn btn-ink-outline" type="button" (click)="logout()">
-        {{ t.account.signOut }}
-      </button>
+
+      <section class="settings" aria-labelledby="settings-title">
+        <h2 id="settings-title">{{ t.account.settings }}</h2>
+        <ul class="card rows">
+          <li>
+            <button type="button" class="setting" (click)="edit()">
+              <app-icon name="user" class="muted" />
+              <span class="grow">{{ t.account.edit }}</span>
+              <app-icon name="chevron-right" class="muted" [size]="20" />
+            </button>
+          </li>
+          <li>
+            <button type="button" class="setting" (click)="openLanguages()">
+              <app-icon name="globe" class="muted" />
+              <span class="grow">{{ t.account.language }}</span>
+              <span class="small muted">{{ names[language()] }}</span>
+              <app-icon name="chevron-right" class="muted" [size]="20" />
+            </button>
+          </li>
+          <li>
+            <button type="button" class="setting" (click)="logout()">
+              <app-icon name="log-out" class="muted" />
+              <span class="grow">{{ t.account.signOut }}</span>
+            </button>
+          </li>
+        </ul>
+        @if (logoutFailed()) {
+          <p class="error-box" role="alert">{{ t.account.signOutFailed }}</p>
+        }
+      </section>
     }
   </main>
 </div>
+
+<dialog #editSheet class="sheet" aria-labelledby="edit-title" (close)="editing.set(false)">
+  @if (editing()) {
+    <h2 id="edit-title">{{ t.account.edit }}</h2>
+    <app-profile-form [submitLabel]="t.account.save" (saved)="editSheet.close()" />
+    <div class="sheet-actions">
+      <button type="button" class="btn btn-ink-outline" (click)="editSheet.close()">
+        {{ t.account.close }}
+      </button>
+    </div>
+  }
+</dialog>
+
+<dialog #languageSheet class="sheet" aria-labelledby="language-title">
+  <h2 id="language-title">{{ t.home.language }}</h2>
+  <div class="sheet-actions">
+    @for (code of languages; track code) {
+      <button
+        type="button"
+        class="btn"
+        [class.btn-ink]="language() === code"
+        [class.btn-ink-outline]="language() !== code"
+        [attr.aria-pressed]="language() === code"
+        [attr.lang]="code"
+        (click)="choose(code)"
+      >
+        {{ names[code] }}
+      </button>
+    }
+  </div>
+</dialog>

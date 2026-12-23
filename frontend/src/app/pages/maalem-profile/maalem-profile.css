@@ -1,0 +1,108 @@
+.to {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 4px var(--side) 20px;
+}
+
+.who-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: 26px;
+  line-height: 33px;
+  font-weight: 600;
+}
+
+.stats {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 16px 12px;
+  border-block: 1px solid var(--line);
+  background: var(--white);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.stat .num {
+  font-size: 42px;
+  line-height: 40px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  /* room at the end, so Bouch3ayb never covers the last review */
+  padding: 20px var(--side) 136px;
+}
+
+h2 {
+  padding-bottom: 12px;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Bouch3ayb stands at the end of the line (left in Arabic): the price on the button stays free */
+.bottom-bar {
+  padding-inline-end: 116px;
+}
+
+/* computer: the same page as a column in the middle */
+.desk > :not(app-header) {
+  width: min(100%, 680px);
+  margin-inline: auto;
+}
+
+.desk .page-main {
+  flex: none;
+}
+
+.desk .stats {
+  margin-inline: var(--side);
+  border-inline: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.desk .body {
+  padding-bottom: 32px;
+}
+
+.desk .bottom-bar {
+  position: static;
+  padding-inline: var(--side);
+  border: 0;
+  background: none;
+}
