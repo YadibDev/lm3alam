@@ -12,12 +12,12 @@ import { RouterLink } from '@angular/router';
 
 import { phoneNumber, rating } from '../base/format';
 import { Icon } from '../base/icon';
-import { MediaImg } from '../base/media-img';
 import { PageState } from '../base/page-state';
 import { ago } from '../notifications/words';
 import { areaOf, nameOf, texts } from '../texts/texts';
 import { codeOf, MaalemStore } from './maalem-store';
 import { OfferForm } from './offer-form';
+import { PhotoGallery } from './photo-gallery';
 import { JobDetail } from './types';
 import { VoicePlayer } from './voice-player';
 import { problemText, words } from './words';
@@ -25,7 +25,7 @@ import { problemText, words } from './words';
 /** One job: its details, then the form, the offer that waits, or the answer of the customer. */
 @Component({
   selector: 'app-job-panel',
-  imports: [RouterLink, Icon, MediaImg, PageState, OfferForm, VoicePlayer],
+  imports: [RouterLink, Icon, PageState, OfferForm, PhotoGallery, VoicePlayer],
   templateUrl: './job-panel.html',
   styleUrl: './job-panel.css',
 })

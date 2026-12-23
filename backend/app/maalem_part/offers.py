@@ -9,7 +9,7 @@
 Only the customer of the job accepts or refuses.
 """
 
-from sqlalchemy import func, select, text, update
+from sqlalchemy import and_, func, or_, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, aliased, joinedload
 
@@ -35,6 +35,7 @@ STATE_OF = {status: state for state, statuses in STATES.items() for status in st
 # not here: when the chosen maalem cancels, the job opens again for everybody.
 ANSWERED = ("sent", "accepted", "refused", "cancelled")
 MAX_JOBS = 50
+FINISHED_JOB_STATUSES = ("finished", "closed")
 
 
 # ---------------------------------------------------------------- jobs near the maalem
@@ -215,8 +216,28 @@ def _last_ones(maalem_id: int):
 
 def list_offers(db: Session, maalem_id: int, state: str | None, before: int | None, limit: int) -> list[Offer]:
     query = select(Offer).where(*_last_ones(maalem_id)).options(joinedload(Offer.job))
-    if state is not None:
-        query = query.where(Offer.status.in_(STATES[state]))
+    active_accepted = and_(
+        Offer.status == "accepted",
+        Offer.job.has(Job.status.not_in(FINISHED_JOB_STATUSES)),
+    )
+    if state == "pending":
+        query = query.where(Offer.status == "sent")
+    elif state == "accepted":
+        query = query.where(active_accepted)
+    elif state == "rejected":
+        query = query.where(Offer.status.in_(STATES["rejected"]))
+    elif state == "done":
+        query = query.where(
+            or_(
+                Offer.status.in_(("withdrawn", "cancelled")),
+                and_(
+                    Offer.status == "accepted",
+                    Offer.job.has(Job.status.in_(FINISHED_JOB_STATUSES)),
+                ),
+            )
+        )
+    elif state is None:
+        query = query.where(or_(Offer.status == "sent", active_accepted))
     if before is not None:
         query = query.where(Offer.id < before)
     return list(db.scalars(query.order_by(Offer.id.desc()).limit(limit)))

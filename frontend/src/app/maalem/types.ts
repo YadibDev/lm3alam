@@ -29,8 +29,8 @@ export interface Earnings {
 }
 
 export type OfferState = 'pending' | 'accepted' | 'rejected' | 'withdrawn' | 'cancelled';
-/** The filters of "Mes candidatures"; null is "Toutes". */
-export type Filter = 'pending' | 'accepted' | 'rejected' | null;
+/** Null shows waiting and active accepted offers; done contains the archived offers. */
+export type Filter = 'pending' | 'accepted' | 'rejected' | 'done' | null;
 
 export interface OfferTerms {
   kind: 'fixed' | 'visit';
