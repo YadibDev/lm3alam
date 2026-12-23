@@ -103,7 +103,7 @@ Your browser will warn that the certificate is self-signed. This is expected for
 
 ### Production mode
 
-Production uses `compose.prod.yaml` as an override. It disables the backend source bind mount and Uvicorn auto-reload, uses `nginx/production.conf`, and expects a trusted TLS certificate pair:
+Production uses `compose.prod.yaml` as an override. It runs the backend code from the image (no source bind mount, no Uvicorn auto-reload), applies the Alembic migrations at each start, keeps uploaded photos and voice messages in the `media_data` volume, uses `nginx/production.conf`, and expects a trusted TLS certificate pair:
 
 ```text
 certs/
@@ -134,9 +134,8 @@ Start and stop production mode with:
 
 ```bash
 make up-prod
-docker compose --env-file .env.production -f compose.yaml -f compose.prod.yaml exec backend alembic upgrade head
 make logs-prod
 make down-prod
 ```
 
-The same base Compose file is reused; the override changes only deployment-specific behavior. For production, also use a proper secret manager, backups, pinned image versions, and a deployment-specific security review.
+The same base Compose file is reused; the override changes only deployment-specific behavior. For production, also use a proper secret manager, backups (the `postgres_data` and `media_data` volumes), pinned image versions, and a deployment-specific security review.

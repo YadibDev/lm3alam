@@ -1,7 +1,11 @@
 services:
   backend:
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
-    volumes: []
+    # Apply migrations first, like in development, but without --reload.
+    command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    # !override replaces the list of compose.yaml (a plain [] would keep the ./backend mount):
+    # the code comes from the image, the photos and voice messages stay in their own volume.
+    volumes: !override
+      - media_data:/app/var/media
     environment:
       # The scripts that add test data refuse to run.
       APP_ENV: production
@@ -10,3 +14,6 @@ services:
     volumes:
       - ./nginx/production.conf:/etc/nginx/conf.d/default.conf:ro
       - ${TLS_CERT_DIR:-./certs}:/etc/nginx/certs:ro
+
+volumes:
+  media_data:
