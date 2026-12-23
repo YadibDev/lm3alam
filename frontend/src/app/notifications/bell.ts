@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { ApiError } from '../base/api';
@@ -8,6 +8,18 @@ import { areaOf, errorText, nameOf, texts } from '../texts/texts';
 import { linkOf, Notices } from './notices';
 import { Notice } from './types';
 import { ago, words } from './words';
+
+export function notificationPageSize(width: number, height: number): number {
+  if (width < 640) return height < 700 ? 4 : 6;
+  if (width < 1024) return height < 760 ? 6 : 8;
+  return height < 760 ? 8 : 10;
+}
+
+function currentPageSize(): number {
+  return typeof window === 'undefined'
+    ? 8
+    : notificationPageSize(window.innerWidth, window.innerHeight);
+}
 
 /** The bell with its red dot, and the list it opens. */
 @Component({
@@ -52,7 +64,7 @@ import { ago, words } from './words';
         <p class="error-box" role="alert">{{ error() }}</p>
       }
       @if (notices.list(); as list) {
-        <ul>
+        <ul class="notice-list">
           @for (notice of list; track notice.id) {
             <li>
               <button
@@ -72,6 +84,25 @@ import { ago, words } from './words';
             <li class="slot">{{ words().noNews }}</li>
           }
         </ul>
+        @if (notices.next() !== null || notices.page() > 1) {
+          <nav class="pagination" [attr.aria-label]="words().pagination">
+            <button
+              type="button"
+              [disabled]="paging() || notices.page() === 1"
+              (click)="previousPage()"
+            >
+              {{ words().previousPage }}
+            </button>
+            <span aria-live="polite">{{ words().page(notices.page()) }}</span>
+            <button
+              type="button"
+              [disabled]="paging() || notices.next() === null"
+              (click)="nextPage()"
+            >
+              {{ words().nextPage }}
+            </button>
+          </nav>
+        }
       } @else {
         <app-page-state [error]="error()" (retry)="load()" />
       }
@@ -119,7 +150,10 @@ import { ago, words } from './words';
     ul {
       display: grid;
       gap: 8px;
+      max-height: min(52dvh, 520px);
       margin-top: 8px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
     .notice {
       display: grid;
@@ -138,6 +172,37 @@ import { ago, words } from './words';
     .notice:hover {
       border-color: var(--ink);
     }
+    .pagination {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      padding-top: 12px;
+    }
+    .pagination button {
+      min-width: 0;
+      min-height: 44px;
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--white);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .pagination button:disabled {
+      color: var(--muted);
+      opacity: 0.6;
+    }
+    .pagination span {
+      color: var(--muted);
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    @media (max-height: 700px) {
+      ul {
+        max-height: 40dvh;
+      }
+    }
   `,
   styleUrl: './tool.css',
 })
@@ -152,6 +217,8 @@ export class Bell {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   protected readonly now = signal(Date.now());
   protected readonly error = signal<string | null>(null);
+  protected readonly pageLimit = signal(currentPageSize());
+  protected readonly paging = signal(false);
 
   protected label(): string {
     const n = this.notices.unread();
@@ -160,12 +227,29 @@ export class Bell {
 
   protected open(): void {
     this.now.set(Date.now());
+    this.pageLimit.set(currentPageSize());
     this.dialog().nativeElement.showModal();
     void this.load();
   }
 
+  @HostListener('window:resize')
+  protected resized(): void {
+    const limit = currentPageSize();
+    if (limit === this.pageLimit()) return;
+    this.pageLimit.set(limit);
+    if (this.dialog().nativeElement.open) void this.load();
+  }
+
   protected load(): Promise<void> {
-    return this.attempt(() => this.notices.load());
+    return this.attempt(() => this.notices.load(this.pageLimit()));
+  }
+
+  protected previousPage(): Promise<void> {
+    return this.changePage(() => this.notices.previousPage());
+  }
+
+  protected nextPage(): Promise<void> {
+    return this.changePage(() => this.notices.nextPage());
   }
 
   protected readAll(): Promise<void> {
@@ -185,6 +269,16 @@ export class Bell {
       await work();
     } catch (problem) {
       this.error.set(errorText(problem instanceof ApiError ? problem.code : 'generic'));
+    }
+  }
+
+  private async changePage(work: () => Promise<void>): Promise<void> {
+    if (this.paging()) return;
+    this.paging.set(true);
+    try {
+      await this.attempt(work);
+    } finally {
+      this.paging.set(false);
     }
   }
 }
