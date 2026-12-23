@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The installed app (frontend/public/icons/): a full white square, the phone cuts its own shape.
+       The drawing stays in the middle circle (80% wide) that every phone keeps. -->
+  <rect width="64" height="64" fill="#FFFFFF"/>
+  <g transform="translate(32 32.5) scale(0.78) translate(-32 -32.5)">
+    <g transform="translate(-2 1)">
+      <rect x="36" y="42" width="21" height="8" fill="#FFC21A"/>
+      <line x1="46" y1="43.5" x2="55" y2="43.5" stroke="#0F1B3D" stroke-width="3" stroke-dasharray="1 2.5"/>
+      <rect x="56" y="39" width="3" height="12" rx="1" fill="#0F1B3D"/>
+      <path d="M9 46V30a18 18 0 0 1 36 0v16a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4z" fill="#1E46B8"/>
+      <circle cx="27" cy="30" r="11" fill="#FFC21A"/>
+      <path d="M21 33.5V29a3 3 0 0 1 6 0v4.5M27 29a3 3 0 0 1 6 0v4.5" fill="none" stroke="#0F1B3D" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

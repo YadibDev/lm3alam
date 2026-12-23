@@ -18,4 +18,4 @@ Each page has a picture (`.png`) and a plain page (`.html`) with the same look. 
 
 `problems/` has three pages of an older phone app: `no-offer`, `offer-taken` and `maalem-late`. Keep the content and use the web header.
 
-`logo/` has the logo: `mark.svg` (the tape measure with the "m", for the browser tab) and `logo.svg` (the case, the name, and the tape under the name; the app draws it with `base/logo.ts`). `icons/` has the four trades and Bouch3ayb. `people/` has portraits for test data. `tokens.css` has the colours and sizes.
+`logo/` has the logo: `mark.svg` (the tape measure with the "m", for the browser tab and `frontend/public/icons/icon-192.png` and `icon-512.png`), `app-icon.svg` (the same on a full white square with a wide margin, for `icon-maskable-512.png` and `apple-touch-icon.png`: phones cut their own shape) and `logo.svg` (the case, the name, and the tape under the name; the app draws it with `base/logo.ts`). `icons/` has the four trades and Bouch3ayb. `people/` has portraits for test data. `tokens.css` has the colours and sizes.
