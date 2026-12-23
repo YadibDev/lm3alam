@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import {
   ActivatedRouteSnapshot,
+  CanActivateFn,
   GuardResult,
   provideRouter,
   Router,
@@ -10,55 +11,52 @@ import {
   UrlTree,
 } from '@angular/router';
 import { firstValueFrom, Observable } from 'rxjs';
-import { authGuard } from './auth.guard';
+import { authGuard, guestGuard, incompleteProfileGuard } from './auth.guard';
 
-describe('authGuard', () => {
+describe('page guards', () => {
   let http: HttpTestingController;
-  let router: Router;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
     http = TestBed.inject(HttpTestingController);
-    router = TestBed.inject(Router);
   });
 
   afterEach(() => http.verify());
 
-  function resolveGuard(): Promise<GuardResult> {
+  /** "stays", or the address the visitor is sent to. */
+  async function visit(guard: CanActivateFn, answer: object | 'server down'): Promise<string> {
     const result = TestBed.runInInjectionContext(() =>
-      authGuard({} as ActivatedRouteSnapshot, { url: '/account' } as RouterStateSnapshot),
-    );
-    if (!(result instanceof Observable)) {
-      throw new Error('authGuard should resolve session state asynchronously');
+      guard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
+    ) as Observable<GuardResult>;
+    const outcome = firstValueFrom(result);
+    const request = http.expectOne('/api/auth/me');
+    if (answer === 'server down') {
+      request.flush(null, { status: 502, statusText: 'Bad Gateway' });
+    } else {
+      request.flush(answer);
     }
-    return firstValueFrom(result);
+    const value = await outcome;
+    return value === true ? 'stays' : TestBed.inject(Router).serializeUrl(value as UrlTree);
   }
 
-  it('allows an account visit after an authenticated session loads', async () => {
-    const result = resolveGuard();
-    http.expectOne('/api/auth/me').flush({
-      authenticated: true,
-      user: {
-        id: '36a75a46-6fa3-4c50-a1de-b192e5108f11',
-        email: 'person@example.com',
-        name: 'Google Person',
-        picture: null,
-      },
-    });
+  const anonymous = { authenticated: false };
+  const newcomer = { authenticated: true, user: { profile_complete: false } };
+  const complete = { authenticated: true, user: { profile_complete: true } };
 
-    await expect(result).resolves.toBe(true);
-  });
-
-  it('redirects an anonymous account visit to login', async () => {
-    const result = resolveGuard();
-    http.expectOne('/api/auth/me').flush({ authenticated: false });
-
-    const guardResult = await result;
-    expect(guardResult).toBeInstanceOf(UrlTree);
-    if (guardResult instanceof UrlTree) {
-      expect(router.serializeUrl(guardResult)).toBe('/login');
-    }
+  it.each([
+    ['login', guestGuard, anonymous, 'stays'],
+    ['login', guestGuard, 'server down' as const, 'stays'],
+    ['login', guestGuard, newcomer, '/welcome'],
+    ['login', guestGuard, complete, '/account'],
+    ['welcome', incompleteProfileGuard, anonymous, '/login'],
+    ['welcome', incompleteProfileGuard, newcomer, 'stays'],
+    ['welcome', incompleteProfileGuard, complete, '/account'],
+    ['account', authGuard, anonymous, '/login'],
+    ['account', authGuard, newcomer, '/welcome'],
+    ['account', authGuard, complete, 'stays'],
+  ])('%s page, case %#', async (_page, guard, answer, expected) => {
+    expect(await visit(guard, answer)).toBe(expected);
   });
 });

@@ -1,0 +1,68 @@
+header {
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+  padding: 0 max(var(--side), calc((100% - 1280px) / 2));
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+}
+
+.logo {
+  font-size: 29px;
+  line-height: 44px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 28px var(--side) 40px;
+}
+
+h1 {
+  font-size: 30px;
+  line-height: 38px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+}
+
+.who img {
+  border-radius: 50%;
+}
+
+.name {
+  min-width: 0;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--line);
+}
+
+dt {
+  color: var(--muted);
+}
+
+dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

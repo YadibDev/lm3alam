@@ -1,8 +1,11 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { AuthFrame } from '../../auth-frame/auth-frame';
 
 @Component({
+  imports: [AuthFrame],
   selector: 'app-login',
+  styleUrl: './login.css',
   templateUrl: './login.html',
 })
 export class Login {
@@ -13,11 +16,11 @@ export class Login {
   private getErrorMessage(): string | null {
     switch (this.route.snapshot.queryParamMap.get('error')) {
       case 'email_conflict':
-        return 'This Google email is already linked to another account.';
+        return 'Cette adresse Google est déjà liée à un autre compte.';
       case 'identity':
-        return 'Google could not verify your account. Please try again.';
+        return 'Google n’a pas pu vérifier votre compte. Réessayez.';
       case 'oauth':
-        return 'Google sign-in could not be completed. Please try again.';
+        return 'La connexion avec Google n’a pas abouti. Réessayez.';
       default:
         return null;
     }

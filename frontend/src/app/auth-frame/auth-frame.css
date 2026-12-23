@@ -1,0 +1,104 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.tape {
+  position: relative;
+  flex-shrink: 0;
+  padding: 12px var(--side) 48px;
+  background: var(--tape);
+}
+
+/* The marks of a measuring tape: a short one every step, a long one every fifth. */
+.tape::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 28px;
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 80px) 0 100% / 100% 28px
+      no-repeat,
+    repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 16px) 0 100% / 100% 14px
+      no-repeat;
+}
+
+.logo {
+  font-size: 37px;
+  line-height: 44px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+
+.slogan {
+  margin-top: 12px;
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.slogan-ar {
+  display: none;
+}
+
+main {
+  display: flex;
+  flex: 1;
+  padding: 28px var(--side) 32px;
+}
+
+.content {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+@media (min-width: 1024px) {
+  :host {
+    flex-direction: row;
+  }
+
+  .tape {
+    flex: 1 1 0;
+    padding: 88px 40px 56px clamp(108px, 9vw, 128px);
+  }
+
+  .tape::after {
+    inset: 0 auto 0 0;
+    width: 84px;
+    height: auto;
+    background:
+      repeating-linear-gradient(180deg, var(--ink) 0 6px, transparent 6px 180px) 0 0 / 84px 100%
+        no-repeat,
+      repeating-linear-gradient(180deg, var(--ink) 0 4px, transparent 4px 36px) 0 0 / 44px 100%
+        no-repeat;
+  }
+
+  .logo {
+    margin-inline-start: -6px;
+    font-size: clamp(76px, 7.2vw, 104px);
+    line-height: 1.08;
+  }
+
+  .slogan {
+    margin-top: 44px;
+    font-size: 38px;
+    line-height: 49px;
+  }
+
+  .slogan-ar {
+    display: block;
+    margin-top: 28px;
+    font-size: 36px;
+    line-height: 58px;
+    font-weight: 600;
+  }
+
+  main {
+    flex: 1.4 1 0;
+    align-items: center;
+    padding: 48px;
+  }
+}

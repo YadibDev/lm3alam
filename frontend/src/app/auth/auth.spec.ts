@@ -16,6 +16,10 @@ describe('AuthService', () => {
     email: 'person@example.com',
     name: 'Google Person',
     picture: null,
+    full_name: 'Fatima Zahra',
+    phone: '+212612345678',
+    language: 'fr',
+    profile_complete: true,
   };
 
   beforeEach(() => {
@@ -48,6 +52,35 @@ describe('AuthService', () => {
 
     await expect(loading).resolves.toEqual(user);
     expect(auth.currentUser()).toEqual(user);
+  });
+
+  it('saves the profile with a CSRF token and keeps the returned user', async () => {
+    await loadAuthenticatedUser();
+    const profile = { full_name: 'Omar', phone: '+212612345678', language: 'ar' as const };
+    const saving = firstValueFrom(auth.saveProfile(profile));
+    http.expectOne('/api/auth/csrf').flush({ csrf_token: 'csrf-token' });
+    const request = http.expectOne('/api/auth/profile');
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual(profile);
+    expect(request.request.headers.get('X-CSRF-Token')).toBe('csrf-token');
+    request.flush({ ...user, ...profile });
+
+    await saving;
+    expect(auth.currentUser()?.full_name).toBe('Omar');
+  });
+
+  it('returns to login when the session ended before the profile was saved', async () => {
+    await loadAuthenticatedUser();
+    const saving = firstValueFrom(
+      auth.saveProfile({ full_name: 'Omar', phone: '+212612345678', language: 'fr' }),
+    );
+    http
+      .expectOne('/api/auth/csrf')
+      .flush({ detail: 'Not authenticated' }, { status: 401, statusText: 'Unauthorized' });
+
+    await expect(saving).rejects.toMatchObject({ status: 401 });
+    expect(auth.currentUser()).toBeNull();
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/login');
   });
 
   it('retrieves CSRF before posting logout', async () => {

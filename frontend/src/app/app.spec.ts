@@ -1,11 +1,13 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { EMPTY, of } from 'rxjs';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { EMPTY, of, throwError } from 'rxjs';
+import { App } from './app';
 import { AuthService, AuthUser } from './auth/auth.service';
 import { Account } from './pages/account/account';
 import { Login } from './pages/login/login';
-import { App } from './app';
+import { Welcome } from './pages/welcome/welcome';
 
 describe('authentication views', () => {
   const user: AuthUser = {
@@ -13,12 +15,18 @@ describe('authentication views', () => {
     email: 'person@example.com',
     name: 'Google Person',
     picture: null,
+    full_name: 'Fatima Zahra',
+    phone: '+212612345678',
+    language: 'fr',
+    profile_complete: true,
   };
+  const newcomer: AuthUser = { ...user, full_name: null, phone: null, profile_complete: false };
   const auth = {
     currentUser: signal<AuthUser | null>(null),
     logoutError: signal<string | null>(null),
     loadSession: vi.fn(() => of(null)),
     logout: vi.fn(() => EMPTY),
+    saveProfile: vi.fn(),
   };
 
   beforeEach(() => {
@@ -26,52 +34,107 @@ describe('authentication views', () => {
     auth.logoutError.set(null);
     auth.loadSession.mockClear();
     auth.logout.mockClear();
+    auth.saveProfile.mockReset().mockReturnValue(of(user));
     TestBed.configureTestingModule({
-      imports: [Account, App, Login],
       providers: [provideRouter([]), { provide: AuthService, useValue: auth }],
     });
   });
 
-  it('links the login page to the backend Google login endpoint', () => {
-    const fixture: ComponentFixture<Login> = TestBed.createComponent(Login);
-    fixture.detectChanges();
-
-    expect(fixture.nativeElement.querySelector('a')?.getAttribute('href')).toBe(
-      '/api/auth/google/login',
-    );
+  it('loads the existing session when the app starts', () => {
+    TestBed.createComponent(App);
+    expect(auth.loadSession).toHaveBeenCalledOnce();
   });
 
-  it('renders the authenticated user and logout action on the account page', () => {
+  it('links the login page to the backend Google login endpoint', () => {
+    const fixture = TestBed.createComponent(Login);
+    fixture.detectChanges();
+
+    const link = fixture.nativeElement.querySelector('a');
+    expect(link.getAttribute('href')).toBe('/api/auth/google/login');
+    expect(link.textContent).toContain('Continuer avec Google');
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it.each(['email_conflict', 'identity', 'oauth'])('explains the %s login error', (error) => {
+    TestBed.overrideProvider(ActivatedRoute, {
+      useValue: { snapshot: { queryParamMap: convertToParamMap({ error }) } },
+    });
+    const fixture = TestBed.createComponent(Login);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('Google');
+  });
+
+  it('shows the profile and the logout action on the account page', () => {
     auth.currentUser.set(user);
     const fixture = TestBed.createComponent(Account);
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain(user.name);
-    expect(fixture.nativeElement.textContent).toContain(user.email);
-    const logoutButton: HTMLButtonElement = fixture.nativeElement.querySelector('button');
-    expect(logoutButton.textContent).toContain('Log out');
-    logoutButton.click();
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('Fatima Zahra');
+    expect(text).toContain('+212 6 12 34 56 78');
+    expect(text).toContain(user.email);
+    fixture.nativeElement.querySelector('button').click();
     expect(auth.logout).toHaveBeenCalledOnce();
   });
 
-  it('shows sign-in or account navigation based on auth state', () => {
-    const fixture = TestBed.createComponent(App);
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('[href="/login"]')?.textContent).toContain(
-      'Sign in',
-    );
+  describe('profile form', () => {
+    let fixture: ComponentFixture<Welcome>;
+    let page: HTMLElement;
 
-    auth.currentUser.set(user);
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('[href="/account"]')?.textContent).toContain(
-      'Account',
-    );
-  });
+    beforeEach(() => {
+      auth.currentUser.set(newcomer);
+      vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+      fixture = TestBed.createComponent(Welcome);
+      fixture.detectChanges();
+      page = fixture.nativeElement;
+    });
 
-  it('loads the existing session when the app shell starts', () => {
-    const fixture = TestBed.createComponent(App);
-    fixture.detectChanges();
+    function type(id: string, value: string): void {
+      const input = page.querySelector<HTMLInputElement>(`#${id}`)!;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      input.dispatchEvent(new Event('blur'));
+    }
 
-    expect(auth.loadSession).toHaveBeenCalledOnce();
+    function submit(): void {
+      page.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+      fixture.detectChanges();
+    }
+
+    it('starts with the Google name and saves the profile', () => {
+      expect(page.querySelector<HTMLInputElement>('#full-name')!.value).toBe('Google Person');
+      type('phone', '0612345678');
+      expect(page.querySelector<HTMLInputElement>('#phone')!.value).toBe('6 12 34 56 78');
+      page.querySelector<HTMLInputElement>('input[value="ar"]')!.click();
+      submit();
+
+      expect(auth.saveProfile).toHaveBeenCalledWith({
+        full_name: 'Google Person',
+        phone: '+212612345678',
+        language: 'ar',
+      });
+      expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith('/account');
+    });
+
+    it('points at the missing fields instead of saving', () => {
+      type('full-name', ' ');
+      submit();
+
+      expect(auth.saveProfile).not.toHaveBeenCalled();
+      expect(page.querySelector('#full-name-error')).not.toBeNull();
+      expect(page.querySelector('#phone-error')).not.toBeNull();
+    });
+
+    it('lets the user try again when saving fails', () => {
+      auth.saveProfile.mockReturnValue(
+        throwError(() => new HttpErrorResponse({ status: 500, statusText: 'Server Error' })),
+      );
+      type('phone', '612345678');
+      submit();
+
+      expect(page.querySelector('[role="alert"]')!.textContent).toContain('Réessayez');
+      expect(page.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(false);
+    });
   });
 });

@@ -1,0 +1,79 @@
+<app-auth-frame>
+  <p class="step">Dernière étape</p>
+  <h1>Comment vous joindre&nbsp;?</h1>
+  <p class="intro">Le maalem que vous choisissez aura besoin de votre nom et de votre numéro.</p>
+
+  @if (user(); as user) {
+    <div class="card google-account">
+      @if (user.picture) {
+        <img [src]="user.picture" alt="" width="44" height="44" referrerpolicy="no-referrer" />
+      }
+      <span class="who">
+        <span class="small muted">Connecté avec Google</span>
+        <span class="email">{{ user.email }}</span>
+      </span>
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="field">
+      <label for="full-name">Nom complet</label>
+      <input
+        id="full-name"
+        class="input"
+        type="text"
+        autocomplete="name"
+        maxlength="120"
+        formControlName="fullName"
+        [attr.aria-invalid]="showError('fullName')"
+        [attr.aria-describedby]="showError('fullName') ? 'full-name-error' : null"
+      />
+      @if (showError('fullName')) {
+        <p id="full-name-error" class="field-error">Écrivez votre nom.</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="phone">Numéro de téléphone</label>
+      <div class="phone" [class.invalid]="showError('phone')">
+        <span class="prefix" aria-hidden="true">+212</span>
+        <input
+          id="phone"
+          type="tel"
+          autocomplete="tel"
+          placeholder="6 12 34 56 78"
+          formControlName="phone"
+          (blur)="formatPhone()"
+          [attr.aria-invalid]="showError('phone')"
+          [attr.aria-describedby]="showError('phone') ? 'phone-error' : null"
+        />
+      </div>
+      @if (showError('phone')) {
+        <p id="phone-error" class="field-error">
+          Écrivez un numéro marocain, par exemple 6&nbsp;12&nbsp;34&nbsp;56&nbsp;78.
+        </p>
+      }
+    </div>
+
+    <fieldset>
+      <legend>Votre langue</legend>
+      <div class="languages">
+        <label>
+          <input type="radio" value="fr" formControlName="language" />
+          <span>Français</span>
+        </label>
+        <label>
+          <input type="radio" value="ar" formControlName="language" />
+          <span lang="ar">العربية</span>
+        </label>
+      </div>
+    </fieldset>
+
+    @if (error()) {
+      <p class="error-box" role="alert">{{ error() }}</p>
+    }
+    <button class="btn btn-main" type="submit" [disabled]="saving()">
+      {{ saving() ? 'Enregistrement…' : 'Enregistrer et continuer' }}
+    </button>
+  </form>
+</app-auth-frame>

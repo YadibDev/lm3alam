@@ -18,6 +18,18 @@ export interface AuthUser {
   email: string;
   name: string;
   picture: string | null;
+  full_name: string | null;
+  phone: string | null;
+  language: Language;
+  profile_complete: boolean;
+}
+
+export type Language = 'fr' | 'ar';
+
+export interface ProfileUpdate {
+  full_name: string;
+  phone: string;
+  language: Language;
 }
 
 type AuthSessionResponse = { authenticated: false } | { authenticated: true; user: AuthUser };
@@ -91,6 +103,19 @@ export class AuthService {
     return request;
   }
 
+  /** The CSRF token is added by the interceptor. */
+  saveProfile(profile: ProfileUpdate): Observable<AuthUser> {
+    return this.http.put<AuthUser>('/api/auth/profile', profile).pipe(
+      tap((user) => this.userState.set(user)),
+      catchError((error: unknown) => {
+        if (error instanceof HttpErrorResponse && error.status === 401) {
+          this.finishLogout();
+        }
+        return throwError(() => error);
+      }),
+    );
+  }
+
   logout(): Observable<void> {
     this.logoutErrorState.set(null);
     return this.getCsrfToken().pipe(
@@ -111,8 +136,8 @@ export class AuthService {
         }
         this.logoutErrorState.set(
           error instanceof HttpErrorResponse && error.status === 403
-            ? 'Your session could not be ended. Please try again.'
-            : 'Logout failed. Please try again.',
+            ? 'Votre session n’a pas pu être fermée. Réessayez.'
+            : 'La déconnexion a échoué. Réessayez.',
         );
         return throwError(() => error);
       }),

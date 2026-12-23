@@ -128,6 +128,10 @@ async def test_me_returns_public_user_fields_only(auth_db):
             "email": "user@example.com",
             "name": "Session Test User",
             "picture": "https://example.com/avatar.png",
+            "full_name": None,
+            "phone": None,
+            "language": "fr",
+            "profile_complete": False,
         },
     }
 

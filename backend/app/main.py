@@ -15,6 +15,7 @@ from app.auth.google import (
     create_google_oauth,
     validate_google_callback,
 )
+from app.auth.profile import ProfileUpdate, serialize_user
 from app.auth.sessions import (
     create_session,
     expire_session_cookie,
@@ -82,16 +83,25 @@ def current_user(request: Request, db: Session = Depends(get_db)):
     session = get_session(request, db)
     if session is None:
         return {"authenticated": False}
+    return {"authenticated": True, "user": serialize_user(session.user)}
+
+
+@app.put("/api/auth/profile", tags=["auth"])
+def update_profile(
+    profile: ProfileUpdate,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    session = get_session(request, db)
+    if session is None:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    require_csrf(request, session)
     user = session.user
-    return {
-        "authenticated": True,
-        "user": {
-            "id": str(user.id),
-            "email": user.email,
-            "name": user.name,
-            "picture": user.picture,
-        },
-    }
+    user.full_name = profile.full_name
+    user.phone = profile.phone
+    user.language = profile.language
+    db.commit()
+    return serialize_user(user)
 
 
 @app.get("/api/auth/csrf", tags=["auth"])

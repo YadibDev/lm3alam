@@ -1,18 +1,17 @@
 import { Component, inject } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { RouterOutlet } from '@angular/router';
 import { AuthService } from './auth/auth.service';
 
 @Component({
-  imports: [RouterLink, RouterOutlet],
+  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
-  templateUrl: './app.html',
+  template: '<router-outlet />',
 })
 export class App {
-  private readonly auth = inject(AuthService);
-  protected readonly currentUser = this.auth.currentUser;
-
   constructor() {
-    this.auth.loadSession().subscribe();
+    // Each page shows its own error; a failed first load must not be unhandled.
+    inject(AuthService)
+      .loadSession()
+      .subscribe({ error: () => undefined });
   }
 }
