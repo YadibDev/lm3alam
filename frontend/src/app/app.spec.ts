@@ -32,6 +32,8 @@ describe('authentication views', () => {
     forget: vi.fn(),
     logout: vi.fn(() => EMPTY),
     saveProfile: vi.fn(),
+    signIn: vi.fn(),
+    loadSession: vi.fn(() => of(null)),
   };
 
   beforeEach(() => {
@@ -78,6 +80,56 @@ describe('authentication views', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('Google');
+  });
+
+  describe('email and password', () => {
+    let fixture: ComponentFixture<Login>;
+    const find = <T extends HTMLElement>(css: string) =>
+      fixture.nativeElement.querySelector(css) as T;
+
+    async function send(register: boolean, email: string, password: string): Promise<void> {
+      vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+      fixture = TestBed.createComponent(Login);
+      fixture.componentRef.setInput('register', register);
+      fixture.detectChanges();
+      for (const [id, value] of Object.entries({ email, password })) {
+        find<HTMLInputElement>(`#${id}`).value = value;
+        find(`#${id}`).dispatchEvent(new Event('input'));
+      }
+      find('button[type="submit"]').click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+
+    beforeEach(() => auth.signIn.mockReset().mockReturnValue(of(user)));
+
+    it('signs in, then opens the page', async () => {
+      await send(false, ' a@b.ma ', 'secret');
+      expect(auth.signIn).toHaveBeenCalledWith('login', 'a@b.ma', 'secret');
+      expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith('/', { replaceUrl: true });
+    });
+
+    it('registers only with an email and 8 characters', async () => {
+      await send(true, 'a@b', 'secret');
+      expect(auth.signIn).not.toHaveBeenCalled();
+      expect(find('#email-error')).not.toBeNull();
+      expect(find('#password-help').className).toBe('field-error');
+      await send(true, 'a@b.ma', 'secret-1');
+      expect(auth.signIn).toHaveBeenCalledWith('register', 'a@b.ma', 'secret-1');
+    });
+
+    it.each([
+      [401, 'incorrect'],
+      [409, 'déjà un compte'],
+      [429, 'Trop d’essais'],
+      [500, 'Réessayez'],
+    ])('explains the answer %i', async (status, words) => {
+      auth.signIn.mockReturnValue(throwError(() => new HttpErrorResponse({ status })));
+      await send(false, 'a@b.ma', 'secret');
+      expect(find('form [role="alert"]').textContent).toContain(words);
+      expect(TestBed.inject(Router).navigateByUrl).not.toHaveBeenCalled();
+      expect(find<HTMLButtonElement>('button[type="submit"]').disabled).toBe(false);
+    });
   });
 
   it('shows the profile and the logout action on the account page', () => {

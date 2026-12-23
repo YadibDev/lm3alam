@@ -33,6 +33,13 @@ const pages: Routes = [
     title: 'job',
   },
 
+  // The page that presents maalem to new visitors
+  {
+    path: 'about',
+    loadComponent: () => import('./landing/landing-page').then((m) => m.LandingPage),
+    title: 'maalem',
+  },
+
   // person 1: the account
   {
     path: 'account',
@@ -41,10 +48,25 @@ const pages: Routes = [
     title: 'account',
   },
 
+  // The maalem side: jobs near the maalem and their offers. On a phone, `:id` is a page of its own.
+  ...(['maalem', 'maalem/jobs/:id', 'maalem/applications', 'maalem/applications/:id'] as const).map(
+    (path) => ({
+      path,
+      loadComponent: () => import('./maalem/maalem-page').then((m) => m.MaalemPage),
+      data: { tab: path.includes('applications') ? 'applications' : 'jobs' },
+      title: 'maalemSpace',
+    }),
+  ),
+
+  {
+    path: 'maalem/earnings',
+    loadComponent: () => import('./maalem/earnings-page').then((m) => m.EarningsPage),
+    title: 'maalemSpace',
+  },
+  { path: 'maalem/**', redirectTo: '/maalem' }, // stay on the maalem side
+
   // STAND-INS: pages of the others (docs/stand-ins.md)
   { path: 'maalems/:id', component: SoonPage, title: 'maalemProfile' },
-  { path: 'maalem', component: SoonPage, title: 'maalemSpace' },
-  { path: 'maalem/**', component: SoonPage, title: 'maalemSpace' },
 
   // A link to a language (/ar, /fr) chooses it and opens the home page.
   {
@@ -71,6 +93,13 @@ export const routes: Routes = [
     canActivate: [guestGuard],
     loadComponent: () => import('./pages/login/login').then((m) => m.Login),
     title: 'login',
+  },
+  {
+    path: 'register',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./pages/login/login').then((m) => m.Login),
+    data: { register: true },
+    title: 'register',
   },
   {
     path: 'welcome',

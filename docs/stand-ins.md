@@ -18,7 +18,7 @@ To act as a test person without Google (development only): `python scripts/test_
 `backend/alembic/versions/standin_0001_users_maalems.py` (`users`, `maalems`) and
 `standin_0002_offers.py` (`maalem_trades`, `offers`, `price_changes`) create the tables exactly as in
 section 6 of `docs/user-part.md`. The chain is
-`standin_0001 → user_part_0001 → standin_0002 → user_part_0002 → auth_0001`
+`standin_0001 → user_part_0001 → standin_0002 → user_part_0002 → auth_0001 → maalem_part_0001 → auth_0002`
 (`user_part_0002` writes the Arabic names of the problems; `auth_0001` completes `users` for the login and adds
 `sessions`). There is one `users` table. The migrations already ran on the team's databases, so do not remove or
 reorder them: person 2 adds a new migration after the last one.
@@ -29,7 +29,6 @@ reorder them: person 2 adds a new migration after the last one.
 |---|---|
 | `backend/scripts/fake_maalem.py` | Plays the maalem straight in the database: `offers`, `arrive`, `price`, `start`, `finish`, `take`, `reprice`, `late`, `cancel`, `age`, `expire`, `show` (`--help`). |
 | `frontend/e2e/user-part/fake.sh` | The same script on the browser-test database. |
-| `frontend/src/app/base/job-changes.ts` | `onJobChanged(jobId, changed)` asks the server every 3 seconds while the page is visible. A live message (WebSocket) of person 2 replaces it: it only says "job N changed", the page then loads the job again. |
 
 ## Test data
 
@@ -44,7 +43,6 @@ Only for development and the tests; never in production.
 | Route | Owner |
 |---|---|
 | `/maalems/:id` (maalem profile, opened from an offer on a phone) | person 1 |
-| `/maalem`, `/maalem/**` ("Passer en mode maalem", "Devenir maalem") | person 2 |
 
 `/ar` and `/fr` are not "Bientôt" pages any more: they choose the language and open the home page.
 

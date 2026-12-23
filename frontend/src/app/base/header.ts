@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
+import { Bell } from '../notifications/bell';
 import { texts } from '../texts/texts';
 import { Avatar } from './icons';
 import { Layout } from './layout';
@@ -11,7 +12,7 @@ import { Icon } from './icon';
 @Component({
   selector: 'app-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Avatar, Icon],
+  imports: [RouterLink, Avatar, Icon, Bell],
   template: `
     @if (layout.desktop()) {
       <header class="wide desk">
@@ -34,6 +35,7 @@ import { Icon } from './icon';
             <a routerLink="/maalem" class="btn btn-tape"
               ><app-icon name="hammer" [size]="22" />{{ t.header.maalemMode }}</a
             >
+            <app-bell />
             <a routerLink="/account" class="me">
               <app-avatar [url]="me.photo_url" [name]="me.first_name" [size]="44" />{{
                 me.first_name
@@ -67,6 +69,7 @@ import { Icon } from './icon';
             </a>
           }
           @if (session.me(); as me) {
+            <app-bell />
             <a routerLink="/account" class="me" [attr.aria-label]="t.header.account">
               <app-avatar [url]="me.photo_url" [name]="me.first_name" [size]="40" />
             </a>
@@ -89,7 +92,11 @@ import { Icon } from './icon';
       border-bottom: 1px solid var(--line);
     }
     .phone {
+      gap: 8px;
       height: 60px;
+    }
+    .phone .group {
+      gap: 8px;
     }
     .desk {
       flex-wrap: wrap;
@@ -129,6 +136,7 @@ import { Icon } from './icon';
       min-height: 44px;
       color: var(--blue);
       font-weight: 600;
+      white-space: nowrap;
     }
     .badge {
       display: inline-flex;
@@ -171,6 +179,18 @@ import { Icon } from './icon';
       align-items: center;
       gap: 12px;
       font-weight: 600;
+    }
+    @media (max-width: 379px) {
+      .phone .logo {
+        font-size: 22px;
+      }
+      .phone .jobs {
+        gap: 4px;
+        font-size: 14px;
+      }
+      .phone .group {
+        gap: 4px;
+      }
     }
     .wide-btn,
     .sign-in {

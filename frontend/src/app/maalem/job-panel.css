@@ -1,0 +1,223 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+/* phone: the yellow bar */
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 88px;
+  padding: 0 var(--side) 28px 8px;
+  background: var(--tape);
+}
+:host-context([dir='rtl']) .bar {
+  padding: 0 8px 28px var(--side);
+}
+.km {
+  flex-shrink: 0;
+  font-size: 30px;
+}
+.km .unit {
+  margin-inline-start: 4px;
+  font-size: 19px;
+}
+
+/* ---------------------------------------------------------------- the job */
+.details {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 14px 12px;
+  padding: 18px var(--side) 20px;
+}
+.details.no-photo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.photo {
+  height: 92px;
+  border-radius: var(--radius);
+}
+.about {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.title .km,
+.title h2 {
+  display: none; /* already in the yellow bar */
+}
+.title {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.description {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+.more {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 8px;
+}
+.more .photo {
+  width: 112px;
+}
+
+/* ---------------------------------------------------------------- the offer */
+.result {
+  padding: 22px var(--side) 18px;
+}
+.result h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 26px;
+  line-height: 33px;
+  font-weight: 600;
+}
+.result p {
+  margin-top: 8px;
+}
+.tick {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--green);
+  color: var(--white);
+}
+.mine {
+  padding: 42px var(--side) 14px;
+}
+.mine .big-price {
+  font-size: 104px;
+  line-height: 104px;
+}
+.mine .dh {
+  font-size: 44px;
+}
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 14px var(--side);
+  border-bottom: 1px solid var(--line);
+  background: var(--white);
+}
+.eta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wait,
+.note {
+  margin: 20px var(--side);
+}
+.contact {
+  padding: 20px var(--side);
+}
+h3 {
+  font-size: 19px;
+  line-height: 28px;
+  font-weight: 600;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.actions .btn {
+  flex: 1 1 150px;
+}
+.phone {
+  display: none;
+}
+.change {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  padding: 12px var(--side) calc(20px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--white);
+}
+
+@media (max-width: 1023px) {
+  .change {
+    padding-inline-end: 124px; /* Bouch3ayb stands here */
+  }
+}
+@media (min-width: 1024px) {
+  :host {
+    --side: 28px;
+    overflow: hidden;
+    min-height: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+  }
+  .bar {
+    display: none;
+  }
+  .details {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 16px 24px;
+    padding: 24px var(--side) 22px;
+  }
+  .details > .photo {
+    height: 150px;
+  }
+  .title h2 {
+    display: block;
+    font-size: 28px;
+    line-height: 36px;
+    font-weight: 600;
+  }
+  .title .km {
+    display: block;
+    font-size: 44px;
+    line-height: 44px;
+  }
+  .title .unit {
+    font-size: 25px;
+  }
+  app-voice-player {
+    max-width: 330px;
+  }
+  .result {
+    padding-top: 28px;
+  }
+  .result h2 {
+    font-size: 32px;
+    line-height: 42px;
+  }
+  .tick {
+    width: 56px;
+    height: 56px;
+  }
+  .mine .big-price {
+    font-size: 148px;
+    line-height: 148px;
+  }
+  .mine .dh {
+    font-size: 58px;
+  }
+  .phone {
+    display: inline;
+  }
+  .change {
+    display: flex;
+    gap: 24px;
+    margin: 0;
+    padding-bottom: 28px;
+    border: 0;
+  }
+}

@@ -9,10 +9,16 @@
     <svg class="face" viewBox="16 14 58 58"><use href="#b3face" /></svg>
   </app-model3d>
   <div class="who">
-    <h2 id="b3who">Bouch3ayb</h2>
-    <p>Assistant automatique</p>
+    <h2 id="b3who">{{ words().name }}</h2>
+    <p>{{ words().role }}</p>
   </div>
-  <button #closeButton class="close" type="button" aria-label="Fermer" (click)="closed.emit()">
+  <button
+    #closeButton
+    class="close"
+    type="button"
+    [attr.aria-label]="words().close"
+    (click)="closed.emit()"
+  >
     <svg
       width="24"
       height="24"
@@ -33,37 +39,37 @@
   #log
   class="log"
   role="log"
-  aria-label="Conversation avec Bouch3ayb"
+  [attr.aria-label]="words().log"
   tabindex="0"
   [attr.aria-busy]="chat.hidden() > 0"
 >
-  <p class="msg bot">Salam, moi c’est Bouch3ayb.<br />Qu’est-ce qui ne va pas ?</p>
+  <p class="msg bot">{{ words().welcome }}</p>
   @for (message of chat.messages(); track $index) {
     <p class="msg" [class]="message.from" dir="auto">
       {{ $last ? message.text.slice(0, message.text.length - chat.hidden()) : message.text }}
       @if (message.source && !($last && chat.hidden())) {
-        <span class="src">Source : {{ message.source }}</span>
+        <span class="src">{{ words().source }} : {{ message.source }}</span>
       }
     </p>
   } @empty {
     <div class="trades">
-      <button type="button" (click)="send('J’ai une fuite d’eau')">
+      <button type="button" (click)="send(words().water[1])">
         <svg viewBox="0 0 80 80" aria-hidden="true">
           <path d="M26 10h24M38 10v14M10 18v28M10 24h34c12 0 21 8 21 20v6H50v-5c0-5-3-7-8-7H10" />
           <path
             class="fill"
             d="M57.5 58c4 5 6.5 8.5 6.5 12a6.5 6.5 0 0 1-13 0c0-3.5 2.5-7 6.5-12z"
           /></svg
-        >Eau
+        >{{ words().water[0] }}
       </button>
-      <button type="button" (click)="send('J’ai une panne d’électricité')">
+      <button type="button" (click)="send(words().power[1])">
         <svg viewBox="0 0 80 80" aria-hidden="true">
           <path d="M28 8v16M48 8v16" />
           <path class="fill" d="M18 24h40v10a20 20 0 0 1-40 0z" />
           <path d="M38 54v8c0 7 5 10 12 10h18" /></svg
-        >Électricité
+        >{{ words().power[0] }}
       </button>
-      <button type="button" (click)="send('Ma porte ferme mal')">
+      <button type="button" (click)="send(words().wood[1])">
         <svg viewBox="0 0 80 80" aria-hidden="true">
           <path d="M30 24l44 10v8l-5.5 6-5.5-6-5.5 6-5.5-6-5.5 6-5.5-6-5.5 6-5.5-6" />
           <path
@@ -71,24 +77,23 @@
             fill-rule="evenodd"
             d="M30 18H18A10 10 0 0 0 8 28v16a10 10 0 0 0 10 10h12zM21 30a3.5 3.5 0 0 0-3.5 3.5v5a3.5 3.5 0 0 0 3.5 3.5z"
           /></svg
-        >Bois
+        >{{ words().wood[0] }}
       </button>
-      <button type="button" (click)="send('Je ne connais pas le prix')">
+      <button type="button" (click)="send(words().price[1])">
         <svg viewBox="0 0 80 80" aria-hidden="true">
           <path d="M8 26h64v28H8z" style="fill: var(--yellow)" />
           <path d="M20 26v14M32 26v8M44 26v14M56 26v8" /></svg
-        >Prix
+        >{{ words().price[0] }}
       </button>
     </div>
     <div class="chips">
-      <button type="button" (click)="send('Lma kaysil mn ta7t lavabo')">
-        Lma kaysil mn ta7t lavabo
-      </button>
-      <button type="button" (click)="send('Comment ça marche ?')">Comment ça marche ?</button>
+      @for (question of words().first; track question) {
+        <button type="button" dir="auto" (click)="send(question)">{{ question }}</button>
+      }
     </div>
   }
   @if (chat.busy()) {
-    <p class="msg bot" aria-label="Bouch3ayb prépare sa réponse"><span class="think"></span></p>
+    <p class="msg bot" [attr.aria-label]="words().thinking"><span class="think"></span></p>
   }
   @if (chat.suggestions().length && !chat.hidden()) {
     <div class="chips">
@@ -103,11 +108,11 @@
     #box
     rows="1"
     [attr.maxlength]="maxLength"
-    aria-label="Votre message"
-    placeholder="Écrivez ici"
+    [attr.aria-label]="words().message"
+    [placeholder]="words().write"
     (keydown.enter)="onEnter($event)"
   ></textarea>
-  <button class="send" type="submit" aria-label="Envoyer">
+  <button class="send" type="submit" [attr.aria-label]="words().send">
     <svg
       width="24"
       height="24"

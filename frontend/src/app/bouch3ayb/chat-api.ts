@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { Language } from '../texts/texts';
 
 /** What POST /api/chat sends back (see backend/app/bouch3ayb/router.py). */
 export interface ChatAnswer {
@@ -16,7 +17,8 @@ export interface ChatAnswer {
 export class ChatApi {
   private readonly http = inject(HttpClient);
 
-  ask(question: string, topic: string | null): Observable<ChatAnswer> {
-    return this.http.post<ChatAnswer>('/api/chat', { question, topic });
+  /** `site` is the language of the pages: in Arabic, Bouch3ayb always answers in Arabic. */
+  ask(question: string, topic: string | null, site: Language): Observable<ChatAnswer> {
+    return this.http.post<ChatAnswer>('/api/chat', { question, topic, site });
   }
 }
