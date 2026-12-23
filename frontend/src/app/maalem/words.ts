@@ -40,6 +40,12 @@ const fr = {
   choose: 'Choisissez un travail pour voir les détails.',
 
   photo: 'Photo du problème',
+  photoViewer: 'Photos du problème',
+  inspectPhoto: (index: number, total: number) => `Agrandir la photo ${index} sur ${total}`,
+  closePhoto: 'Fermer les photos',
+  previousPhoto: 'Photo précédente',
+  nextPhoto: 'Photo suivante',
+  photoPosition: (index: number, total: number) => `${index} sur ${total}`,
   play: 'Écouter le message vocal',
   pause: 'Mettre en pause',
   howPrice: 'Votre offre',
@@ -77,6 +83,7 @@ const fr = {
   pendingMany: 'En attente',
   acceptedMany: 'Acceptées',
   rejectedMany: 'Refusées',
+  doneMany: 'Terminées',
   states: {
     pending: 'En attente',
     accepted: 'Acceptée',
@@ -180,6 +187,12 @@ const ar: typeof fr = {
   choose: 'اختر عملًا لترى التفاصيل.',
 
   photo: 'صورة المشكلة',
+  photoViewer: 'صور المشكلة',
+  inspectPhoto: (index, total) => `تكبير الصورة ${index} من ${total}`,
+  closePhoto: 'إغلاق الصور',
+  previousPhoto: 'الصورة السابقة',
+  nextPhoto: 'الصورة التالية',
+  photoPosition: (index, total) => `${index} من ${total}`,
   play: 'استمع إلى الرسالة الصوتية',
   pause: 'إيقاف مؤقت',
   howPrice: 'عرضك',
@@ -217,6 +230,7 @@ const ar: typeof fr = {
   pendingMany: 'في الانتظار',
   acceptedMany: 'مقبولة',
   rejectedMany: 'مرفوضة',
+  doneMany: 'المنتهية',
   states: {
     pending: 'في الانتظار',
     accepted: 'مقبول',

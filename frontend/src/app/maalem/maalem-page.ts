@@ -79,10 +79,12 @@ export class MaalemPage implements OnInit {
     { filter: 'pending', text: words().pendingMany },
     { filter: 'accepted', text: words().acceptedMany },
     { filter: 'rejected', text: words().rejectedMany },
+    { filter: 'done', text: words().doneMany },
   ]);
   protected readonly base = computed(() =>
     this.tab() === 'jobs' ? '/maalem' : '/maalem/applications',
   );
+  protected readonly acceptedApplication = this.store.activeApplication;
 
   /** The job of the computer when the address names none: the first of the list, and it stays
    * when a newer one arrives above it. */

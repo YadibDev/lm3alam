@@ -17,9 +17,12 @@ notifications. Backend: `backend/app/maalem_part/`. Website: `frontend/src/app/m
 | `offers.status` | "Mes candidatures" |
 |---|---|
 | `sent` | En attente |
-| `accepted` | Acceptée |
+| `accepted` on an unfinished job | Acceptée |
 | `refused` (this offer), `not_chosen` (another one, or the job ended) | Refusée |
-| `withdrawn`, `cancelled` | Retirée, Annulée (only in "Toutes") |
+| `accepted` on a finished/closed job, `withdrawn`, `cancelled` | Terminée (in "Terminées") |
+
+"Toutes" shows only waiting and accepted offers whose jobs are still active. Rejected and finished/history
+offers are available in their own filters.
 
 ## Requests (`/api/v1`, also in `/docs` of the server)
 
@@ -29,7 +32,7 @@ notifications. Backend: `backend/app/maalem_part/`. Website: `frontend/src/app/m
 | `GET /maalem/jobs`, `GET /maalem/jobs/{id}` | jobs near them; one with its photos |
 | `GET /maalem/jobs/{id}/media/{media_id}` | a photo or the voice message |
 | `POST /maalem/jobs/{id}/offers` | `{kind, amount, parts_included, eta_minutes}`; 409 `already_applied`, `job_closed`, `maalem_busy`, `not_available` |
-| `GET /maalem/offers?state=pending\|accepted\|rejected&before=&limit=` | "Mes candidatures" |
+| `GET /maalem/offers?state=pending\|accepted\|rejected\|done&before=&limit=` | "Mes candidatures"; without `state`, returns waiting and active accepted offers |
 | `GET`, `PATCH /maalem/offers/{id}`, `POST /maalem/offers/{id}/withdraw` | one offer; change or withdraw it while it waits |
 | `GET /maalem/earnings?before=&limit=` | "Gains": received in the last 7 days, rating, own cancellations in 30 days, closed jobs |
 | `POST /offers/{id}/refuse` | the customer refuses (accept and the list of offers are in the user part) |
