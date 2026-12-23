@@ -1,7 +1,12 @@
 """Photos and voice messages: rules 3 and 4."""
 
 import io
+import os
+import subprocess
+import sys
+from pathlib import Path
 
+import pytest
 from PIL import Image
 
 from app.user_part.settings import settings
@@ -62,6 +67,61 @@ def test_photo_upright_from_exif_orientation(client):
     media = upload(client, customer, out.getvalue(), "photo").json()
     stored = Image.open(io.BytesIO(client.get(media["url"], headers=headers(customer)).content))
     assert stored.size == (20, 40)
+
+
+BACKEND = Path(__file__).resolve().parents[2]
+MAKE_PHOTO = """
+import sys
+from PIL import Image
+path = sys.argv[1]
+g = Image.linear_gradient("L").resize((8000, 6000) if path.endswith(".jpg") else (6000, 4000))
+Image.merge("RGB", (g, g, g)).save(path, quality=90, compress_level=1)
+"""
+MEMORY_OF_CLEANING = """
+import resource, sys
+from pathlib import Path
+raw = Path(sys.argv[1]).read_bytes()
+from app.user_part.media import clean_photo
+unit = 1 if sys.platform == "darwin" else 1024
+before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+clean_photo(raw)
+print((resource.getrusage(resource.RUSAGE_SELF).ru_maxrss - before) * unit // 2**20)
+"""
+
+
+@pytest.mark.parametrize("name", ["48mp.jpg", "24mp.png"])
+def test_a_big_photo_needs_little_memory(tmp_path, name):
+    """The free server has 512 MB: shrinking a phone's 48 MP photo took 411 MB of it, a 24 MP PNG 200.
+
+    A JPEG is decoded at a half or a quarter of its size; any image is shrunk before it is copied."""
+    pytest.importorskip("resource")  # not on Windows
+    photo = tmp_path / name
+    subprocess.run([sys.executable, "-c", MAKE_PHOTO, str(photo)], check=True)
+    measured = subprocess.run(
+        [sys.executable, "-c", MEMORY_OF_CLEANING, str(photo)],
+        check=True, capture_output=True, text=True, cwd=BACKEND, env=os.environ,
+    )
+    assert int(measured.stdout) < 150  # MB, measured fresh in its own process
+
+
+def test_a_huge_picture_that_cannot_be_decoded_smaller_is_refused(client):
+    """A PNG is decoded whole: over 30 MP, shrinking it would not fit in 512 MB."""
+    customer = make_user()
+    out = io.BytesIO()
+    Image.new("L", (6000, 5200)).save(out, format="PNG")  # 31 MP, a tiny file
+    response = upload(client, customer, out.getvalue(), "photo")
+    assert (response.status_code, response.json()) == (413, {"error": "file_too_big"})
+
+
+def test_a_long_thin_photo_is_shrunk_too(client):
+    """Decoding smaller must not divide by a side that rounds to 0."""
+    customer = make_user()
+    out = io.BytesIO()
+    Image.new("RGB", (40000, 5), (30, 70, 184)).save(out, format="JPEG")
+    response = upload(client, customer, out.getvalue(), "photo")
+    assert response.status_code == 201
+    stored = Image.open(io.BytesIO(client.get(response.json()["url"], headers=headers(customer)).content))
+    assert max(stored.size) == 1600
 
 
 def test_not_an_image_is_refused(client):

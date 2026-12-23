@@ -23,6 +23,7 @@ from .models import Job, JobMedia, JobMediaFile
 from .settings import settings
 
 Image.MAX_IMAGE_PIXELS = 60_000_000  # refuse decompression bombs
+DECODED_PIXELS_MAX = 30_000_000  # what 512 MB can shrink; only a JPEG is decoded smaller
 
 VOICE_TYPES = {"webm": "audio/webm", "mp4": "audio/mp4"}
 CONTENT_TYPES = {"jpg": "image/jpeg", **VOICE_TYPES}
@@ -36,14 +37,26 @@ def _media_path(storage_key: str) -> Path:
 
 
 def clean_photo(raw: bytes) -> bytes:
-    """Decode, turn upright, shrink, and save as a new JPEG without metadata."""
+    """Decode, shrink, turn upright, and save as a new JPEG without metadata.
+
+    A free server has 512 MB: a big JPEG is decoded at a half, a quarter or an eighth of its
+    size (still twice the size kept), and every image is shrunk before it is copied.
+    """
+    side = settings.photo_max_side
     try:
         with Image.open(io.BytesIO(raw)) as img:
+            shrink = max(img.size) / (2 * side)
+            if shrink > 1:  # only JPEG can; the others ignore it
+                img.draft(None, (max(1, int(img.width / shrink)), max(1, int(img.height / shrink))))
+            if img.width * img.height > DECODED_PIXELS_MAX:
+                raise RuleError("file_too_big", 413)
             img.load()
+            if img.mode not in ("RGB", "L", "RGBA", "LA", "CMYK"):
+                img = img.convert("RGB")  # palettes and 16 bits are only shrunk well as RGB
+            img.thumbnail((side, side))  # the box is square: turning upright after gives the same
             img = ImageOps.exif_transpose(img)
             if img.mode not in ("RGB", "L"):
                 img = img.convert("RGB")
-            img.thumbnail((settings.photo_max_side, settings.photo_max_side))
             out = io.BytesIO()
             # No exif=..., no icc_profile=...: the new file carries no hidden data.
             img.save(out, format="JPEG", quality=85, optimize=True)
