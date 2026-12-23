@@ -188,6 +188,7 @@ Every path starts with `/v1`. All of them need a signed-in user, except `GET /tr
 | `PATCH /jobs/{id}` | Change the user's price or add a photo while the job is open |
 | `POST /jobs/{id}/again` | Send an expired or cancelled job again, with the same photos and price |
 | `GET /jobs/{id}/offers` | The offers with status `sent` |
+| `GET /maalems/{id}` | The public profile of an approved maalem, with the last 20 reviews. Never the phone (person 1) |
 | `POST /offers/{id}/accept` | Accept an offer. Send the amount on the screen: `{"amount": 50}` |
 | `POST /price-changes/{id}/accept` and `/refuse` | Answer a new price, also with the amount on the screen |
 | `POST /jobs/{id}/confirm` | Confirm the end and the amount paid |

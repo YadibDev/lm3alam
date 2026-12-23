@@ -65,8 +65,14 @@ const pages: Routes = [
   },
   { path: 'maalem/**', redirectTo: '/maalem' }, // stay on the maalem side
 
-  // STAND-INS: pages of the others (docs/stand-ins.md)
-  { path: 'maalems/:id', component: SoonPage, title: 'maalemProfile' },
+  // person 1: the public profile of a maalem
+  {
+    path: 'maalems/:id',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/maalem-profile/maalem-profile').then((m) => m.MaalemProfile),
+    title: 'maalemProfile',
+  },
 
   // A link to a language (/ar, /fr) chooses it and opens the home page.
   {

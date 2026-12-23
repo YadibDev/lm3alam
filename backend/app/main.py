@@ -30,6 +30,7 @@ from app.auth.settings import GoogleAuthSettings
 from app.auth.users import EmailConflictError, find_or_create_google_user
 from app.bouch3ayb.router import router as bouch3ayb_router
 from app.database import get_db
+from app.maalem_profile import router as maalem_profile_router
 
 
 @asynccontextmanager
@@ -63,6 +64,7 @@ app.include_router(bouch3ayb_router)
 user_part.install(app)  # person 3: /api/v1 requests of the normal user
 maalem_part.install(app)  # person 2: /api/v1/maalem and /api/v1/notifications
 app.include_router(live.router)  # /api/v1/live: tells the open pages what changed
+app.include_router(maalem_profile_router)  # person 1: /api/v1/maalems/{id}
 
 
 @app.get("/api/health", tags=["health"])
