@@ -14,7 +14,7 @@
         [label]="t.job.mapLabel"
       />
       @if (late() && !layout.desktop()) {
-        <a routerLink="/" class="back round" [attr.aria-label]="t.header.back"
+        <a routerLink="/home" class="back round" [attr.aria-label]="t.header.back"
           ><app-icon name="chevron-left" [size]="26"
         /></a>
       }

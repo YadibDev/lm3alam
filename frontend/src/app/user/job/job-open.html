@@ -6,7 +6,7 @@
       <app-header active="jobs" />
     }
     <header class="step-head" [class.wide]="layout.desktop()">
-      <a routerLink="/" class="back" [attr.aria-label]="t.header.back"
+      <a routerLink="/home" class="back" [attr.aria-label]="t.header.back"
         ><app-icon name="chevron-left" [size]="28"
       /></a>
       <span class="grow step-title">{{ nameOf(job.problem) }}</span>

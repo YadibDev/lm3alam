@@ -46,7 +46,8 @@ Only for development and the tests; never in production.
 | `/maalems/:id` (maalem profile, opened from an offer on a phone) | person 1 |
 | `/maalem`, `/maalem/**` ("Passer en mode maalem", "Devenir maalem") | person 2 |
 
-`/ar` and `/fr` are not "Bientôt" pages any more: they choose the language and open the home page.
+`/ar` and `/fr` are not "Bientôt" pages any more: they choose the language and open `/` (the first page
+for visitors, the home page `/home` for someone signed in).
 
 **Bouch3ayb (person 4) is hidden for now:** no link on any page and no `/bouch3ayb` page. To bring it back,
 revert the commit "User part website: hide Bouch3ayb for now" (`git log --grep Bouch3ayb`).

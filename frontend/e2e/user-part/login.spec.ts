@@ -48,7 +48,7 @@ for (const [screen, size] of Object.entries({ phone: PHONE, computer: COMPUTER }
     await page.screenshot({ path: `test-results/account-ar-${screen}.png` });
 
     await page.goto('/welcome'); // not shown again
-    await expect(page).toHaveURL('/');
+    await expect(page).toHaveURL('/home');
 
     // a new browser uses the language of the account
     await page.evaluate(() => localStorage.clear());
@@ -76,7 +76,7 @@ test('the login page in Arabic, with an error of Google', async ({ page }) => {
 
 test('a language chosen while signed in is kept in the account', async ({ page }) => {
   await signIn(page, 'Karima Idrissi');
-  await page.goto('/');
+  await page.goto('/home');
   const saved = page.waitForResponse('**/api/auth/profile');
   await page.getByRole('button', { name: 'العربية' }).click();
   expect((await (await saved).json()).language).toBe('ar');

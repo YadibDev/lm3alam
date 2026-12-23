@@ -24,8 +24,10 @@ test('the whole path on a phone', async ({ page, request }) => {
   const fatima = testUser('Fatima Zahra');
   await cancelOpenJobs(request, fatima);
 
-  // Home → Plombier (signed out: the draft waits for the login)
+  // The first page → Home → Plombier (signed out: the draft waits for the login)
   await page.goto('/');
+  await page.getByRole('link', { name: 'Trouver un maalem' }).first().click();
+  await expect(page).toHaveURL('/home');
   await page
     .getByRole('link', { name: /Plombier/ })
     .first()

@@ -152,7 +152,7 @@
     <app-header />
     <main class="wide desk">
       <div class="back-row">
-        <a routerLink="/" class="back" [attr.aria-label]="t.header.back"
+        <a routerLink="/home" class="back" [attr.aria-label]="t.header.back"
           ><app-icon name="chevron-left" [size]="28"
         /></a>
         <span class="step-title">{{ tradeName() }}</span>
@@ -182,7 +182,7 @@
   <div class="page phone">
     <header class="step-head">
       @if (phoneStep() === 1) {
-        <a routerLink="/" class="back" [attr.aria-label]="t.header.back"
+        <a routerLink="/home" class="back" [attr.aria-label]="t.header.back"
           ><app-icon name="chevron-left" [size]="28"
         /></a>
       } @else {

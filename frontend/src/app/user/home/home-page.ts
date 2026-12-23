@@ -26,7 +26,7 @@ import {
 } from '../../texts/texts';
 import { Icon } from '../../base/icon';
 
-/** Route `/`: choose a trade. */
+/** Route `/home`: choose a trade. */
 @Component({
   selector: 'app-home-page',
   changeDetection: ChangeDetectionStrategy.OnPush,

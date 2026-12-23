@@ -70,7 +70,7 @@ type View = 'open' | 'way' | 'price' | 'finish' | 'ended';
               <button type="button" class="btn btn-main" [disabled]="busy()" (click)="sendAgain()">
                 {{ t.ended.sendAgain }}
               </button>
-              <a routerLink="/" class="btn btn-ink-outline">{{ t.ended.home }}</a>
+              <a routerLink="/home" class="btn btn-ink-outline">{{ t.ended.home }}</a>
             </main>
           </div>
         }
