@@ -16,7 +16,7 @@ export default {
       $('.more', this.root).append(button);
     });
   },
-  enter() { mascot.put(this.root, { x: 1180, y: -10, w: 740, h: 560, scale: 5.4, side: -1, shift: 0, open: 0 }); },
+  enter() { mascot.put(this.root, { x: 1180, y: -58, w: 740, h: 560, scale: 4.6, side: -1, shift: 0, open: 0 }); },
   show() { mascot.mood('idle'); },
   async play(step, line) {
     mascot.mood('speaking');

@@ -15,7 +15,7 @@ export default {
     this.lines = $$('.line span', this.root);
     this.lean = 0;
   },
-  enter() { mascot.put(this.root, { x: 700, y: 70, w: 1220, h: 960, scale: 8.2, side: -1, shift: 22, open: 0 }); },
+  enter() { mascot.put(this.root, { x: 700, y: -65, w: 1220, h: 750, scale: 6.4, side: -1, shift: 45, open: 0 }); },
   show() {
     mascot.open(0.22);
     this.lines.forEach((line) => { line.style.transform = ''; });
