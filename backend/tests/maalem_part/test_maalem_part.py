@@ -447,15 +447,20 @@ def test_a_customer_becomes_a_maalem_and_sees_the_jobs(client, monkeypatch):
     assert (again.status_code, again.json()) == (409, {"error": "already_maalem"})
 
 
-def test_outside_development_a_new_maalem_waits_for_the_approval(client, monkeypatch):
+def test_on_the_real_website_a_new_maalem_is_approved_at_once(client, monkeypatch):
     monkeypatch.setenv("APP_ENV", "production")
     omar = make_user("Omar", "+212600000902")
     assert become(client, omar).status_code == 204
     for path in ("me", "jobs", "offers"):
-        answer = client.get(f"/api/v1/maalem/{path}", headers=headers(omar))
-        assert (answer.status_code, answer.json()) == (403, {"error": "maalem_pending"})
-    sql("UPDATE maalems SET status = 'approved' WHERE user_id = :id", id=omar)
-    assert client.get("/api/v1/maalem/me", headers=headers(omar)).status_code == 200
+        assert client.get(f"/api/v1/maalem/{path}", headers=headers(omar)).status_code == 200
+
+
+def test_a_maalem_still_pending_waits(client):
+    omar = make_user("Omar", "+212600000903")
+    assert become(client, omar).status_code == 204
+    sql("UPDATE maalems SET status = 'pending' WHERE user_id = :id", id=omar)
+    answer = client.get("/api/v1/maalem/me", headers=headers(omar))
+    assert (answer.status_code, answer.json()) == (403, {"error": "maalem_pending"})
 
 
 def test_who_cannot_become_a_maalem(client):

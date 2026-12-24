@@ -4,7 +4,6 @@ The login is only here: `current_maalem` stands on `current_user` of the user
 part, which reads the session of the login.
 """
 
-import os
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -75,10 +74,10 @@ def current_maalem(user: User = Depends(current_user), db: Session = Depends(get
 
 
 def register_maalem(db: Session, user: User, trades: set[str], point: LatLng) -> None:
-    """A signed-in user becomes a maalem.
+    """A signed-in user becomes a maalem, approved at once (the team has no page to approve them).
 
-    A chosen maalem sees the phone and address of the customer, so a new one waits until
-    the team approves them. In development there is no team: approved at once.
+    A chosen maalem sees the phone and address of the customer. To stop one, set the row's
+    status to 'suspended' in the database.
     """
     if not user.profile_complete:  # the customer needs a name and a phone
         raise RuleError("profile_incomplete")
@@ -86,13 +85,12 @@ def register_maalem(db: Session, user: User, trades: set[str], point: LatLng) ->
     found = db.scalar(select(func.count()).select_from(Trade).where(Trade.id.in_(trades), Trade.is_open))
     if found != len(trades):
         raise RuleError("bad_trade", 422)
-    status = "approved" if os.environ.get("APP_ENV", "").lower() == "dev" else "pending"
     new = db.scalar(
         text(
-            "INSERT INTO maalems (user_id, status, base_point) VALUES (:id, :status, :point)"
+            "INSERT INTO maalems (user_id, status, base_point) VALUES (:id, 'approved', :point)"
             " ON CONFLICT (user_id) DO NOTHING RETURNING user_id"
         ),
-        {"id": user.id, "status": status, "point": point},
+        {"id": user.id, "point": point},
     )
     if new is None:
         raise RuleError("already_maalem")
