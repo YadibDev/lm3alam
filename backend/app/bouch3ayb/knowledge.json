@@ -392,11 +392,11 @@
     "id": "connexion",
     "title": "Connexion",
     "title_ar": "الدخول",
-    "keywords": "connecter connexion compte code whatsapp sms numero telephone mot passe ndkhel nemra رقم الكود ندخل النمرة واتساب تيليفون كونط حساب",
+    "keywords": "connecter connexion compte google email code whatsapp sms numero telephone mot passe ndkhel nemra رقم الكود ندخل النمرة واتساب تيليفون كونط حساب ايميل غوغل",
     "answers": {
-      "fr": "Entrez votre prénom et votre numéro. Vous recevez un code à 6 chiffres sur WhatsApp, ou par SMS si vous n’avez pas WhatsApp.",
-      "da": "Dekhlo smiytkom w nemra. Kaywslkom code dyal 6 dyal ra9m f WhatsApp, wla b SMS ila ma3andkomch WhatsApp.",
-      "ar": "دخلو السمية والنمرة. كيوصلكم كود ديال 6 أرقام فواتساب، ولا بـ SMS إلا ما عندكمش واتساب."
+      "fr": "Continuez avec Google, ou avec votre e-mail et votre mot de passe. Pas encore de compte ? Choisissez « Créer un compte », avec un mot de passe d’au moins 8 caractères. Ensuite, donnez votre nom et votre numéro.",
+      "da": "Dekhlo b Google, wla b l’email w lmot de passe. Ma3andkomch compte? Khtaro « Créer un compte », w diro mot de passe fih 8 dyal l7orouf wla ktar. Mn b3d 3tiw smiytkom w nemra.",
+      "ar": "دخلو بـ Google، ولا بالإيميل وكلمة المرور. ما عندكمش كونط؟ ختارو «إنشاء حساب»، وديرو كلمة مرور فيها 8 حروف ولا كثر. من بعد عطيو السمية والنمرة."
     },
     "suggestions": {
       "fr": [

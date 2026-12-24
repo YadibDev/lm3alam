@@ -40,6 +40,13 @@ def test_answer_has_text_source_and_suggestions(ask):
     assert answer["refused"] is False
 
 
+@pytest.mark.parametrize("question", ["Comment créer un compte ?", "kifach ndkhel l compte?", "كيفاش ندخل للكونط؟"])
+def test_login_answer_is_the_login_of_the_site(ask, question):
+    answer = ask(question)
+    assert answer["topic"] == "connexion"
+    assert "Google" in answer["text"] and "WhatsApp" not in answer["text"] and "واتساب" not in answer["text"]
+
+
 def test_greeting(ask):
     answer = ask("bonjour")
     assert "Salam" in answer["text"]
