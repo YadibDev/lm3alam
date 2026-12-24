@@ -56,7 +56,7 @@ const PARTS = {
       seen.push(`${n},${step}`);
       if (visible !== '1') check('one page at a time', false, seen);
     }
-    check('pages 1 to 5, every step once', seen.join(' ') === '2,0 2,1 2,2 2,3 3,0 3,1 4,0 4,1 5,0', seen);
+    check('pages 1 to 5, every step once', seen.join(' ') === '2,0 2,1 2,2 2,3 3,0 3,1 4,0 4,1 4,2 4,3 4,4 4,5 4,6 5,0', seen);
     const { planned, limit } = await page.evaluate(() => ({ planned: deck.pages.slice(0, deck.talkPages).reduce((sum, { seconds }) => sum + seconds, 0), limit: CONTENT.limit }));
     check(`planned time ${planned} s, under ${limit} s with 20 s to spare`, planned <= limit - 20);
     const notes = await page.evaluate(() => deck.pages.slice(0, deck.talkPages).filter(({ notes, steps }) => ![steps, steps + 1].includes(notes.filter((one) => one.startsWith('[→]')).length)).map(({ id }) => id));
@@ -76,7 +76,7 @@ const PARTS = {
     await page.waitForTimeout(200);
     check('the questions are the end of the talk', (await page.state()) === '8,0,false,1', await page.state());
     await page.waitForTimeout(700);
-    await page.getByText('The film', { exact: true }).last().click();
+    await page.getByText('Two phones', { exact: true }).last().click();
     await page.idle();
     check('a name on the tape goes to its page', (await page.state()).startsWith('4,0'), await page.state());
     await page.clean('talk2');
@@ -127,28 +127,38 @@ const PARTS = {
     check('refuse, then accept, by clicks in the phone', true);
     await page.clean('yes');
   },
-  async film() {
+  async phones() { // every press: a tap, the tape with the word, the other phone
     const page = await open('#4');
-    await page.waitForTimeout(900);
-    const time = () => page.evaluate(() => deck.pages[3].film.time);
-    await page.press('ArrowRight');
-    await page.waitForTimeout(1500);
-    const start = await time();
-    check('the film plays', start > 0.7, start);
-    await page.mouse.click(1280 * (19.3 / 50.6), 690);
-    await page.waitForTimeout(400);
-    check('the time bar moves the film', Math.abs((await time()) - 19.7) < 1, await time());
-    check('the caption follows', (await page.textContent('#film h3')) === 'Mohamed compares and chooses');
-    check('the tape between the phones shows what was sent', (await page.textContent('#film .wire b')) === 'Offer: 50 DH' && await page.locator('#film .wire').isVisible());
-    await page.clean('film');
+    const seen = [];
+    for (let i = 1; i <= 6; i++) {
+      await page.press('ArrowRight');
+      await page.waitForTimeout(1900);
+      seen.push(await page.evaluate(() => [...document.querySelectorAll('#phones .phone')].map((phone) => [...phone.querySelectorAll('.screen')].findIndex((one) => one.style.opacity === '1')).join('') + document.querySelector('#phones .wire b').textContent));
+    }
+    check('both phones change, and the tape says what was sent', seen.join() === '11New job,22Offer: 50 DH,33Accepted,44Final price,55Accepted,66Work done', seen);
+    await page.press('ArrowLeft');
+    check('one step back', (await page.textContent('#phones h3')) === 'Mohamed says yes: the work starts');
+    check('no video in the page', !(await page.evaluate(() => DATA.film || document.querySelector('video'))));
+    await page.clean('phones');
   },
-  async plain() { // no WebCodecs: the ordinary video player
-    const page = await open('#4', { before: () => { delete window.VideoDecoder; } });
-    await page.waitForTimeout(900);
+  async qr() {
+    const page = await open();
+    const big = page.locator('#qr');
     await page.press('ArrowRight');
-    await page.waitForTimeout(1800);
-    check('the film plays without WebCodecs', (await page.evaluate(() => deck.pages[3].film.time)) > 0.5);
-    await page.clean('plain');
+    await page.idle();
+    await page.waitForFunction(() => document.querySelector('#cover .qr').getBoundingClientRect().width > 200); // full size, after the opening movement
+    check('QR code on the first page', await page.locator('#cover .qr').isVisible());
+    await page.press('q');
+    check('key Q shows it very big', await big.isVisible());
+    await page.press('Escape');
+    check('Escape closes it, same page', !(await big.isVisible()) && (await page.state()).startsWith('1,0'));
+    await page.press('End');
+    await page.idle();
+    await page.locator('#end .qr').click();
+    check('a click on the last page shows it very big', await big.isVisible());
+    await big.click();
+    check('a click closes it', !(await big.isVisible()));
+    await page.clean('qr');
   },
   async helper() {
     const page = await open('#6');

@@ -5,9 +5,12 @@
   In the notes, a line that starts with [→] is what you say after pressing the right arrow.
 */
 window.CONTENT = {
+  // The address of the website. After a change, make the QR code again: tools/qr.py
+  site: 'https://maalem-app.onrender.com/',
+
   // The talk: these pages, in this order. Their planned times must stay under the limit (in seconds).
   limit: 300,
-  talk: ['cover', 'leak', 'price', 'film', 'yes', 'helper', 'team'],
+  talk: ['cover', 'leak', 'price', 'phones', 'yes', 'helper', 'team'],
   // Not in the talk: they open from the page "Questions", if the jury asks.
   extra: ['steps', 'arabic', 'doors', 'tests', 'next'],
 
@@ -26,12 +29,14 @@ window.CONTENT = {
 
   pages: {
     cover: {
-      tab: 'Welcome', seconds: 20,
+      tab: 'Welcome', seconds: 25,
+      scan: 'Scan and try it',
       title: ['The right maalem,', 'at the price', 'you accept'],
       text: 'A plumber, an electrician or a carpenter, anywhere in Morocco',
       notes: [
         'Pull the tape with the mouse, or press the right arrow.',
         'Hello. We are four people, and this is maalem: a website to find a plumber, an electrician or a carpenter in Morocco, at the price you accept.',
+        'The site is online: scan the code with your phone. (Key Q, or a click on the code, shows it very big.)',
       ],
     },
     leak: {
@@ -84,32 +89,28 @@ window.CONTENT = {
         '[→] The four screens together. Tip: click on a phone to go back to it.',
       ],
     },
-    film: {
-      tab: 'The film', seconds: 65,
-      title: ['One whole job', 'in 50 seconds'],
-      play: 'Play the film',
-      label: 'Film: Mohamed and Said do one whole job, each on his own phone',
+    phones: {
+      tab: 'Two phones', seconds: 55,
+      title: 'One job, two phones',
       customer: ['Mohamed', 'customer'], worker: ['Said', 'plumber'],
-      // at: second of the film. side: whose phone acts. sends: the word on the tape between the phones.
-      beats: [
-        { at: 0,     side: 'customer', tab: 'Leak',        text: 'Water leaks at Mohamed’s home' },
-        { at: 7.12,  side: 'customer', tab: 'Price',       text: 'He names his price' },
-        { at: 12.64, side: 'worker',   tab: 'Live',        text: 'Said gets the job, live',                    sends: 'New job' },
-        { at: 16.96, side: 'worker',   tab: 'Offer',       text: 'He offers a visit for 50 DH' },
-        { at: 19.31, side: 'customer', tab: 'Choice',      text: 'Mohamed compares and chooses',               sends: 'Offer: 50 DH' },
-        { at: 24.84, side: 'worker',   tab: 'Final price', text: 'Said arrives, then sends the final price',   sends: 'Accepted' },
-        { at: 32.26, side: 'customer', tab: 'His yes',     text: 'No work without Mohamed’s yes',              sends: 'Final price' },
-        { at: 36.84, side: 'worker',   tab: 'Work',        text: 'The work starts, then ends',                 sends: 'Accepted' },
-        { at: 41.69, side: 'customer', tab: 'Stars',       text: 'He pays in cash and gives stars',            sends: 'Work done' },
-        { at: 46.3,  side: 'both',     tab: 'Paid',        text: 'Paid, rated, done' },
+      // from: who taps, and where on the screen (540 x 1170). sends: the word on the tape. side: whose turn it is after.
+      moments: [
+        { side: 'customer', text: 'Mohamed names his price' },
+        { side: 'worker',   text: 'Said gets the job at once',           from: 'customer', tap: [230, 1103], sends: 'New job' },
+        { side: 'customer', text: 'Mohamed sees the offer: 50 DH for a visit', from: 'worker',   tap: [270, 640],  sends: 'Offer: 50 DH' },
+        { side: 'worker',   text: 'He accepts, Said is on his way',      from: 'customer', tap: [418, 453],  sends: 'Accepted' },
+        { side: 'customer', text: 'Said looks, then sends the final price', from: 'worker', tap: [270, 936],  sends: 'Final price' },
+        { side: 'worker',   text: 'Mohamed says yes: the work starts',   from: 'customer', tap: [230, 1024], sends: 'Accepted' },
+        { side: 'both',     text: 'Paid, rated, done',                   from: 'worker',   tap: [270, 885],  sends: 'Work done' },
       ],
       notes: [
-        'Now the real site. Mohamed is on the left, Said the plumber is on the right.',
-        '[→] The film starts (50 seconds). Speak over it: “Mohamed names his price. Said gets the job at once, on his own phone.”',
-        '“Said offers a visit. Mohamed compares, and chooses him.”',
-        '“Said sends the final price. Mohamed says yes, and only then the work starts.”',
-        '“At the end he pays in cash, and gives stars.”',
-        'LATE? Press the right arrow: the next page comes, even if the film is not finished.',
+        'Real screens of the site, in French. Mohamed is on the left, Said the plumber on the right. Mohamed names his price.',
+        '[→] He sends it. Said gets the job at once, on his own phone.',
+        '[→] Said offers a visit for 50 dirhams. Mohamed sees the offer without reloading the page.',
+        '[→] Mohamed accepts. Said is on his way.',
+        '[→] Said looks at the leak and sends the final price: 200 dirhams.',
+        '[→] Mohamed says yes, and only then the work starts.',
+        '[→] At the end he pays in cash and gives stars.',
       ],
     },
     yes: {
@@ -258,9 +259,10 @@ window.CONTENT = {
     },
     end: {
       tab: 'Questions', seconds: 0,
-      title: 'Chokran!', text: 'Your questions?', hint: 'To go back to a page, click its name on the tape.', more: 'And also',
+      title: 'Chokran!', text: 'Your questions?', scan: 'Scan and try it', hint: 'To go back to a page, click its name on the tape.', more: 'And also',
       notes: [
-        'Thank you (“chokran”). We are ready for your questions.',
+        'Thank you (“chokran”). Scan the code to try the site. We are ready for your questions.',
+        'Key Q: the code very big, for the people at the back.',
         'Click a button to open one more page: the four steps, Arabic, how it works, the tests, what comes next. The right arrow comes back here.',
         'Bouch3ayb can answer the jury: 6 then Enter, then A, and type the question (French, Darija or Arabic).',
         'Click a name on the tape to go back to a page. Key M: draw a measuring tape with the mouse to point at something.',
@@ -277,7 +279,7 @@ window.CONTENT = {
       ['→ or Space', 'Next (a presenter remote works too)'], ['←', 'Back'],
       ['P', 'Speaker window: notes, time, next page'], ['F', 'Full screen'],
       ['M', 'Measuring tape: drag with the mouse to point at something'],
-      ['B', 'Black screen, and back'], ['S', 'Sound off or on'],
+      ['Q', 'The QR code of the site, very big'], ['B', 'Black screen, and back'], ['S', 'Sound off or on'],
       ['↑ ↓', 'Change the price, page 3'], ['A', 'Ask Bouch3ayb a question, page 6'],
       ['6 then Enter', 'Go to page 6 (9 to 13: the extra pages)'], ['Home, End', 'First page, questions'],
     ],

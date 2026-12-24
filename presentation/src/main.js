@@ -5,6 +5,7 @@ import { guard } from './engine/safe.js';
 import { fitStage, redrawAll } from './engine/stage.js';
 import { addPage, deck, firstPage } from './engine/deck.js';
 import { openGate, setupGate, skipGate } from './engine/gate.js';
+import { setupQr } from './engine/qr.js';
 import { setupControls } from './engine/controls.js';
 import { setupSpeaker, startTalkClock } from './engine/speaker.js';
 import { recall, remember } from './engine/memory.js';
@@ -12,7 +13,7 @@ import cover from './pages/cover.js';
 import leak from './pages/leak.js';
 import price from './pages/price.js';
 import steps from './pages/steps.js';
-import film from './pages/film.js';
+import phones from './pages/phones.js';
 import yes from './pages/yes.js';
 import helper from './pages/helper.js';
 import arabic from './pages/arabic.js';
@@ -23,7 +24,7 @@ import next from './pages/next.js';
 import end from './pages/end.js';
 
 /* content.js chooses the pages and their order: the talk, then the questions, then the extra pages. */
-const ALL = [cover, leak, price, steps, film, yes, helper, arabic, doors, tests, team, next];
+const ALL = [cover, leak, price, steps, phones, yes, helper, arabic, doors, tests, team, next];
 const named = (ids) => ids.map((id) => ALL.find((page) => page.id === id)).filter(Boolean);
 const PAGES = [...named(CONTENT.talk), end, ...named(CONTENT.extra)];
 
@@ -63,6 +64,7 @@ async function start() {
   fitStage();
   addEventListener('resize', fitStage);
   setupGate(texts.gate);
+  setupQr();
   setupControls(texts.help);
   setupSpeaker(texts.speaker, texts.limit);
   await guard('fonts', loadFonts);
@@ -74,7 +76,6 @@ async function start() {
   if (page) skipGate();
   firstPage(page, step);
   stayAwake();
-  setTimeout(() => guard('film', () => film.prepare()), 300); // the film is long to unpack: during the opening
 }
 
 window.deck = Object.assign(deck, { openGate });

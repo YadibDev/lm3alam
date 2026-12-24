@@ -3,6 +3,7 @@ import { $, clamp, el, INK, TAPE } from './dom.js';
 import { H, W, at, drag, surface } from './stage.js';
 import { toggleSound, wakeSound } from './sound.js';
 import { deck } from './deck.js';
+import { closeQr, toggleQr } from './qr.js';
 import { openGate } from './gate.js';
 import { openSpeaker } from './speaker.js';
 
@@ -33,8 +34,8 @@ const KEYS = {
   Home: () => jump(0), End: () => jump(deck.talkPages),
   p: openSpeaker, f: fullScreen, h: () => help.classList.add('on'), '?': () => help.classList.add('on'),
   s: () => toast(toggleSound() ? 'Sound on' : 'Sound off'),
-  m: () => stage.classList.toggle('measure'), b: () => dark.classList.toggle('on'), '.': () => dark.classList.toggle('on'),
-  Escape: () => { stage.classList.remove('measure'); dark.classList.remove('on'); },
+  q: toggleQr, m: () => stage.classList.toggle('measure'), b: () => dark.classList.toggle('on'), '.': () => dark.classList.toggle('on'),
+  Escape: () => { stage.classList.remove('measure'); dark.classList.remove('on'); closeQr(); },
 };
 
 export function onKey(event) {
@@ -49,6 +50,7 @@ export function onKey(event) {
     if (key === 'h' || key === '?' || key === 'Escape') return;
   }
   if (dark.classList.contains('on') && !'b.'.includes(key)) dark.classList.remove('on');
+  if (key !== 'q') closeQr();
   wakeSound();
   const own = deck.opened && !deck.busy && deck.pages[deck.page].keys?.[key];
   if (/^\d$/.test(key)) {

@@ -18,14 +18,17 @@ const images = { mohamed: inline(asset('mohamed.svg'), 'image/svg+xml') };
 for (const name of ['said', 'hassan', 'youssef']) images[name] = inline(join(FRONT, `public/people/${name}.svg`), 'image/svg+xml');
 for (const name of ['fr-problem', 'fr-price', 'fr-offers', 'fr-pay', 'fr-final', 'ar-offers', 'fr-way-desk', 'ar-way-desk', 'mascot']) images[name] = inline(asset(name + '.webp'), 'image/webp');
 
+for (const who of ['customer', 'worker']) for (let n = 0; n < 7; n++) images[`${who}-${n}`] = inline(asset(`phones/${who}-${n}.webp`), 'image/webp');
+images.qr = inline(asset('qr.svg'), 'image/svg+xml');
+const site = text('content.js').match(/site: '(.*?)'/)[1];
+if (!text('assets/qr.svg').includes(`<title>${site}</title>`)) throw Error(`assets/qr.svg is not the QR code of ${site}: run tools/qr.py`);
+
 const { checks, ...helper } = JSON.parse(text('assets/bouch3ayb.json'));
 const font = (file) => inline(join(FRONT, 'public/fonts', file), 'font/woff2');
 const data = {
   images, helper,
   tests: JSON.parse(text('assets/tests.json')),
   fonts: { readex: font('readex-pro.woff2'), readexArabic: font('readex-pro-arabic.woff2'), barlow: font('barlow-condensed-700.woff2') },
-  film: readFileSync(asset('film.ivf')).toString('base64'),
-  filmVideo: readFileSync(asset('film.mp4')).toString('base64'),
 };
 
 const bundle = (options) => esbuild.buildSync({ bundle: true, write: false, format: 'iife', target: 'es2022', charset: 'utf8', nodePaths: [join(FRONT, 'node_modules')], ...options }).outputFiles[0].text;

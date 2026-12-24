@@ -7,7 +7,7 @@ Never change it by hand below the first block: it is built from this folder.
 
 At the top of `content.js`: `talk` is the list of the pages of the talk, `extra` the pages that open only from
 "Questions", `limit` the time you have. Move a name from one list to the other to change the talk, then look at
-the `seconds` of each page: together they are 4 min 35, to keep a margin. `../maalem-11min.html` is the long version.
+the `seconds` of each page: together they are 4 min 30, to keep a margin. `../maalem-11min.html` is the long version.
 
 ## Change a text
 
@@ -29,10 +29,11 @@ node presentation/src/test.mjs          # plays it in a real browser, about a mi
 | `content.js` | every text |
 | `style.css`, `index.html` | the look, and the empty page |
 | `pages/` | one file for each page |
-| `engine/` | clock, navigation, sounds, film player, 3D character, speaker window, keys |
-| `assets/` | screenshots and film of the real site, test names, Bouch3ayb's facts |
+| `engine/` | clock, navigation, sounds, QR code, 3D character, speaker window, keys |
+| `assets/` | screenshots of the real site (`phones/`: the page "Two phones"), the QR code, test names, Bouch3ayb's facts |
+| `tools/qr.py` | makes the QR code again if the address of the site changes (`site` in `content.js`) |
 | `tools/bouch3ayb.py` | takes Bouch3ayb's facts again from the project: `python3 tools/bouch3ayb.py > assets/bouch3ayb.json` |
 
 `assets/tests.json` is the list of the project's 552 tests on 23 December 2026 (0 server, 1 site, 2 browser).
-The film and the screenshots were made on the real site with test people. On the still screenshots
+The screenshots were made on the real site with test people. On the still screenshots
 the floating Bouch3ayb button is hidden, because it covered some buttons.
