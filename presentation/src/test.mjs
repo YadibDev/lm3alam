@@ -49,30 +49,55 @@ const PARTS = {
     await page.idle();
     check('pulling the tape opens page 1', (await page.state()) === '1,0,false,1', await page.state());
     const seen = [];
-    for (let i = 0; i < 40 && seen.at(-1) !== '7,0'; i++) {
+    for (let i = 0; i < 40 && seen.at(-1) !== '5,0'; i++) {
       await page.press('ArrowRight');
       await page.idle();
       const [n, step, , visible] = (await page.state()).split(',');
       seen.push(`${n},${step}`);
       if (visible !== '1') check('one page at a time', false, seen);
     }
-    check('pages 1 to 7, every step once', seen.join(' ') === '2,0 2,1 2,2 2,3 3,0 3,1 4,0 4,1 4,2 4,3 4,4 5,0 5,1 6,0 6,1 6,2 7,0', seen);
+    check('pages 1 to 5, every step once', seen.join(' ') === '2,0 2,1 2,2 2,3 3,0 3,1 4,0 4,1 5,0', seen);
+    const { planned, limit } = await page.evaluate(() => ({ planned: deck.pages.slice(0, deck.talkPages).reduce((sum, { seconds }) => sum + seconds, 0), limit: CONTENT.limit }));
+    check(`planned time ${planned} s, under ${limit} s with 20 s to spare`, planned <= limit - 20);
+    const notes = await page.evaluate(() => deck.pages.slice(0, deck.talkPages).filter(({ notes, steps }) => ![steps, steps + 1].includes(notes.filter((one) => one.startsWith('[→]')).length)).map(({ id }) => id));
+    check('every step has its note', !notes.length, notes);
     await page.clean('talk');
   },
   async talk2() { // second half, the end, and back by the tape
-    const page = await open('#7');
+    const page = await open('#5');
     const seen = [];
-    for (let i = 0; i < 40 && seen.at(-1) !== '13,0'; i++) {
+    for (let i = 0; i < 40 && seen.at(-1) !== '8,0'; i++) {
       await page.press('PageDown');
       await page.idle();
       seen.push((await page.state()).split(',').slice(0, 2).join());
     }
-    check('pages 7 to the questions', seen.join(' ') === '7,1 7,2 7,3 8,0 8,1 9,0 9,1 9,2 10,0 10,1 10,2 11,0 11,1 11,2 11,3 11,4 12,0 13,0', seen);
+    check('pages 5 to the questions', seen.join(' ') === '5,1 5,2 6,0 6,1 6,2 7,0 7,1 7,2 7,3 7,4 8,0', seen);
+    await page.press('ArrowRight');
+    await page.waitForTimeout(200);
+    check('the questions are the end of the talk', (await page.state()) === '8,0,false,1', await page.state());
     await page.waitForTimeout(700);
     await page.getByText('The film', { exact: true }).last().click();
     await page.idle();
-    check('a name on the tape goes to its page', (await page.state()).startsWith('5,0'), await page.state());
+    check('a name on the tape goes to its page', (await page.state()).startsWith('4,0'), await page.state());
     await page.clean('talk2');
+  },
+  async extra() { // the pages for the questions: open each one, go through it, come back
+    const page = await open('#8');
+    const wrong = [];
+    for (const [name, n, steps] of [['Four steps', 9, 4], ['Arabic', 10, 1], ['How it works', 11, 2], ['The tests', 12, 2], ['Next', 13, 0]]) {
+      await page.locator('#end .more button', { hasText: name }).click();
+      await page.waitForFunction((wanted) => deck.page === wanted - 1 && !deck.busy, n);
+      for (let i = 0; i < steps; i++) { await page.press('ArrowRight'); await page.idle(); }
+      if ((await page.state()) !== `${n},${steps},false,1`) wrong.push([name, await page.state()]);
+      await page.press('ArrowRight');
+      await page.waitForFunction(() => deck.page === 7 && !deck.busy);
+      if (await page.evaluate(() => deck.mirrored)) wrong.push([name, 'still turned']);
+    }
+    check('the 5 extra pages open and come back to the questions', !wrong.length, wrong);
+    await page.press('ArrowLeft');
+    await page.idle();
+    check('back from the questions: the last page of the talk', (await page.state()) === '7,4,false,1', await page.state());
+    await page.clean('extra');
   },
   async price() {
     const page = await open('#3.1');
@@ -91,7 +116,7 @@ const PARTS = {
     await page.clean('price');
   },
   async yes() {
-    const page = await open('#6');
+    const page = await open('#5');
     await page.press('ArrowRight');
     await page.waitForFunction(() => document.querySelector('#yes .result').textContent.includes('Refused'));
     check('cheating gives 409', (await page.textContent('#yes .stamp')) === '409');
@@ -103,9 +128,9 @@ const PARTS = {
     await page.clean('yes');
   },
   async film() {
-    const page = await open('#5');
+    const page = await open('#4');
     await page.waitForTimeout(900);
-    const time = () => page.evaluate(() => deck.pages[4].film.time);
+    const time = () => page.evaluate(() => deck.pages[3].film.time);
     await page.press('ArrowRight');
     await page.waitForTimeout(1500);
     const start = await time();
@@ -118,15 +143,15 @@ const PARTS = {
     await page.clean('film');
   },
   async plain() { // no WebCodecs: the ordinary video player
-    const page = await open('#5', { before: () => { delete window.VideoDecoder; } });
+    const page = await open('#4', { before: () => { delete window.VideoDecoder; } });
     await page.waitForTimeout(900);
     await page.press('ArrowRight');
     await page.waitForTimeout(1800);
-    check('the film plays without WebCodecs', (await page.evaluate(() => deck.pages[4].film.time)) > 0.5);
+    check('the film plays without WebCodecs', (await page.evaluate(() => deck.pages[3].film.time)) > 0.5);
     await page.clean('plain');
   },
   async helper() {
-    const page = await open('#7');
+    const page = await open('#6');
     const ask = async (question) => {
       await page.press('a');
       await page.keyboard.type(question);
@@ -137,16 +162,16 @@ const PARTS = {
     };
     check('a leak in Darija', (await ask('lma kaysil mn ta7t lavabo')).includes('Taman l3adi dyal fuite'));
     check('something else: he does not guess', (await ask('Qui est le président ?')).includes('Je ne sais pas répondre'));
-    check('typing does not change the page', (await page.state()).startsWith('7,0'), await page.state());
+    check('typing does not change the page', (await page.state()).startsWith('6,0'), await page.state());
     await page.press('ArrowRight');
     await page.idle();
-    check('Escape gives the arrows back', (await page.state()).startsWith('7,1'));
+    check('Escape gives the arrows back', (await page.state()).startsWith('6,1'));
     const { checks, ...data } = JSON.parse(readFileSync(join(HERE, 'assets/bouch3ayb.json'), 'utf8')), brain = createHelper(data);
     const different = checks.filter(([question, ids]) => brain.search(question).map(({ fact }) => fact.id).join() !== ids.join());
     check(`same answers as the Python search on ${checks.length} questions`, !different.length, different);
     // the longest answers must stay in their place
     const long = await page.evaluate(() => {
-      const helper = deck.pages[6], out = [];
+      const helper = deck.pages[5], out = [];
       for (const fact of DATA.helper.facts) for (const lang of ['fr', 'da', 'ar']) {
         helper.clear();
         helper.bubble('Lma kaysil mn ta7t lavabo', { mine: true });
@@ -159,17 +184,14 @@ const PARTS = {
     await page.clean('helper');
   },
   async arabic() {
-    const page = await open('#8.1');
+    const page = await open('#10.1');
     await page.press('ArrowRight');
     await page.idle();
     check('after the Arabic page all is left to right again', await page.evaluate(() => !deck.mirrored && !document.querySelector('.mirrored#camera')));
-    await page.press('ArrowLeft');
-    await page.idle();
-    check('back on the Arabic page, still turned', (await page.state()) === '8,1,false,1' && await page.evaluate(() => deck.mirrored), await page.state());
     await page.clean('arabic');
   },
   async fast() { // keys pressed much too fast
-    const page = await open('#8.1');
+    const page = await open('#5.1');
     for (let i = 0; i < 30; i++) { await page.press('ArrowLeft'); await page.waitForTimeout(40); }
     await page.idle();
     for (let i = 0; i < 90; i++) { await page.press('ArrowRight'); await page.waitForTimeout(30); }
@@ -181,7 +203,7 @@ const PARTS = {
     await page.press('Enter');
     await page.idle();
     await page.waitForFunction(() => deck.page === 10);
-    check('11 then Enter goes to page 11', true);
+    check('11 then Enter goes to extra page 11', true);
     await page.clean('fast');
   },
   async notes() {
@@ -205,7 +227,7 @@ const PARTS = {
     await page.evaluate(() => {
       deck.pages[2].play = () => { throw Error('test: broken step'); };
       deck.pages[2].frame = () => { throw Error('test: broken picture'); };
-      deck.pages[3].leave = () => new Promise(() => {}); // never ends
+      deck.pages[4].leave = () => new Promise(() => {}); // never ends
       console.error = () => {};
     });
     await page.press('3');
@@ -213,6 +235,9 @@ const PARTS = {
     await page.waitForFunction(() => deck.page === 2 && !deck.busy);
     for (const n of [1, 2]) { await page.press('ArrowRight'); await page.idle(); await page.waitForTimeout(n); }
     check('a page with errors does not stop the talk', (await page.state()).startsWith('4,0'), await page.state());
+    await page.press('5');
+    await page.press('Enter');
+    await page.idle();
     await page.press('6');
     await page.press('Enter');
     await page.waitForFunction(() => deck.page === 5 && !deck.busy, null, { timeout: 9000 });
@@ -220,11 +245,11 @@ const PARTS = {
     await page.context().close();
   },
   async skipped() { // straight to the end: the pages that were never opened must not be empty in the last trick
-    const page = await open('#12');
+    const page = await open('#7.4');
     await page.press('ArrowRight');
     await page.idle();
     const empty = await page.evaluate(() => deck.pages.filter(({ root }) => !root.innerText?.trim() && !root.textContent.trim()).map(({ id }) => id));
-    check('the last trick works after a jump', (await page.state()).startsWith('13,0') && !empty.length, empty);
+    check('the last trick works after a jump', (await page.state()).startsWith('8,0') && !empty.length, empty);
     await page.clean('skipped');
   },
   async calm() { // no 3D, no movement
@@ -239,7 +264,7 @@ const PARTS = {
     await page.idle();
     check('without 3D, the flat Bouch3ayb', await page.locator('#cover .flat').isVisible());
     for (let i = 0; i < 40; i++) { await page.press('ArrowRight'); await page.idle(); }
-    check('without 3D and movement: reaches the end', (await page.state()).startsWith('13,0'), await page.state());
+    check('without 3D and movement: reaches the end', (await page.state()).startsWith('8,0'), await page.state());
     await page.clean('calm');
   },
 };

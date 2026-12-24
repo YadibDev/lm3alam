@@ -31,7 +31,7 @@ export const deck = {
   get step() { return step; },
   get busy() { return Boolean(moving); },
   get opened() { return opened; },
-  get talkPages() { return pages.length - 1; }, // the last page, "Questions", is not counted
+  get talkPages() { return pages.findIndex(({ id }) => id === 'end'); }, // the page "Questions" ends the talk; the extra pages are after it
   mirrored: false,
   onChange: (watcher) => watchers.push(watcher),
   open() { opened = true; if (page === 0) setStep(0, true); moveTape(page); tell(); },
@@ -46,7 +46,7 @@ export function addPage(definition, texts) {
   const root = el('section', `page ${definition.color}`);
   root.id = definition.id;
   $('#pages').append(root);
-  const entry = Object.assign(definition, { root, texts, title: texts.tab, seconds: texts.seconds, notes: texts.notes });
+  const entry = Object.assign(definition, { root, texts, title: texts.tab, seconds: texts.seconds, notes: texts.notes, steps: texts.presses ?? definition.steps });
   pages.push(entry);
   guard(entry.id, () => { root.innerHTML = entry.html(texts); });
   $$('img[data-image]', root).forEach((image) => { image.src = DATA.images[image.dataset.image]; });
@@ -109,9 +109,8 @@ function moveTape(n, instantly = false) {
   tapeLine.cancel();
   tapeLine = new Timeline();
   const from = parseFloat(length.style.width) || 0, to = tapeWidth(n);
-  const last = n >= deck.talkPages;
-  number.textContent = last ? '' : n + 1;
-  tape.classList.toggle('names', last);
+  number.textContent = n >= deck.talkPages ? '' : n + 1;
+  tape.classList.toggle('names', n === deck.talkPages);
   if (instantly) length.style.width = to + 'px';
   else tapeLine.tween(600, (p) => { length.style.width = lerp(from, to, p) + 'px'; });
 }
@@ -216,11 +215,13 @@ function hurry(action) {
 function next() {
   if (moving) return hurry(next);
   if (step < pages[page].steps) setStep(step + 1, true);
-  else go(page + 1);
+  else if (page > deck.talkPages) go(deck.talkPages, { isBack: true }); // an extra page goes back to the questions
+  else if (page < deck.talkPages) go(page + 1);
 }
 function back() {
   if (moving) return hurry(back);
   if (step > 0) setStep(step - 1, false);
+  else if (page > deck.talkPages) go(deck.talkPages, { isBack: true });
   else if (page > 0) go(page - 1, { toStep: pages[page - 1].steps, isBack: true });
 }
 function jump(n) {

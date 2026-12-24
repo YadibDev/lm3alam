@@ -3,6 +3,12 @@
 `../maalem.html` is the finished file: one file, no internet needed, for Chrome or Edge.
 Never change it by hand below the first block: it is built from this folder.
 
+## The talk is 5 minutes
+
+At the top of `content.js`: `talk` is the list of the pages of the talk, `extra` the pages that open only from
+"Questions", `limit` the time you have. Move a name from one list to the other to change the talk, then look at
+the `seconds` of each page: together they are 4 min 35, to keep a margin. `../maalem-11min.html` is the long version.
+
 ## Change a text
 
 Texts, names, notes and planned times are all in `content.js`. The same block is at the top of `maalem.html`,

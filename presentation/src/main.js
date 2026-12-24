@@ -22,7 +22,10 @@ import team from './pages/team.js';
 import next from './pages/next.js';
 import end from './pages/end.js';
 
-const PAGES = [cover, leak, price, steps, film, yes, helper, arabic, doors, tests, team, next, end];
+/* content.js chooses the pages and their order: the talk, then the questions, then the extra pages. */
+const ALL = [cover, leak, price, steps, film, yes, helper, arabic, doors, tests, team, next];
+const named = (ids) => ids.map((id) => ALL.find((page) => page.id === id)).filter(Boolean);
+const PAGES = [...named(CONTENT.talk), end, ...named(CONTENT.extra)];
 
 const FONTS = [
   ['Readex Pro', 'readex', '160 700', 'U+0000-05FF,U+1E00-1FFF,U+2000-2FFF'],
@@ -61,7 +64,7 @@ async function start() {
   addEventListener('resize', fitStage);
   setupGate(texts.gate);
   setupControls(texts.help);
-  setupSpeaker(texts.speaker);
+  setupSpeaker(texts.speaker, texts.limit);
   await guard('fonts', loadFonts);
   redrawAll();
 

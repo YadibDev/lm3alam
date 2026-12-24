@@ -16,7 +16,13 @@
   In the notes, a line that starts with [→] is what you say after pressing the right arrow.
 */
 window.CONTENT = {
-  // To check before the talk: the names and the parts of the team (page 11).
+  // The talk: these pages, in this order. Their planned times must stay under the limit (in seconds).
+  limit: 300,
+  talk: ['cover', 'leak', 'price', 'film', 'yes', 'helper', 'team'],
+  // Not in the talk: they open from the page "Questions", if the jury asks.
+  extra: ['steps', 'arabic', 'doors', 'tests', 'next'],
+
+  // To check before the talk: the names and the parts of the team (page 7).
   team: [
     { name: 'mohos',              parts: ['Google sign-in', 'Account', 'Maalem profiles'] },
     { name: 'Yassine Adib',       parts: ['Docker and Nginx', 'Maalem offers', 'Notifications'] },
@@ -31,17 +37,16 @@ window.CONTENT = {
 
   pages: {
     cover: {
-      tab: 'Welcome', seconds: 25,
+      tab: 'Welcome', seconds: 20,
       title: ['The right maalem,', 'at the price', 'you accept'],
       text: 'A plumber, an electrician or a carpenter, anywhere in Morocco',
       notes: [
         'Pull the tape with the mouse, or press the right arrow.',
-        'Hello. We are four people, and this is maalem: a website to find a plumber, an electrician or a carpenter anywhere in Morocco, at the price you accept. A “maalem” is a master of a craft.',
-        'Tip: Bouch3ayb follows the mouse with his eyes.',
+        'Hello. We are four people, and this is maalem: a website to find a plumber, an electrician or a carpenter in Morocco, at the price you accept.',
       ],
     },
     leak: {
-      tab: 'A leak', seconds: 45,
+      tab: 'A leak', seconds: 25,
       title: 'A water leak, and three questions with no answer',
       questions: [
         ['Who do I call?', 'A neighbour? A cousin?'],
@@ -52,12 +57,11 @@ window.CONTENT = {
         'This is Mohamed. There is water under his sink, and it is rising.',
         '[→] Who does he call? He asks a neighbour.',
         '[→] What price? He finds out at the end.',
-        '[→] What time does the maalem come? He waits. Ask the room: who has lived this?',
-        'Tip: move the mouse in the water, or click in it.',
+        '[→] What time does the maalem come? He waits.',
       ],
     },
     price: {
-      tab: 'The price', seconds: 60,
+      tab: 'The price', seconds: 40,
       title: 'You name your price, the maalems answer',
       slider: 'Your price in dirhams',
       below: 'Below the usual price for a leak: 100 to 200 DH',
@@ -70,10 +74,9 @@ window.CONTENT = {
         { face: 'youssef', name: 'Youssef', price: 180, text: 'My price, with parts' },
       ],
       notes: [
-        'The customer speaks first. Mohamed says 150 dirhams on a measuring tape, the tool of the maalem.',
-        '[→] The maalems answer. Said wants to look first: 50 dirhams for the visit. Hassan accepts 150. Youssef asks for 180, with the parts.',
-        'TRICK: “And you, how much?” Ask the jury for a price and drag the tape, or use the up and down arrows. The answers change live.',
-        'The blue bar is the usual price. The names and the prices are an example.',
+        'With us, the customer speaks first. Mohamed says 150 dirhams.',
+        '[→] The maalems answer. Hassan accepts 150. Youssef asks for 180, with the parts. Said wants to look first: 50 dirhams for the visit.',
+        'TRICK, one time only: “And you, how much?” Ask one person of the jury and drag the tape. The answers change live.',
       ],
     },
     steps: {
@@ -93,7 +96,7 @@ window.CONTENT = {
       ],
     },
     film: {
-      tab: 'The film', seconds: 95,
+      tab: 'The film', seconds: 65,
       title: ['One whole job', 'in 50 seconds'],
       play: 'Play the film',
       label: 'Film: Mohamed and Said do one whole job, each on his own phone',
@@ -112,14 +115,16 @@ window.CONTENT = {
         { at: 46.3,  side: 'both',     tab: 'Paid',        text: 'Paid, rated, done' },
       ],
       notes: [
-        'This film was recorded on the real site, with test people: Mohamed on the left, Said on the right.',
-        '[→] The film starts. Watch closely: when one of them taps, the other phone changes by itself.',
-        'TRICK: the tape at the bottom is the time bar. Drag it to go back to a moment. Click on the film to pause it.',
-        '[→] Next page, even if the film is not finished.',
+        'Now the real site. Mohamed is on the left, Said the plumber is on the right.',
+        '[→] The film starts (50 seconds). Speak over it: “Mohamed names his price. Said gets the job at once, on his own phone.”',
+        '“Said offers a visit. Mohamed compares, and chooses him.”',
+        '“Said sends the final price. Mohamed says yes, and only then the work starts.”',
+        '“At the end he pays in cash, and gives stars.”',
+        'LATE? Press the right arrow: the next page comes, even if the film is not finished.',
       ],
     },
     yes: {
-      tab: 'His yes', seconds: 60,
+      tab: 'His yes', seconds: 40,
       title: 'No work without the customer’s yes',
       screen: 'Mohamed’s screen: accept or refuse the final price of 200 DH',
       button: 'Start the work',
@@ -135,14 +140,14 @@ window.CONTENT = {
       stopped: 'No work',
       acceptLabel: 'Mohamed accepts 200 DH', refuseLabel: 'Mohamed refuses',
       notes: [
-        'This is our most important rule. Said came to look for 50 dirhams. He sent a final price: 200. Mohamed has not answered yet.',
+        'This is our most important rule: no work without the customer’s yes. Said sent a final price, 200 dirhams. Mohamed has not answered yet.',
         '[→] TRICK: we cheat. Said presses “Start the work” anyway. The server says no: this is the real code of the project.',
-        '[→] Mohamed accepts: the work can start.',
-        'You can also click “Refuser” (refuse) in the phone: he pays only for the visit, 50 dirhams.',
+        '[→] Mohamed accepts: now the work can start.',
       ],
     },
     helper: {
-      tab: 'Bouch3ayb', seconds: 75,
+      tab: 'Bouch3ayb', seconds: 45,
+      presses: 2, // 3: also shows the question about gas
       title: 'Bouch3ayb speaks like you',
       hello: { text: 'Salam ! Dites-moi ce qui ne va pas : eau, électricité ou bois.', english: 'Salam! Tell me what is wrong: water, electricity or wood.' },
       helloWhy: 'Write to him in French, Darija or Arabic, even with mistakes.',
@@ -189,11 +194,9 @@ window.CONTENT = {
         refusal: 'I cannot answer that. I only talk about maalem: your repairs, the prices, the offers and the maalems.',
       },
       notes: [
-        'Bouch3ayb is our assistant: a measuring tape with a moustache. People write to him as to a friend.',
-        '[→] A question in Darija, our spoken Arabic, in Latin letters. The team wrote 19 facts. Gemini picks the fact and words the answer.',
-        '[→] TRICK: the AI makes up a price, 450 dirhams. The server compares the numbers with the fact, throws the answer away and sends ours. (This example is played, the rule is real.)',
-        '[→] For gas, the safety advice is always written by us. The AI does not touch it.',
-        'TRICK: press A, or click in the white box, and type a question from the jury (French, Darija or Arabic). It works without internet. Escape gives the arrows back.',
+        'And if you do not know what to do, ask Bouch3ayb, our assistant.',
+        '[→] A question in Darija, our spoken Arabic. The team wrote 19 facts; Gemini, the AI, picks the right one and words the answer.',
+        '[→] TRICK: the AI makes up a price, 450 dirhams. The server compares it with our fact, throws the answer away and sends ours. (This example is played, the rule is real.)',
       ],
     },
     arabic: {
@@ -205,7 +208,7 @@ window.CONTENT = {
       notes: [
         'The whole site exists in French and in Arabic.',
         '[→] TRICK: the whole presentation turns around, like the site: the menu, the steps, the buttons, and even our tape.',
-        '[→] The next page comes in from the other side.',
+        '[→] Back to the questions.',
       ],
     },
     doors: {
@@ -241,13 +244,15 @@ window.CONTENT = {
       ],
     },
     team: {
-      tab: 'The team', seconds: 60,
+      tab: 'The team', seconds: 40,
       title: 'Four people, one product',
       notes: [
-        'We shared the work by journey, not by technology: each of us did pages, server and database.',
-        '[→] for each person: say your name and your part in one sentence, and your piece joins the puzzle.',
-        'Tip: when the puzzle is complete you can pull a piece out with the mouse. It comes back.',
-        'The names are at the top of the file maalem.html, in “team”.',
+        'Behind it: Angular, FastAPI and PostgreSQL, in Docker, and 552 tests that pass.',
+        '[→] First person: your name and your part, in one short sentence.',
+        '[→] Second person.',
+        '[→] Third person.',
+        '[→] Fourth person.',
+        '[→] LAST TRICK: the tape rewinds, and the whole talk goes by again. “Chokran!”',
       ],
     },
     next: {
@@ -260,14 +265,15 @@ window.CONTENT = {
       ],
       notes: [
         'Three things to do before a real opening: approve the maalems, real usual prices for each problem, and alerts even when the site is closed.',
-        '[→] LAST TRICK: the tape rewinds, and the whole presentation goes by again in one second.',
       ],
     },
     end: {
       tab: 'Questions', seconds: 0,
-      title: 'Chokran!', text: 'Your questions?', hint: 'To go back to a page, click its name on the tape.',
+      title: 'Chokran!', text: 'Your questions?', hint: 'To go back to a page, click its name on the tape.', more: 'And also',
       notes: [
         'Thank you (“chokran”). We are ready for your questions.',
+        'Click a button to open one more page: the four steps, Arabic, how it works, the tests, what comes next. The right arrow comes back here.',
+        'Bouch3ayb can answer the jury: 6 then Enter, then A, and type the question (French, Darija or Arabic).',
         'Click a name on the tape to go back to a page. Key M: draw a measuring tape with the mouse to point at something.',
         'Why cash? It is the habit today; online payment can come later.',
         'And if the AI does not answer? The word search sends the prepared answer.',
@@ -283,8 +289,8 @@ window.CONTENT = {
       ['P', 'Speaker window: notes, time, next page'], ['F', 'Full screen'],
       ['M', 'Measuring tape: drag with the mouse to point at something'],
       ['B', 'Black screen, and back'], ['S', 'Sound off or on'],
-      ['↑ ↓', 'Change the price, page 3'], ['A', 'Ask Bouch3ayb a question, page 7'],
-      ['7 then Enter', 'Go to page 7'], ['Home, End', 'First page, last page'],
+      ['↑ ↓', 'Change the price, page 3'], ['A', 'Ask Bouch3ayb a question, page 6'],
+      ['6 then Enter', 'Go to page 6 (9 to 13: the extra pages)'], ['Home, End', 'First page, questions'],
     ],
   },
 
@@ -540,7 +546,12 @@ h2{font-size:72px;left:110px;top:76px;width:1700px}
 /* ---------- questions ---------- */
 #end h1{left:110px;top:300px;font-size:215px;width:1100px}
 #end p{left:120px;top:570px;font-size:64px;font-weight:600;color:var(--tape)}
-#end small{left:120px;top:890px;font-size:28px;color:var(--steel);width:800px}
+#end .more{left:120px;top:690px;width:900px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:30px;color:#fff}
+#end .more span{color:var(--steel);width:100%}
+#end .more button{border:3px solid var(--tape);border-radius:14px;padding:8px 20px 8px 14px;font-weight:600;white-space:nowrap}
+#end .more button:hover{background:var(--tape);color:var(--ink)}
+#end .more .num{margin-inline-end:12px;color:var(--tape)}#end .more button:hover .num{color:inherit}
+#end small{left:120px;top:920px;font-size:28px;color:var(--steel);width:800px}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -5297,9 +5308,9 @@ three/build/three.module.js:
       return opened;
     },
     get talkPages() {
-      return pages.length - 1;
+      return pages.findIndex(({ id }) => id === "end");
     },
-    // the last page, "Questions", is not counted
+    // the page "Questions" ends the talk; the extra pages are after it
     mirrored: false,
     onChange: (watcher) => watchers.push(watcher),
     open() {
@@ -5329,7 +5340,7 @@ three/build/three.module.js:
     const root = el("section", `page ${definition.color}`);
     root.id = definition.id;
     $("#pages").append(root);
-    const entry = Object.assign(definition, { root, texts: texts2, title: texts2.tab, seconds: texts2.seconds, notes: texts2.notes });
+    const entry = Object.assign(definition, { root, texts: texts2, title: texts2.tab, seconds: texts2.seconds, notes: texts2.notes, steps: texts2.presses ?? definition.steps });
     pages.push(entry);
     guard(entry.id, () => {
       root.innerHTML = entry.html(texts2);
@@ -5395,9 +5406,8 @@ three/build/three.module.js:
     tapeLine.cancel();
     tapeLine = new Timeline();
     const from = parseFloat(length.style.width) || 0, to = tapeWidth(n);
-    const last2 = n >= deck.talkPages;
-    number.textContent = last2 ? "" : n + 1;
-    tape.classList.toggle("names", last2);
+    number.textContent = n >= deck.talkPages ? "" : n + 1;
+    tape.classList.toggle("names", n === deck.talkPages);
     if (instantly) length.style.width = to + "px";
     else tapeLine.tween(600, (p) => {
       length.style.width = lerp(from, to, p) + "px";
@@ -5503,11 +5513,13 @@ three/build/three.module.js:
   function next() {
     if (moving) return hurry(next);
     if (step2 < pages[page].steps) setStep(step2 + 1, true);
-    else go(page + 1);
+    else if (page > deck.talkPages) go(deck.talkPages, { isBack: true });
+    else if (page < deck.talkPages) go(page + 1);
   }
   function back() {
     if (moving) return hurry(back);
     if (step2 > 0) setStep(step2 - 1, false);
+    else if (page > deck.talkPages) go(deck.talkPages, { isBack: true });
     else if (page > 0) go(page - 1, { toStep: pages[page - 1].steps, isBack: true });
   }
   function jump(n) {
@@ -5607,6 +5619,7 @@ three/build/three.module.js:
 
   // engine/speaker.js
   var texts = null;
+  var limit = 0;
   var page2 = null;
   var began = recall("began", 0);
   var STYLE = `*{box-sizing:border-box}body{margin:0;background:#0F1B3D;color:#fff;font:22px/1.5 Arial,sans-serif;display:grid;grid-template-rows:auto auto 1fr auto;height:100vh}
@@ -5617,7 +5630,7 @@ header,footer{display:flex;gap:28px;align-items:center;padding:16px 28px;backgro
 button{font:700 20px Arial;padding:12px 22px;border:0;border-radius:10px;background:#1E46B8;color:#fff;cursor:pointer}#after{margin-left:auto;color:#A9B5C6}`;
   var isOpen = () => page2 && !page2.closed && page2.document.getElementById("notes");
   var part = (id) => page2.document.getElementById(id);
-  var startOf = (n) => deck.pages.slice(0, n).reduce((sum, { seconds }) => sum + seconds, 0);
+  var startOf = (n) => deck.pages.slice(0, Math.min(n, deck.talkPages)).reduce((sum, { seconds }) => sum + seconds, 0);
   function startTalkClock() {
     began ||= Date.now();
     remember("began", began);
@@ -5645,7 +5658,7 @@ button{font:700 20px Arial;padding:12px 22px;border:0;border-radius:10px;backgro
   }
   function showNotes(n, step3) {
     if (!isOpen() || n < 0) return;
-    const { title: title2, notes } = deck.pages[n], after = deck.pages[n + 1];
+    const { title: title2, notes } = deck.pages[n], after = n < deck.talkPages ? deck.pages[n + 1] : n > deck.talkPages && deck.pages[deck.talkPages];
     part("title").textContent = (n < deck.talkPages ? `${n + 1}/${deck.talkPages}. ` : "") + title2;
     part("after").textContent = after ? `${texts.after} ${after.title}` : "";
     let count = 0;
@@ -5658,18 +5671,20 @@ button{font:700 20px Arial;padding:12px 22px;border:0;border-radius:10px;backgro
     }));
     page2.document.querySelector(".now")?.scrollIntoView({ block: "nearest" });
   }
+  var minutes = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   function showClock() {
     if (!isOpen()) return;
     const seconds = began ? Math.floor((Date.now() - began) / 1e3) : 0, n = Math.max(0, deck.page);
     const start2 = startOf(n), planned = deck.pages[n].seconds, late = seconds - start2 - planned;
-    part("clock").textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+    part("clock").textContent = minutes(seconds) + (limit ? ` / ${minutes(limit)}` : "");
     const state = part("state"), questions = n >= deck.talkPages;
     state.textContent = questions ? texts.questions : late > 0 ? texts.late(late) : seconds < start2 - 15 ? texts.early(start2 - seconds) : texts.onTime;
     state.className = !questions && late > 0 ? "late" : "";
-    page2.document.querySelector("#bar i").style.width = (planned ? Math.min(100, Math.max(0, (seconds - start2) / planned * 100)) : 0) + "%";
+    page2.document.querySelector("#bar i").style.width = (planned && !questions ? Math.min(100, Math.max(0, (seconds - start2) / planned * 100)) : 0) + "%";
   }
-  function setupSpeaker(speakerTexts) {
+  function setupSpeaker(speakerTexts, talkLimit) {
     texts = speakerTexts;
+    limit = talkLimit;
     deck.onChange(showNotes);
     setInterval(showClock, 500);
   }
@@ -7282,7 +7297,18 @@ button{font:700 20px Arial;padding:12px 22px;border:0;border-radius:10px;backgro
     id: "end",
     color: "ink",
     steps: 0,
-    html: (t) => `<h1>${t.title}</h1><p>${t.text}</p><small>${t.hint}</small>`,
+    html: (t) => `<h1>${t.title}</h1><p>${t.text}</p><div class="more"><span>${t.more}</span></div><small>${t.hint}</small>`,
+    setup() {
+      const first = deck.pages.length;
+      CONTENT.extra.forEach((id, i) => {
+        const button = el("button", "", `<b class="num">${first + i + 1}</b>${CONTENT.pages[id].tab}`);
+        button.onclick = () => {
+          button.blur();
+          deck.jump(first + i);
+        };
+        $(".more", this.root).append(button);
+      });
+    },
     enter() {
       mascot.put(this.root, { x: 640, y: 40, w: 1280, h: 920, scale: 8.4, side: -1, shift: 31, open: 0 });
     },
@@ -7297,7 +7323,9 @@ button{font:700 20px Arial;padding:12px 22px;border:0;border-radius:10px;backgro
   };
 
   // main.js
-  var PAGES = [cover_default, leak_default, price_default, steps_default, film_default, yes_default, helper_default, arabic_default, doors_default, tests_default, team_default, next_default, end_default];
+  var ALL = [cover_default, leak_default, price_default, steps_default, film_default, yes_default, helper_default, arabic_default, doors_default, tests_default, team_default, next_default];
+  var named = (ids) => ids.map((id) => ALL.find((page3) => page3.id === id)).filter(Boolean);
+  var PAGES = [...named(CONTENT.talk), end_default, ...named(CONTENT.extra)];
   var FONTS = [
     ["Readex Pro", "readex", "160 700", "U+0000-05FF,U+1E00-1FFF,U+2000-2FFF"],
     ["Readex Pro", "readexArabic", "160 700", "U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF"],
@@ -7329,7 +7357,7 @@ button{font:700 20px Arial;padding:12px 22px;border:0;border-radius:10px;backgro
     addEventListener("resize", fitStage);
     setupGate(texts2.gate);
     setupControls(texts2.help);
-    setupSpeaker(texts2.speaker);
+    setupSpeaker(texts2.speaker, texts2.limit);
     await guard("fonts", loadFonts);
     redrawAll();
     const [page3, step3] = startingPoint();

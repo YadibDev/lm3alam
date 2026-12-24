@@ -5,7 +5,13 @@
   In the notes, a line that starts with [→] is what you say after pressing the right arrow.
 */
 window.CONTENT = {
-  // To check before the talk: the names and the parts of the team (page 11).
+  // The talk: these pages, in this order. Their planned times must stay under the limit (in seconds).
+  limit: 300,
+  talk: ['cover', 'leak', 'price', 'film', 'yes', 'helper', 'team'],
+  // Not in the talk: they open from the page "Questions", if the jury asks.
+  extra: ['steps', 'arabic', 'doors', 'tests', 'next'],
+
+  // To check before the talk: the names and the parts of the team (page 7).
   team: [
     { name: 'mohos',              parts: ['Google sign-in', 'Account', 'Maalem profiles'] },
     { name: 'Yassine Adib',       parts: ['Docker and Nginx', 'Maalem offers', 'Notifications'] },
@@ -20,17 +26,16 @@ window.CONTENT = {
 
   pages: {
     cover: {
-      tab: 'Welcome', seconds: 25,
+      tab: 'Welcome', seconds: 20,
       title: ['The right maalem,', 'at the price', 'you accept'],
       text: 'A plumber, an electrician or a carpenter, anywhere in Morocco',
       notes: [
         'Pull the tape with the mouse, or press the right arrow.',
-        'Hello. We are four people, and this is maalem: a website to find a plumber, an electrician or a carpenter anywhere in Morocco, at the price you accept. A “maalem” is a master of a craft.',
-        'Tip: Bouch3ayb follows the mouse with his eyes.',
+        'Hello. We are four people, and this is maalem: a website to find a plumber, an electrician or a carpenter in Morocco, at the price you accept.',
       ],
     },
     leak: {
-      tab: 'A leak', seconds: 45,
+      tab: 'A leak', seconds: 25,
       title: 'A water leak, and three questions with no answer',
       questions: [
         ['Who do I call?', 'A neighbour? A cousin?'],
@@ -41,12 +46,11 @@ window.CONTENT = {
         'This is Mohamed. There is water under his sink, and it is rising.',
         '[→] Who does he call? He asks a neighbour.',
         '[→] What price? He finds out at the end.',
-        '[→] What time does the maalem come? He waits. Ask the room: who has lived this?',
-        'Tip: move the mouse in the water, or click in it.',
+        '[→] What time does the maalem come? He waits.',
       ],
     },
     price: {
-      tab: 'The price', seconds: 60,
+      tab: 'The price', seconds: 40,
       title: 'You name your price, the maalems answer',
       slider: 'Your price in dirhams',
       below: 'Below the usual price for a leak: 100 to 200 DH',
@@ -59,10 +63,9 @@ window.CONTENT = {
         { face: 'youssef', name: 'Youssef', price: 180, text: 'My price, with parts' },
       ],
       notes: [
-        'The customer speaks first. Mohamed says 150 dirhams on a measuring tape, the tool of the maalem.',
-        '[→] The maalems answer. Said wants to look first: 50 dirhams for the visit. Hassan accepts 150. Youssef asks for 180, with the parts.',
-        'TRICK: “And you, how much?” Ask the jury for a price and drag the tape, or use the up and down arrows. The answers change live.',
-        'The blue bar is the usual price. The names and the prices are an example.',
+        'With us, the customer speaks first. Mohamed says 150 dirhams.',
+        '[→] The maalems answer. Hassan accepts 150. Youssef asks for 180, with the parts. Said wants to look first: 50 dirhams for the visit.',
+        'TRICK, one time only: “And you, how much?” Ask one person of the jury and drag the tape. The answers change live.',
       ],
     },
     steps: {
@@ -82,7 +85,7 @@ window.CONTENT = {
       ],
     },
     film: {
-      tab: 'The film', seconds: 95,
+      tab: 'The film', seconds: 65,
       title: ['One whole job', 'in 50 seconds'],
       play: 'Play the film',
       label: 'Film: Mohamed and Said do one whole job, each on his own phone',
@@ -101,14 +104,16 @@ window.CONTENT = {
         { at: 46.3,  side: 'both',     tab: 'Paid',        text: 'Paid, rated, done' },
       ],
       notes: [
-        'This film was recorded on the real site, with test people: Mohamed on the left, Said on the right.',
-        '[→] The film starts. Watch closely: when one of them taps, the other phone changes by itself.',
-        'TRICK: the tape at the bottom is the time bar. Drag it to go back to a moment. Click on the film to pause it.',
-        '[→] Next page, even if the film is not finished.',
+        'Now the real site. Mohamed is on the left, Said the plumber is on the right.',
+        '[→] The film starts (50 seconds). Speak over it: “Mohamed names his price. Said gets the job at once, on his own phone.”',
+        '“Said offers a visit. Mohamed compares, and chooses him.”',
+        '“Said sends the final price. Mohamed says yes, and only then the work starts.”',
+        '“At the end he pays in cash, and gives stars.”',
+        'LATE? Press the right arrow: the next page comes, even if the film is not finished.',
       ],
     },
     yes: {
-      tab: 'His yes', seconds: 60,
+      tab: 'His yes', seconds: 40,
       title: 'No work without the customer’s yes',
       screen: 'Mohamed’s screen: accept or refuse the final price of 200 DH',
       button: 'Start the work',
@@ -124,14 +129,14 @@ window.CONTENT = {
       stopped: 'No work',
       acceptLabel: 'Mohamed accepts 200 DH', refuseLabel: 'Mohamed refuses',
       notes: [
-        'This is our most important rule. Said came to look for 50 dirhams. He sent a final price: 200. Mohamed has not answered yet.',
+        'This is our most important rule: no work without the customer’s yes. Said sent a final price, 200 dirhams. Mohamed has not answered yet.',
         '[→] TRICK: we cheat. Said presses “Start the work” anyway. The server says no: this is the real code of the project.',
-        '[→] Mohamed accepts: the work can start.',
-        'You can also click “Refuser” (refuse) in the phone: he pays only for the visit, 50 dirhams.',
+        '[→] Mohamed accepts: now the work can start.',
       ],
     },
     helper: {
-      tab: 'Bouch3ayb', seconds: 75,
+      tab: 'Bouch3ayb', seconds: 45,
+      presses: 2, // 3: also shows the question about gas
       title: 'Bouch3ayb speaks like you',
       hello: { text: 'Salam ! Dites-moi ce qui ne va pas : eau, électricité ou bois.', english: 'Salam! Tell me what is wrong: water, electricity or wood.' },
       helloWhy: 'Write to him in French, Darija or Arabic, even with mistakes.',
@@ -178,11 +183,9 @@ window.CONTENT = {
         refusal: 'I cannot answer that. I only talk about maalem: your repairs, the prices, the offers and the maalems.',
       },
       notes: [
-        'Bouch3ayb is our assistant: a measuring tape with a moustache. People write to him as to a friend.',
-        '[→] A question in Darija, our spoken Arabic, in Latin letters. The team wrote 19 facts. Gemini picks the fact and words the answer.',
-        '[→] TRICK: the AI makes up a price, 450 dirhams. The server compares the numbers with the fact, throws the answer away and sends ours. (This example is played, the rule is real.)',
-        '[→] For gas, the safety advice is always written by us. The AI does not touch it.',
-        'TRICK: press A, or click in the white box, and type a question from the jury (French, Darija or Arabic). It works without internet. Escape gives the arrows back.',
+        'And if you do not know what to do, ask Bouch3ayb, our assistant.',
+        '[→] A question in Darija, our spoken Arabic. The team wrote 19 facts; Gemini, the AI, picks the right one and words the answer.',
+        '[→] TRICK: the AI makes up a price, 450 dirhams. The server compares it with our fact, throws the answer away and sends ours. (This example is played, the rule is real.)',
       ],
     },
     arabic: {
@@ -194,7 +197,7 @@ window.CONTENT = {
       notes: [
         'The whole site exists in French and in Arabic.',
         '[→] TRICK: the whole presentation turns around, like the site: the menu, the steps, the buttons, and even our tape.',
-        '[→] The next page comes in from the other side.',
+        '[→] Back to the questions.',
       ],
     },
     doors: {
@@ -230,13 +233,15 @@ window.CONTENT = {
       ],
     },
     team: {
-      tab: 'The team', seconds: 60,
+      tab: 'The team', seconds: 40,
       title: 'Four people, one product',
       notes: [
-        'We shared the work by journey, not by technology: each of us did pages, server and database.',
-        '[→] for each person: say your name and your part in one sentence, and your piece joins the puzzle.',
-        'Tip: when the puzzle is complete you can pull a piece out with the mouse. It comes back.',
-        'The names are at the top of the file maalem.html, in “team”.',
+        'Behind it: Angular, FastAPI and PostgreSQL, in Docker, and 552 tests that pass.',
+        '[→] First person: your name and your part, in one short sentence.',
+        '[→] Second person.',
+        '[→] Third person.',
+        '[→] Fourth person.',
+        '[→] LAST TRICK: the tape rewinds, and the whole talk goes by again. “Chokran!”',
       ],
     },
     next: {
@@ -249,14 +254,15 @@ window.CONTENT = {
       ],
       notes: [
         'Three things to do before a real opening: approve the maalems, real usual prices for each problem, and alerts even when the site is closed.',
-        '[→] LAST TRICK: the tape rewinds, and the whole presentation goes by again in one second.',
       ],
     },
     end: {
       tab: 'Questions', seconds: 0,
-      title: 'Chokran!', text: 'Your questions?', hint: 'To go back to a page, click its name on the tape.',
+      title: 'Chokran!', text: 'Your questions?', hint: 'To go back to a page, click its name on the tape.', more: 'And also',
       notes: [
         'Thank you (“chokran”). We are ready for your questions.',
+        'Click a button to open one more page: the four steps, Arabic, how it works, the tests, what comes next. The right arrow comes back here.',
+        'Bouch3ayb can answer the jury: 6 then Enter, then A, and type the question (French, Darija or Arabic).',
         'Click a name on the tape to go back to a page. Key M: draw a measuring tape with the mouse to point at something.',
         'Why cash? It is the habit today; online payment can come later.',
         'And if the AI does not answer? The word search sends the prepared answer.',
@@ -272,8 +278,8 @@ window.CONTENT = {
       ['P', 'Speaker window: notes, time, next page'], ['F', 'Full screen'],
       ['M', 'Measuring tape: drag with the mouse to point at something'],
       ['B', 'Black screen, and back'], ['S', 'Sound off or on'],
-      ['↑ ↓', 'Change the price, page 3'], ['A', 'Ask Bouch3ayb a question, page 7'],
-      ['7 then Enter', 'Go to page 7'], ['Home, End', 'First page, last page'],
+      ['↑ ↓', 'Change the price, page 3'], ['A', 'Ask Bouch3ayb a question, page 6'],
+      ['6 then Enter', 'Go to page 6 (9 to 13: the extra pages)'], ['Home, End', 'First page, questions'],
     ],
   },
 
